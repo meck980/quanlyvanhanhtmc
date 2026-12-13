@@ -1193,7 +1193,7 @@
       return /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(file.name || "");
     }
 
-    async function compressImageToBase64(file, maxDim = 1440, quality = 0.8) {
+    async function compressImageToBase64(file, maxDim = 1280, quality = 0.78) {
       const outName = (file.name || "photo").replace(/\.[^.]+$/, "") + ".jpg";
       const encodeSource = (src, w, h) => {
         let width = w, height = h;
@@ -1292,18 +1292,13 @@
       }
       const compressed = await Promise.all(valid.map(f => compressImageToBase64(f)));
       const folderId = extractDriveFolderId(settings.tempPhotoFolderId) || TEMP_DRIVE_FOLDER_ID;
-      const chunks = [];
-      for (let i = 0; i < compressed.length; i += 2) {
-        chunks.push(compressed.slice(i, i + 2));
-      }
 
-      const processChunk = async chunk => {
-        const payloadFiles = chunk.map(c => ({
+      const sendSubBatch = async sub => {
+        const payloadFiles = sub.map(c => ({
           base64Data: c.base64Data,
           mimeType: c.mimeType,
           fileName: c.fileName
         }));
-        let uploadedChunk = null;
         try {
           const res = await callAppsScriptJson({
             action: "uploadTempPhotosBatch",
@@ -1311,42 +1306,46 @@
             files: payloadFiles
           });
           if (Array.isArray(res.files) && res.files.length) {
-            uploadedChunk = res.files.map((item, idx) => ({
+            return res.files.map((item, idx) => ({
               photoUrl: item.photoUrl,
               photoPublicId: item.fileId,
               deleteToken: item.fileId,
-              thumbUrl: (chunk[idx] && chunk[idx].thumbDataUrl) || ""
+              thumbUrl: (sub[idx] && sub[idx].thumbDataUrl) || ""
             }));
           }
         } catch (_) {}
-        if (!uploadedChunk) {
-          uploadedChunk = await Promise.all(chunk.map(async c => {
-            const result = await callAppsScriptJson({
-              action: "uploadTempPhoto",
-              folderId,
-              fileName: c.fileName,
-              mimeType: c.mimeType,
-              base64Data: c.base64Data
-            });
-            return {
-              photoUrl: result.photoUrl,
-              photoPublicId: result.fileId,
-              deleteToken: result.fileId,
-              thumbUrl: c.thumbDataUrl || ""
-            };
-          }));
-        }
-        if (typeof onChunkDone === "function" && uploadedChunk.length) {
-          await onChunkDone(uploadedChunk);
-        }
-        return uploadedChunk;
+        return await Promise.all(sub.map(async c => {
+          const result = await callAppsScriptJson({
+            action: "uploadTempPhoto",
+            folderId,
+            fileName: c.fileName,
+            mimeType: c.mimeType,
+            base64Data: c.base64Data
+          });
+          return {
+            photoUrl: result.photoUrl,
+            photoPublicId: result.fileId,
+            deleteToken: result.fileId,
+            thumbUrl: c.thumbDataUrl || ""
+          };
+        }));
       };
 
+      // Đẩy song song & đồng bộ cuốn chiếu từng nhóm 6 ảnh (chia 2 luồng x 3 ảnh chạy cùng lúc)
       const results = [];
-      for (let i = 0; i < chunks.length; i += 2) {
-        const pair = chunks.slice(i, i + 2);
-        const pairOut = await Promise.all(pair.map(processChunk));
-        pairOut.forEach(arr => results.push(...arr));
+      for (let i = 0; i < compressed.length; i += 6) {
+        const group6 = compressed.slice(i, i + 6);
+        const subBatches = [];
+        for (let j = 0; j < group6.length; j += 3) {
+          subBatches.push(group6.slice(j, j + 3));
+        }
+        const subOut = await Promise.all(subBatches.map(sendSubBatch));
+        const groupUploaded = [];
+        subOut.forEach(arr => groupUploaded.push(...arr));
+        if (typeof onChunkDone === "function" && groupUploaded.length) {
+          await onChunkDone(groupUploaded);
+        }
+        results.push(...groupUploaded);
       }
       return results;
     }
