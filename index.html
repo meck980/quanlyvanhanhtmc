@@ -1213,10 +1213,25 @@
         ctx.drawImage(src, 0, 0, width, height);
         const dataUrl = canvas.toDataURL("image/jpeg", quality);
         const idx = dataUrl.indexOf(",");
+
+        // Tạo ảnh thu nhỏ siêu nhẹ (~10KB) để đồng bộ hiển thị tức thì cho mọi máy
+        const thumbMax = 260;
+        let tw = w, th = h;
+        if (tw > thumbMax || th > thumbMax) {
+          if (tw >= th) { th = Math.max(1, Math.round((th * thumbMax) / tw)); tw = thumbMax; }
+          else { tw = Math.max(1, Math.round((tw * thumbMax) / th)); th = thumbMax; }
+        }
+        const tCanvas = document.createElement("canvas");
+        tCanvas.width = tw;
+        tCanvas.height = th;
+        tCanvas.getContext("2d").drawImage(canvas, 0, 0, tw, th);
+        const thumbDataUrl = tCanvas.toDataURL("image/jpeg", 0.55);
+
         return {
           base64Data: idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl,
           mimeType: "image/jpeg",
-          fileName: outName
+          fileName: outName,
+          thumbDataUrl
         };
       };
 
@@ -1258,34 +1273,54 @@
       });
     }
 
-    async function uploadTempPhotosBatch(files) {
+    function capThumbsForFirestore(thumbs) {
+      const list = Array.isArray(thumbs) ? [...thumbs] : [];
+      let total = 0;
+      return list.map(t => {
+        if (typeof t === "string" && t.startsWith("data:") && total + t.length < 450000) {
+          total += t.length;
+          return t;
+        }
+        return "";
+      });
+    }
+
+    async function uploadTempPhotosBatch(files, onChunkDone = null) {
       const valid = Array.from(files || []);
       for (const f of valid) {
         if (!isImageFile(f)) throw new Error("Vui lòng chọn tệp ảnh hợp lệ.");
       }
       const compressed = await Promise.all(valid.map(f => compressImageToBase64(f)));
       const folderId = extractDriveFolderId(settings.tempPhotoFolderId) || TEMP_DRIVE_FOLDER_ID;
-      const results = [];
+      const chunks = [];
       for (let i = 0; i < compressed.length; i += 2) {
-        const chunk = compressed.slice(i, i + 2);
+        chunks.push(compressed.slice(i, i + 2));
+      }
+
+      const processChunk = async chunk => {
+        const payloadFiles = chunk.map(c => ({
+          base64Data: c.base64Data,
+          mimeType: c.mimeType,
+          fileName: c.fileName
+        }));
         let uploadedChunk = null;
         try {
           const res = await callAppsScriptJson({
             action: "uploadTempPhotosBatch",
             folderId,
-            files: chunk
+            files: payloadFiles
           });
           if (Array.isArray(res.files) && res.files.length) {
-            uploadedChunk = res.files.map(item => ({
+            uploadedChunk = res.files.map((item, idx) => ({
               photoUrl: item.photoUrl,
               photoPublicId: item.fileId,
-              deleteToken: item.fileId
+              deleteToken: item.fileId,
+              thumbUrl: (chunk[idx] && chunk[idx].thumbDataUrl) || ""
             }));
           }
         } catch (_) {}
         if (!uploadedChunk) {
-          uploadedChunk = [];
-          for (const c of chunk) {
+          uploadedChunk = await Promise.all(chunk.map(async c => {
             const result = await callAppsScriptJson({
               action: "uploadTempPhoto",
               folderId,
@@ -1293,14 +1328,25 @@
               mimeType: c.mimeType,
               base64Data: c.base64Data
             });
-            uploadedChunk.push({
+            return {
               photoUrl: result.photoUrl,
               photoPublicId: result.fileId,
-              deleteToken: result.fileId
-            });
-          }
+              deleteToken: result.fileId,
+              thumbUrl: c.thumbDataUrl || ""
+            };
+          }));
         }
-        results.push(...uploadedChunk);
+        if (typeof onChunkDone === "function" && uploadedChunk.length) {
+          await onChunkDone(uploadedChunk);
+        }
+        return uploadedChunk;
+      };
+
+      const results = [];
+      for (let i = 0; i < chunks.length; i += 2) {
+        const pair = chunks.slice(i, i + 2);
+        const pairOut = await Promise.all(pair.map(processChunk));
+        pairOut.forEach(arr => results.push(...arr));
       }
       return results;
     }
@@ -1741,8 +1787,9 @@
 
     function recordCard(item,completed=false) {
       const imgs = getItemPhotoUrls(item);
+      const thumbs = getItemThumbUrls(item);
       const photoHTML = imgs.length
-        ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${imgs.map(u => `<a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(u)}" alt="Ảnh sự cố" style="max-height:105px;max-width:150px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"></a>`).join("")}</div>`
+        ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${imgs.map((u, idx) => `<a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(thumbs[idx] || u)}" alt="Ảnh sự cố" style="max-height:105px;max-width:150px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"></a>`).join("")}</div>`
         : `<span class="image-hint">Chưa có ảnh</span>`;
 
       const isOpen = openRecordIds.has(item.id) ? "open" : "";
@@ -1951,30 +1998,36 @@ async function cancelIncident(record, button = null) {
           if (!files.length) return;
           input.disabled = true;
           try {
-            const uploaded = await uploadTempPhotosBatch(files);
-            const snap = await incidentsCollection.doc(id).get();
-            const fresh = snap.exists ? snap.data() : incidents.find(x => x.id === id);
-            const mergedUrls = [...getItemPhotoUrls(fresh), ...uploaded.map(u => u.photoUrl)];
-            const existingIds = Array.isArray(fresh?.photoPublicIds) ? fresh.photoPublicIds : (fresh?.photoPublicId ? [fresh.photoPublicId] : []);
-            const mergedIds = [...existingIds, ...uploaded.map(u => u.photoPublicId)];
-            const mergedTokens = [...(Array.isArray(fresh?.photoDeleteTokens) ? fresh.photoDeleteTokens : []), ...uploaded.map(u => u.deleteToken || "")];
-            await updateIncident(id, {
-              photoUrl: mergedUrls[0] || "",
-              photoUrls: mergedUrls,
-              photoPublicId: mergedIds[0] || "",
-              photoPublicIds: mergedIds,
-              photoDeleteTokens: mergedTokens
+            let uploadedCount = 0;
+            await uploadTempPhotosBatch(files, async chunkUploaded => {
+              uploadedCount += chunkUploaded.length;
+              const snap = await incidentsCollection.doc(id).get();
+              const fresh = snap.exists ? snap.data() : incidents.find(x => x.id === id);
+              const mergedUrls = [...getItemPhotoUrls(fresh), ...chunkUploaded.map(u => u.photoUrl)];
+              const existingIds = Array.isArray(fresh?.photoPublicIds) ? fresh.photoPublicIds : (fresh?.photoPublicId ? [fresh.photoPublicId] : []);
+              const mergedIds = [...existingIds, ...chunkUploaded.map(u => u.photoPublicId)];
+              const mergedTokens = [...(Array.isArray(fresh?.photoDeleteTokens) ? fresh.photoDeleteTokens : []), ...chunkUploaded.map(u => u.deleteToken || "")];
+              const mergedThumbs = capThumbsForFirestore([...(Array.isArray(fresh?.photoThumbs) ? fresh.photoThumbs : []), ...chunkUploaded.map(u => u.thumbUrl || "")]);
+              await updateIncident(id, {
+                photoUrl: mergedUrls[0] || "",
+                photoUrls: mergedUrls,
+                photoPublicId: mergedIds[0] || "",
+                photoPublicIds: mergedIds,
+                photoDeleteTokens: mergedTokens,
+                photoThumbs: mergedThumbs
+              });
+              const local = incidents.find(x => x.id === id);
+              if (local) {
+                local.photoUrl = mergedUrls[0] || "";
+                local.photoUrls = mergedUrls;
+                local.photoPublicId = mergedIds[0] || "";
+                local.photoPublicIds = mergedIds;
+                local.photoDeleteTokens = mergedTokens;
+                local.photoThumbs = mergedThumbs;
+                renderAll();
+              }
             });
-            const local = incidents.find(x => x.id === id);
-            if (local) {
-              local.photoUrl = mergedUrls[0] || "";
-              local.photoUrls = mergedUrls;
-              local.photoPublicId = mergedIds[0] || "";
-              local.photoPublicIds = mergedIds;
-              local.photoDeleteTokens = mergedTokens;
-              renderAll();
-            }
-            showToast(`Đã thêm ${uploaded.length} ảnh và đồng bộ cho các máy.`);
+            showToast(`Đã thêm ${uploadedCount} ảnh và đồng bộ tức thì cho các máy.`);
           } catch (error) {
             console.error(error);
             showToast(error.message || "Không tải được ảnh lên Cloudinary.");
@@ -2007,6 +2060,12 @@ async function cancelIncident(record, button = null) {
       const single = normalize(item.photoUrl);
       if (single && !list.includes(single)) list.unshift(single);
       return [...new Set(list)];
+    }
+
+    function getItemThumbUrls(item) {
+      const urls = getItemPhotoUrls(item);
+      const thumbs = Array.isArray(item?.photoThumbs) ? item.photoThumbs : [];
+      return urls.map((u, idx) => (thumbs[idx] && String(thumbs[idx]).startsWith("data:")) ? thumbs[idx] : u);
     }
 
     function extractDriveFileId(idOrToken, url) {
@@ -2096,7 +2155,8 @@ async function cancelIncident(record, button = null) {
         photoUrls: [],
         photoPublicId: "",
         photoPublicIds: [],
-        photoDeleteTokens: []
+        photoDeleteTokens: [],
+        photoThumbs: []
       }, { merge: true });
       if (item.fieldReportId) {
         try {
@@ -3433,7 +3493,7 @@ async function cancelIncident(record, button = null) {
                     ? getItemPhotoUrls(it).map((u, idx) => `
                       <div style="position:relative;display:inline-block">
                         <a href="${escapeHTML(u)}" target="_blank" rel="noopener">
-                          <img src="${escapeHTML(u)}" alt="Ảnh hiện trường ${idx + 1}" style="height:92px;width:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block">
+                          <img src="${escapeHTML(getItemThumbUrls(it)[idx] || u)}" alt="Ảnh hiện trường ${idx + 1}" style="height:92px;width:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block">
                         </a>
                         ${isDone ? "" : `<button type="button" data-mt-del-photo="${escapeHTML(it.id)}" data-photo-idx="${idx}" title="Xóa ảnh này" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(15,23,42,.75);color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>`}
                       </div>`).join("")
@@ -3526,30 +3586,33 @@ async function cancelIncident(record, button = null) {
             renderMaintenance();
           }
           try {
-            const uploaded = await uploadTempPhotosBatch(files);
-            const snap = await maintenanceLogsCollection.doc(id).get();
-            const fresh = snap.exists ? snap.data() : existing;
-            const newUrls = uploaded.map(u => u.photoUrl);
-            const newIds = uploaded.map(u => u.photoPublicId);
-            const newTokens = uploaded.map(u => u.deleteToken || "");
-            const mergedUrls = [...getItemPhotoUrls(fresh).filter(u => !u.startsWith("blob:")), ...newUrls];
-            const mergedIds = [...(Array.isArray(fresh?.photoPublicIds) ? fresh.photoPublicIds : []), ...newIds];
-            const mergedTokens = [...(Array.isArray(fresh?.photoDeleteTokens) ? fresh.photoDeleteTokens : []), ...newTokens];
-            await maintenanceLogsCollection.doc(id).set({
-              ...(fresh || {}),
-              photoUrl: mergedUrls[0] || "",
-              photoUrls: mergedUrls,
-              photoPublicIds: mergedIds,
-              photoDeleteTokens: mergedTokens
-            }, { merge: true });
-            if (existing) {
-              existing.photoUrl = mergedUrls[0] || "";
-              existing.photoUrls = mergedUrls;
-              existing.photoPublicIds = mergedIds;
-              existing.photoDeleteTokens = mergedTokens;
-              renderMaintenance();
-            }
-            showToast(`Đã thêm ${uploaded.length} ảnh hiện trường.`);
+            let uploadedCount = 0;
+            await uploadTempPhotosBatch(files, async chunkUploaded => {
+              uploadedCount += chunkUploaded.length;
+              const snap = await maintenanceLogsCollection.doc(id).get();
+              const fresh = snap.exists ? snap.data() : existing;
+              const mergedUrls = [...getItemPhotoUrls(fresh).filter(u => !u.startsWith("blob:")), ...chunkUploaded.map(u => u.photoUrl)];
+              const mergedIds = [...(Array.isArray(fresh?.photoPublicIds) ? fresh.photoPublicIds : []), ...chunkUploaded.map(u => u.photoPublicId)];
+              const mergedTokens = [...(Array.isArray(fresh?.photoDeleteTokens) ? fresh.photoDeleteTokens : []), ...chunkUploaded.map(u => u.deleteToken || "")];
+              const mergedThumbs = capThumbsForFirestore([...(Array.isArray(fresh?.photoThumbs) ? fresh.photoThumbs : []), ...chunkUploaded.map(u => u.thumbUrl || "")]);
+              await maintenanceLogsCollection.doc(id).set({
+                ...(fresh || {}),
+                photoUrl: mergedUrls[0] || "",
+                photoUrls: mergedUrls,
+                photoPublicIds: mergedIds,
+                photoDeleteTokens: mergedTokens,
+                photoThumbs: mergedThumbs
+              }, { merge: true });
+              if (existing) {
+                existing.photoUrl = mergedUrls[0] || "";
+                existing.photoUrls = mergedUrls;
+                existing.photoPublicIds = mergedIds;
+                existing.photoDeleteTokens = mergedTokens;
+                existing.photoThumbs = mergedThumbs;
+                renderMaintenance();
+              }
+            });
+            showToast(`Đã đồng bộ nhanh ${uploadedCount} ảnh hiện trường.`);
           } catch (err) {
             if (existing) {
               existing.photoUrls = prevUrlsBackup;
@@ -3782,7 +3845,7 @@ async function cancelIncident(record, button = null) {
                 <label>Ảnh hiện trường (${imgs.length})</label>
                 ${imgs.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">${imgs.map((u, idx) => `
                   <div style="position:relative;display:inline-block">
-                    <a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(u)}" alt="Ảnh tồn tại" style="height:84px;width:110px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"></a>
+                    <a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(getItemThumbUrls(it)[idx] || u)}" alt="Ảnh tồn tại" style="height:84px;width:110px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"></a>
                     <button type="button" data-ri-del-photo="${escapeHTML(it.id)}" data-photo-idx="${idx}" title="Xóa ảnh này" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(15,23,42,.75);color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>
                   </div>`).join("")}</div>` : `<div class="muted" style="font-size:12px;margin-bottom:6px">Chưa có ảnh đính kèm.</div>`}
                 <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
