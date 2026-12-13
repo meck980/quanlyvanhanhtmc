@@ -967,74 +967,92 @@
             <div class="page-heading">
               <div>
                 <h1>Bản đồ tuyến &amp; hiện trường</h1>
-                <p class="subtitle">Theo dõi vị trí lý trình KM, hạng mục duy tu, tồn tại trên tuyến và mở chỉ đường Google Maps.</p>
+                <p class="subtitle">Bản đồ vệ tinh hiển thị các tọa độ đã lưu. Bấm vào các icon trên bản đồ để xem hoặc thêm tọa độ.</p>
               </div>
               <button class="button button-secondary" type="button" id="close-map-btn">← Quay lại Duy Tu &amp; Bảo Dưỡng</button>
             </div>
 
-            <section class="panel form-panel" style="margin-bottom:13px">
-              <div class="section-heading" style="margin-bottom:10px">
-                <div>
-                  <div class="section-title" style="font-size:16px">Thêm tọa độ lên bản đồ</div>
-                  <div class="section-subtitle">Nhập hoặc bấm trực tiếp lên bản đồ để lấy tọa độ rồi lưu lý trình &amp; ghi chú.</div>
-                </div>
-              </div>
-              <form id="map-add-coord-form" class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;align-items:end">
-                <div class="field">
-                  <label for="map-coord-km">Lý trình</label>
-                  <input class="field-input" id="map-coord-km" type="text" placeholder="Ví dụ: KM388+500" required>
-                </div>
-                <div class="field">
-                  <label for="map-coord-latlng">Tọa độ (Vĩ độ, Kinh độ)</label>
-                  <input class="field-input" id="map-coord-latlng" type="text" placeholder="Ví dụ: 19.470123, 105.680456" required>
-                </div>
-                <div class="field">
-                  <label for="map-coord-type">Loại icon tọa độ</label>
-                  <select class="field-select" id="map-coord-type">
-                    <option value="camera">Thiết bị - Camera</option>
-                    <option value="sign">Thiết bị - Biển báo</option>
-                    <option value="incident">Sự cố</option>
-                    <option value="other">Khác</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="map-coord-note">Ghi chú</label>
-                  <input class="field-input" id="map-coord-note" type="text" placeholder="Ví dụ: Camera PTZ, Biển hạn chế tốc độ...">
-                </div>
-                <div class="field" style="display:flex;gap:8px;align-items:center">
-                  <button class="button button-primary" type="submit" id="map-coord-save-btn">Lưu tọa độ</button>
-                </div>
-              </form>
-            </section>
-
             <section class="panel" style="margin-bottom:13px">
               <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <select class="filter-select" id="map-type-filter">
-                  <option value="all">Tất cả loại tọa độ</option>
-                  <option value="device">Thiết bị (Camera &amp; Biển báo)</option>
-                  <option value="camera">Thiết bị - Camera</option>
-                  <option value="sign">Thiết bị - Biển báo</option>
-                  <option value="incident">Sự cố</option>
-                  <option value="other">Khác</option>
-                </select>
                 <button class="button button-primary button-small" type="button" id="map-locate-btn">📍 Định vị tôi</button>
                 <input class="search-input" id="map-quick-query" type="text" placeholder="Tìm KM, ghi chú hoặc tọa độ...">
                 <button class="button button-secondary button-small" type="button" id="map-jump-btn">Tìm trên bản đồ</button>
                 <button class="button button-secondary button-small" type="button" id="map-open-gmaps-btn">Mở Google Maps</button>
               </div>
-              <div id="map-status-line" class="image-hint" style="margin-top:8px">Chế độ bản đồ vệ tinh. Bấm lên bản đồ để lấy tọa độ vào ô nhập, hoặc bấm vào điểm ghim để xem thông tin.</div>
+              <div id="map-status-line" class="image-hint" style="margin-top:8px">Chế độ bản đồ vệ tinh. Bấm lên bản đồ để lấy tọa độ, hoặc dùng 2 icon ở góc dưới phải để xem danh sách / thêm tọa độ.</div>
             </section>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start">
-              <div style="grid-column:span 2;min-width:0">
-                <div id="tmc-map-canvas" style="height:520px;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--surface-alt);z-index:1"></div>
+            <div style="position:relative;width:100%">
+              <div id="tmc-map-canvas" style="height:580px;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--surface-alt);z-index:1"></div>
+
+              <!-- 2 Floating Icon Buttons on Map (Bottom Right above attribution) -->
+              <div style="position:absolute;right:12px;bottom:28px;z-index:1000;display:flex;gap:10px;align-items:center">
+                <button type="button" id="map-toggle-saved-btn" title="Các tọa độ đã lưu" style="position:relative;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:var(--surface);color:var(--ink);box-shadow:0 4px 14px rgba(15,23,42,.28);cursor:pointer;display:flex;align-items:center;justify-content:center">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                  <span id="map-items-badge" style="position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff">0</span>
+                </button>
+                <button type="button" id="map-toggle-add-btn" title="Thêm tọa độ" style="width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:#4776e6;color:#fff;box-shadow:0 4px 14px rgba(15,23,42,.28);cursor:pointer;display:flex;align-items:center;justify-content:center">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="9" y1="10" x2="15" y2="10"/></svg>
+                </button>
               </div>
-              <section class="panel" style="max-height:520px;overflow:auto;padding:14px">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                  <div class="section-title" style="font-size:15px">Tọa độ đã lưu</div>
-                  <div class="section-subtitle" id="map-items-count">0 điểm</div>
+
+              <!-- Floating Drawer: Saved Coordinates -->
+              <section id="map-saved-drawer" class="panel" hidden style="position:absolute;right:12px;bottom:84px;z-index:1000;width:min(380px,calc(100% - 24px));max-height:calc(100% - 100px);overflow:auto;padding:14px;box-shadow:0 14px 36px rgba(15,23,42,.28);border:1px solid var(--line)">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+                  <div>
+                    <div class="section-title" style="font-size:15px">Các tọa độ đã lưu</div>
+                    <div class="section-subtitle" id="map-items-count">0 điểm</div>
+                  </div>
+                  <button type="button" id="map-close-saved-btn" class="button button-secondary button-small" style="padding:4px 10px">×</button>
+                </div>
+                <div style="display:grid;gap:8px;margin-bottom:10px">
+                  <select class="filter-select" id="map-type-filter" style="width:100%">
+                    <option value="all">Tất cả loại tọa độ</option>
+                    <option value="device">Thiết bị (Camera &amp; Biển báo)</option>
+                    <option value="camera">Thiết bị - Camera</option>
+                    <option value="sign">Thiết bị - Biển báo</option>
+                    <option value="incident">Sự cố</option>
+                    <option value="other">Khác</option>
+                  </select>
+                  <input class="search-input" id="map-drawer-search" type="search" placeholder="Lọc theo lý trình, ghi chú, tọa độ..." style="width:100%">
                 </div>
                 <div id="map-items-list" style="display:grid;gap:8px"></div>
+              </section>
+
+              <!-- Floating Drawer: Add / Edit Coordinate -->
+              <section id="map-add-drawer" class="panel" hidden style="position:absolute;right:12px;bottom:84px;z-index:1000;width:min(360px,calc(100% - 24px));max-height:calc(100% - 100px);overflow:auto;padding:14px;box-shadow:0 14px 36px rgba(15,23,42,.28);border:1px solid var(--line)">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+                  <div class="section-title" id="map-form-title" style="font-size:15px">Thêm tọa độ lên bản đồ</div>
+                  <button type="button" id="map-close-add-btn" class="button button-secondary button-small" style="padding:4px 10px">×</button>
+                </div>
+                <form id="map-add-coord-form" style="display:grid;gap:10px">
+                  <input type="hidden" id="map-coord-edit-id" value="">
+                  <div class="field">
+                    <label for="map-coord-km">Lý trình</label>
+                    <input class="field-input" id="map-coord-km" type="text" placeholder="Ví dụ: KM388+500" required>
+                  </div>
+                  <div class="field">
+                    <label for="map-coord-latlng">Tọa độ (Vĩ độ, Kinh độ)</label>
+                    <input class="field-input" id="map-coord-latlng" type="text" placeholder="Bấm lên bản đồ hoặc nhập tọa độ..." required>
+                  </div>
+                  <div class="field">
+                    <label for="map-coord-type">Loại icon tọa độ</label>
+                    <select class="field-select" id="map-coord-type">
+                      <option value="camera">Thiết bị - Camera</option>
+                      <option value="sign">Thiết bị - Biển báo</option>
+                      <option value="incident">Sự cố</option>
+                      <option value="other">Khác</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="map-coord-note">Ghi chú</label>
+                    <textarea class="field-input" id="map-coord-note" rows="3" placeholder="Ví dụ: Camera PTZ, Biển hạn chế tốc độ..." style="resize:vertical;min-height:66px"></textarea>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="button button-primary" type="submit" id="map-coord-save-btn">Lưu tọa độ</button>
+                    <button class="button button-secondary" type="button" id="map-coord-cancel-btn">Hủy</button>
+                  </div>
+                </form>
               </section>
             </div>
           </div>
@@ -4986,10 +5004,41 @@ async function cancelIncident(record, button = null) {
       });
     }
 
+    function openMapCoordForm(editItem = null) {
+      const addDrawer = document.getElementById("map-add-drawer");
+      const savedDrawer = document.getElementById("map-saved-drawer");
+      if (savedDrawer) savedDrawer.hidden = true;
+      if (addDrawer) addDrawer.hidden = false;
+
+      const titleEl = document.getElementById("map-form-title");
+      const saveBtn = document.getElementById("map-coord-save-btn");
+      const editIdEl = document.getElementById("map-coord-edit-id");
+      const kmEl = document.getElementById("map-coord-km");
+      const latlngEl = document.getElementById("map-coord-latlng");
+      const typeEl = document.getElementById("map-coord-type");
+      const noteEl = document.getElementById("map-coord-note");
+
+      if (editItem) {
+        if (titleEl) titleEl.textContent = "Sửa thông tin tọa độ";
+        if (saveBtn) saveBtn.textContent = "Cập nhật tọa độ";
+        if (editIdEl) editIdEl.value = editItem.id || "";
+        if (kmEl) kmEl.value = editItem.km || "";
+        if (latlngEl) latlngEl.value = `${Number(editItem.lat).toFixed(6)}, ${Number(editItem.lng).toFixed(6)}`;
+        if (typeEl) typeEl.value = editItem.iconType && MAP_ICON_META[editItem.iconType] ? editItem.iconType : "other";
+        if (noteEl) noteEl.value = editItem.note || "";
+      } else {
+        if (titleEl) titleEl.textContent = "Thêm tọa độ lên bản đồ";
+        if (saveBtn) saveBtn.textContent = "Lưu tọa độ";
+        if (editIdEl) editIdEl.value = "";
+      }
+    }
+
     function renderMaintenanceMap(focusId = "") {
       const map = initTmcMap();
       const typeFilter = document.getElementById("map-type-filter")?.value || "all";
-      const q = (document.getElementById("map-quick-query")?.value || "").trim().toLocaleLowerCase("vi");
+      const qTop = (document.getElementById("map-quick-query")?.value || "").trim().toLocaleLowerCase("vi");
+      const qDrawer = (document.getElementById("map-drawer-search")?.value || "").trim().toLocaleLowerCase("vi");
+      const q = qDrawer || qTop;
 
       const points = [];
       const sortedCoords = [...mapCoords].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
@@ -5012,13 +5061,16 @@ async function cancelIncident(record, button = null) {
           km: it.km || "Chưa rõ lý trình",
           coordText: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
           note: it.note || "",
-          coords: [lat, lng]
+          coords: [lat, lng],
+          raw: it
         });
       });
 
       const countEl = document.getElementById("map-items-count");
+      const badgeEl = document.getElementById("map-items-badge");
       const listEl = document.getElementById("map-items-list");
       if (countEl) countEl.textContent = `${points.length} điểm`;
+      if (badgeEl) badgeEl.textContent = String(mapCoords.length);
 
       if (map && tmcMapMarkersLayer) {
         tmcMapMarkersLayer.clearLayers();
@@ -5028,14 +5080,17 @@ async function cancelIncident(record, button = null) {
             icon: buildMapPinIcon(p.iconType, p.km)
           }).addTo(tmcMapMarkersLayer);
           const popupHtml =
-            `<div style="min-width:190px;line-height:1.5">` +
+            `<div style="min-width:260px;max-width:min(86vw,440px);line-height:1.5;white-space:normal;word-break:normal;overflow-wrap:break-word">` +
             `<div style="display:inline-block;padding:2px 8px;border-radius:999px;background:${p.color};color:#fff;font-size:11px;font-weight:700;margin-bottom:6px">${escapeHTML(p.label)}</div><br>` +
-            `<strong>Lý trình:</strong> ${escapeHTML(p.km)}<br>` +
-            `<strong>Tọa độ:</strong> ${escapeHTML(p.coordText)}<br>` +
-            `<strong>Ghi chú:</strong> ${escapeHTML(p.note || "Không có")}<br>` +
-            `<a href="${gUrl}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-weight:600">Mở Google Maps →</a>` +
+            `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><strong>Lý trình:</strong> ${escapeHTML(p.km)}</div>` +
+            `<div style="white-space:nowrap"><strong>Tọa độ:</strong> ${escapeHTML(p.coordText)}</div>` +
+            `<div style="margin-top:3px"><strong>Ghi chú:</strong> <span style="white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere">${escapeHTML(p.note || "Không có")}</span></div>` +
+            `<div style="display:flex;gap:10px;align-items:center;flex-wrap:nowrap;margin-top:8px">` +
+            `<a href="${gUrl}" target="_blank" rel="noopener" style="font-weight:600;white-space:nowrap">Mở Google Maps →</a>` +
+            `<button type="button" onclick="window.__editMapCoord('${escapeHTML(p.id)}')" style="border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer;white-space:nowrap">Sửa</button>` +
+            `</div>` +
             `</div>`;
-          marker.bindPopup(popupHtml);
+          marker.bindPopup(popupHtml, { minWidth: 260, maxWidth: 460 });
           p._marker = marker;
           if (focusId && p.id === focusId) {
             map.setView(p.coords, 16, { animate: true });
@@ -5046,23 +5101,24 @@ async function cancelIncident(record, button = null) {
 
       if (listEl) {
         if (!points.length) {
-          listEl.innerHTML = '<div class="image-hint">Chưa có tọa độ nào được lưu. Hãy thêm tọa độ ở khung phía trên.</div>';
+          listEl.innerHTML = '<div class="image-hint">Không có tọa độ nào phù hợp bộ lọc.</div>';
         } else {
           listEl.innerHTML = points.map((p, idx) => {
             const gUrl = `https://www.google.com/maps?q=${p.coordText.replace(" ", "")}`;
             return `
-              <div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface-alt);display:grid;gap:5px">
+              <div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface-alt);display:grid;gap:5px;min-width:0">
                 <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
                   <div style="display:flex;align-items:center;gap:8px;min-width:0">
                     <span style="width:28px;height:28px;border-radius:50%;background:${p.color};display:inline-flex;align-items:center;justify-content:center;flex:none">${p.svg}</span>
-                    <strong style="font-size:13px">${escapeHTML(p.km)}</strong>
+                    <strong style="font-size:13px;word-break:break-word;overflow-wrap:anywhere">${escapeHTML(p.km)}</strong>
                   </div>
                   <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:${p.color}20;color:${p.color};font-weight:600;white-space:nowrap">${escapeHTML(p.label)}</span>
                 </div>
                 <div style="font-size:12px;color:var(--muted)">Tọa độ: ${escapeHTML(p.coordText)}</div>
-                <div style="font-size:13px">${escapeHTML(p.note || "Không có ghi chú")}</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px">
-                  <button class="button button-secondary button-small" type="button" data-map-focus="${idx}">Xem trên bản đồ</button>
+                <div style="font-size:13px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere">${escapeHTML(p.note || "Không có ghi chú")}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">
+                  <button class="button button-secondary button-small" type="button" data-map-focus="${idx}">Xem</button>
+                  <button class="button button-secondary button-small" type="button" data-edit-map-coord="${escapeHTML(p.id)}">Sửa</button>
                   <a class="button button-secondary button-small" href="${gUrl}" target="_blank" rel="noopener" style="text-decoration:none">Google Maps</a>
                   <button class="button button-danger button-small" type="button" data-del-map-coord="${escapeHTML(p.id)}">Xóa</button>
                 </div>
@@ -5075,6 +5131,13 @@ async function cancelIncident(record, button = null) {
               if (!p || !tmcMap) return;
               tmcMap.setView(p.coords, 16, { animate: true });
               if (p._marker) p._marker.openPopup();
+            });
+          });
+
+          listEl.querySelectorAll("[data-edit-map-coord]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const item = mapCoords.find(x => x.id === btn.dataset.editMapCoord);
+              if (item) openMapCoordForm(item);
             });
           });
 
@@ -5097,6 +5160,11 @@ async function cancelIncident(record, button = null) {
       }
     }
 
+    window.__editMapCoord = function(id) {
+      const item = mapCoords.find(x => x.id === id);
+      if (item) openMapCoordForm(item);
+    };
+
     document.getElementById("open-map-btn").addEventListener("click", () => {
       document.getElementById("mt-main-view").hidden = true;
       document.getElementById("mt-field-report-view").hidden = true;
@@ -5113,12 +5181,52 @@ async function cancelIncident(record, button = null) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    document.getElementById("map-type-filter").addEventListener("change", renderMaintenanceMap);
-    document.getElementById("map-quick-query").addEventListener("input", renderMaintenanceMap);
+    document.getElementById("map-toggle-saved-btn").addEventListener("click", () => {
+      const savedDrawer = document.getElementById("map-saved-drawer");
+      const addDrawer = document.getElementById("map-add-drawer");
+      if (addDrawer) addDrawer.hidden = true;
+      if (savedDrawer) {
+        savedDrawer.hidden = !savedDrawer.hidden;
+        if (!savedDrawer.hidden) renderMaintenanceMap();
+      }
+    });
+
+    document.getElementById("map-toggle-add-btn").addEventListener("click", () => {
+      const savedDrawer = document.getElementById("map-saved-drawer");
+      const addDrawer = document.getElementById("map-add-drawer");
+      if (savedDrawer) savedDrawer.hidden = true;
+      if (addDrawer) {
+        if (addDrawer.hidden) {
+          openMapCoordForm(null);
+        } else {
+          addDrawer.hidden = true;
+        }
+      }
+    });
+
+    document.getElementById("map-close-saved-btn").addEventListener("click", () => {
+      document.getElementById("map-saved-drawer").hidden = true;
+    });
+
+    document.getElementById("map-close-add-btn").addEventListener("click", () => {
+      document.getElementById("map-add-drawer").hidden = true;
+      document.getElementById("map-coord-edit-id").value = "";
+    });
+
+    document.getElementById("map-coord-cancel-btn").addEventListener("click", () => {
+      document.getElementById("map-add-coord-form").reset();
+      document.getElementById("map-coord-edit-id").value = "";
+      document.getElementById("map-add-drawer").hidden = true;
+    });
+
+    document.getElementById("map-type-filter").addEventListener("change", () => renderMaintenanceMap());
+    document.getElementById("map-drawer-search").addEventListener("input", () => renderMaintenanceMap());
+    document.getElementById("map-quick-query").addEventListener("input", () => renderMaintenanceMap());
 
     document.getElementById("map-add-coord-form").addEventListener("submit", async event => {
       event.preventDefault();
       if (!currentUser) { showToast("Hãy đăng nhập trước."); return; }
+      const editId = document.getElementById("map-coord-edit-id").value.trim();
       const km = document.getElementById("map-coord-km").value.trim();
       const rawLatLng = document.getElementById("map-coord-latlng").value.trim();
       const iconType = document.getElementById("map-coord-type").value || "other";
@@ -5133,27 +5241,47 @@ async function cancelIncident(record, button = null) {
       btn.disabled = true;
       btn.textContent = "Đang lưu...";
       try {
-        const record = {
-          id: `MC-${Date.now().toString().slice(-8)}`,
-          km,
-          lat: parsed[0],
-          lng: parsed[1],
-          iconType,
-          note,
-          createdAt: new Date().toISOString(),
-          createdBy: currentUser.uid
-        };
-        await mapCoordsCollection.doc(record.id).set(record);
-        if (!mapCoords.some(x => x.id === record.id)) mapCoords.unshift(record);
-        event.target.reset();
-        renderMaintenanceMap(record.id);
-        showToast(`Đã thêm tọa độ ${km} lên bản đồ.`);
+        if (editId) {
+          const patch = {
+            km,
+            lat: parsed[0],
+            lng: parsed[1],
+            iconType,
+            note,
+            updatedAt: new Date().toISOString()
+          };
+          await mapCoordsCollection.doc(editId).set(patch, { merge: true });
+          const existing = mapCoords.find(x => x.id === editId);
+          if (existing) Object.assign(existing, patch);
+          event.target.reset();
+          document.getElementById("map-coord-edit-id").value = "";
+          document.getElementById("map-add-drawer").hidden = true;
+          renderMaintenanceMap(editId);
+          showToast(`Đã cập nhật tọa độ ${km}.`);
+        } else {
+          const record = {
+            id: `MC-${Date.now().toString().slice(-8)}`,
+            km,
+            lat: parsed[0],
+            lng: parsed[1],
+            iconType,
+            note,
+            createdAt: new Date().toISOString(),
+            createdBy: currentUser.uid
+          };
+          await mapCoordsCollection.doc(record.id).set(record);
+          if (!mapCoords.some(x => x.id === record.id)) mapCoords.unshift(record);
+          event.target.reset();
+          document.getElementById("map-add-drawer").hidden = true;
+          renderMaintenanceMap(record.id);
+          showToast(`Đã thêm tọa độ ${km} lên bản đồ.`);
+        }
       } catch (err) {
         console.error(err);
         showConnectionError("Lỗi lưu tọa độ: " + (err && err.message ? err.message : "Không xác định"));
       } finally {
         btn.disabled = false;
-        btn.textContent = "Lưu tọa độ";
+        btn.textContent = document.getElementById("map-coord-edit-id").value ? "Cập nhật tọa độ" : "Lưu tọa độ";
       }
     });
 
