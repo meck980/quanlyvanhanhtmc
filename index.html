@@ -10,6 +10,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
   <style>
     :root {
@@ -821,6 +823,7 @@
               <p class="subtitle">Quản lý kế hoạch, bảo dưỡng định kỳ và công tác duy tu trên tuyến.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="button button-secondary" type="button" id="open-map-btn">Bản đồ</button>
               <button class="button button-secondary" type="button" id="open-route-issues-btn">Tồn tại trên tuyến</button>
               <button class="button button-primary" type="button" id="open-field-report-btn">Báo cáo Hiện trường</button>
             </div>
@@ -959,6 +962,82 @@
             <div class="incident-list" id="ri-list"></div>
             <div class="empty-state" id="ri-empty" hidden>Chưa có tồn tại nào trên tuyến này.</div>
           </div>
+
+          <div id="mt-map-view" hidden>
+            <div class="page-heading">
+              <div>
+                <h1>Bản đồ tuyến &amp; hiện trường</h1>
+                <p class="subtitle">Theo dõi vị trí lý trình KM, hạng mục duy tu, tồn tại trên tuyến và mở chỉ đường Google Maps.</p>
+              </div>
+              <button class="button button-secondary" type="button" id="close-map-btn">← Quay lại Duy Tu &amp; Bảo Dưỡng</button>
+            </div>
+
+            <section class="panel form-panel" style="margin-bottom:13px">
+              <div class="section-heading" style="margin-bottom:10px">
+                <div>
+                  <div class="section-title" style="font-size:16px">Thêm tọa độ lên bản đồ</div>
+                  <div class="section-subtitle">Nhập hoặc bấm trực tiếp lên bản đồ để lấy tọa độ rồi lưu lý trình &amp; ghi chú.</div>
+                </div>
+              </div>
+              <form id="map-add-coord-form" class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;align-items:end">
+                <div class="field">
+                  <label for="map-coord-km">Lý trình</label>
+                  <input class="field-input" id="map-coord-km" type="text" placeholder="Ví dụ: KM388+500" required>
+                </div>
+                <div class="field">
+                  <label for="map-coord-latlng">Tọa độ (Vĩ độ, Kinh độ)</label>
+                  <input class="field-input" id="map-coord-latlng" type="text" placeholder="Ví dụ: 19.470123, 105.680456" required>
+                </div>
+                <div class="field">
+                  <label for="map-coord-type">Loại icon tọa độ</label>
+                  <select class="field-select" id="map-coord-type">
+                    <option value="camera">Thiết bị - Camera</option>
+                    <option value="sign">Thiết bị - Biển báo</option>
+                    <option value="incident">Sự cố</option>
+                    <option value="other">Khác</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="map-coord-note">Ghi chú</label>
+                  <input class="field-input" id="map-coord-note" type="text" placeholder="Ví dụ: Camera PTZ, Biển hạn chế tốc độ...">
+                </div>
+                <div class="field" style="display:flex;gap:8px;align-items:center">
+                  <button class="button button-primary" type="submit" id="map-coord-save-btn">Lưu tọa độ</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel" style="margin-bottom:13px">
+              <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <select class="filter-select" id="map-type-filter">
+                  <option value="all">Tất cả loại tọa độ</option>
+                  <option value="device">Thiết bị (Camera &amp; Biển báo)</option>
+                  <option value="camera">Thiết bị - Camera</option>
+                  <option value="sign">Thiết bị - Biển báo</option>
+                  <option value="incident">Sự cố</option>
+                  <option value="other">Khác</option>
+                </select>
+                <button class="button button-primary button-small" type="button" id="map-locate-btn">📍 Định vị tôi</button>
+                <input class="search-input" id="map-quick-query" type="text" placeholder="Tìm KM, ghi chú hoặc tọa độ...">
+                <button class="button button-secondary button-small" type="button" id="map-jump-btn">Tìm trên bản đồ</button>
+                <button class="button button-secondary button-small" type="button" id="map-open-gmaps-btn">Mở Google Maps</button>
+              </div>
+              <div id="map-status-line" class="image-hint" style="margin-top:8px">Chế độ bản đồ vệ tinh. Bấm lên bản đồ để lấy tọa độ vào ô nhập, hoặc bấm vào điểm ghim để xem thông tin.</div>
+            </section>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start">
+              <div style="grid-column:span 2;min-width:0">
+                <div id="tmc-map-canvas" style="height:520px;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--surface-alt);z-index:1"></div>
+              </div>
+              <section class="panel" style="max-height:520px;overflow:auto;padding:14px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                  <div class="section-title" style="font-size:15px">Tọa độ đã lưu</div>
+                  <div class="section-subtitle" id="map-items-count">0 điểm</div>
+                </div>
+                <div id="map-items-list" style="display:grid;gap:8px"></div>
+              </section>
+            </div>
+          </div>
         </section>
 
         <section class="page" id="page-settings">
@@ -998,6 +1077,7 @@
     const maintenanceLogsCollection = db.collection("maintenanceLogs");
     const fieldReportsCollection = db.collection("fieldReports");
     const routeIssuesCollection = db.collection("routeIssues");
+    const mapCoordsCollection = db.collection("mapCoordinates");
     const settingsDocument = db.collection("appConfig").doc("main");
 
     const DEFAULT_SETTINGS = {
@@ -1018,6 +1098,9 @@
       routeIssueSheetUrl:"",
       tempPhotoFolderId:"1MrzcgZv4s6CLjcFuc7olaPXUFoc6bBXY",
       maintenancePhotoFolderId:"1t5R1oIg8RKDPvSU0RaUlXCvPSv7zdSdG",
+      maintenanceRoutePhotoFolderId:"",
+      maintenanceDevicePhotoFolderId:"",
+      maintenanceFiberPhotoFolderId:"",
       routeIssuePhotoFolderId:""
     };
 
@@ -1033,6 +1116,7 @@
     let maintenanceLogs = [];
     let fieldReports = [];
     let routeIssues = [];
+    let mapCoords = [];
     let settings = { ...DEFAULT_SETTINGS };
     let currentUser = null;
     let toastTimer;
@@ -1042,6 +1126,7 @@
     let unsubscribeMaintenanceLogs = null;
     let unsubscribeFieldReports = null;
     let unsubscribeRouteIssues = null;
+    let unsubscribeMapCoords = null;
     const openRouteIssueIds = new Set();
     let activeRouteIssueTab = "QL45-NS";
     let pendingRouteIssuePhotos = [];
@@ -1516,8 +1601,20 @@
               <input class="field-input" id="temp-photo-folder-input" type="text" value="${escapeHTML(settings.tempPhotoFolderId || TEMP_DRIVE_FOLDER_ID)}" placeholder="Link hoặc ID thư mục lưu trữ ảnh tạm...">
             </div>
             <div style="display:grid;gap:4px">
-              <label style="font-size:12px;color:var(--muted)" for="mt-photo-folder-input">Thư mục Ảnh duy tu bảo dưỡng</label>
+              <label style="font-size:12px;color:var(--muted)" for="mt-photo-folder-input">Thư mục Ảnh duy tu bảo dưỡng (mặc định chung)</label>
               <input class="field-input" id="mt-photo-folder-input" type="text" value="${escapeHTML(settings.maintenancePhotoFolderId || MT_DRIVE_FOLDER_ID)}" placeholder="Link hoặc ID thư mục ảnh duy tu bảo dưỡng...">
+            </div>
+            <div style="display:grid;gap:4px">
+              <label style="font-size:12px;color:var(--muted)" for="mt-route-photo-folder-input">Thư mục Ảnh Duy tu - Trên tuyến</label>
+              <input class="field-input" id="mt-route-photo-folder-input" type="text" value="${escapeHTML(settings.maintenanceRoutePhotoFolderId || "")}" placeholder="Link hoặc ID thư mục Trên tuyến (để trống dùng thư mục mặc định)...">
+            </div>
+            <div style="display:grid;gap:4px">
+              <label style="font-size:12px;color:var(--muted)" for="mt-device-photo-folder-input">Thư mục Ảnh Duy tu - Thiết bị-tủ điện</label>
+              <input class="field-input" id="mt-device-photo-folder-input" type="text" value="${escapeHTML(settings.maintenanceDevicePhotoFolderId || "")}" placeholder="Link hoặc ID thư mục Thiết bị-tủ điện (để trống dùng thư mục mặc định)...">
+            </div>
+            <div style="display:grid;gap:4px">
+              <label style="font-size:12px;color:var(--muted)" for="mt-fiber-photo-folder-input">Thư mục Ảnh Duy tu - Cáp quang</label>
+              <input class="field-input" id="mt-fiber-photo-folder-input" type="text" value="${escapeHTML(settings.maintenanceFiberPhotoFolderId || "")}" placeholder="Link hoặc ID thư mục Cáp quang (để trống dùng thư mục mặc định)...">
             </div>
             <div style="display:grid;gap:4px">
               <label style="font-size:12px;color:var(--muted)" for="ri-photo-folder-input">Thư mục Ảnh tồn tại trên tuyến</label>
@@ -1579,19 +1676,28 @@
         event.preventDefault();
         const rawTemp = document.getElementById("temp-photo-folder-input").value.trim();
         const rawMt = document.getElementById("mt-photo-folder-input").value.trim();
+        const rawMtRoute = document.getElementById("mt-route-photo-folder-input").value.trim();
+        const rawMtDevice = document.getElementById("mt-device-photo-folder-input").value.trim();
+        const rawMtFiber = document.getElementById("mt-fiber-photo-folder-input").value.trim();
         const rawRi = document.getElementById("ri-photo-folder-input").value.trim();
         const prev = {
           tempPhotoFolderId: settings.tempPhotoFolderId || "",
           maintenancePhotoFolderId: settings.maintenancePhotoFolderId || "",
+          maintenanceRoutePhotoFolderId: settings.maintenanceRoutePhotoFolderId || "",
+          maintenanceDevicePhotoFolderId: settings.maintenanceDevicePhotoFolderId || "",
+          maintenanceFiberPhotoFolderId: settings.maintenanceFiberPhotoFolderId || "",
           routeIssuePhotoFolderId: settings.routeIssuePhotoFolderId || ""
         };
         settings.tempPhotoFolderId = extractDriveFolderId(rawTemp) || rawTemp || TEMP_DRIVE_FOLDER_ID;
         settings.maintenancePhotoFolderId = extractDriveFolderId(rawMt) || rawMt || MT_DRIVE_FOLDER_ID;
+        settings.maintenanceRoutePhotoFolderId = extractDriveFolderId(rawMtRoute) || rawMtRoute;
+        settings.maintenanceDevicePhotoFolderId = extractDriveFolderId(rawMtDevice) || rawMtDevice;
+        settings.maintenanceFiberPhotoFolderId = extractDriveFolderId(rawMtFiber) || rawMtFiber;
         settings.routeIssuePhotoFolderId = extractDriveFolderId(rawRi) || rawRi;
         try {
           await persistSettings();
           renderSettings();
-          showToast("Đã lưu cấu hình 3 thư mục Google Drive.");
+          showToast("Đã lưu cấu hình thư mục Google Drive.");
         } catch (err) {
           Object.assign(settings, prev);
           console.error(err);
@@ -2067,6 +2173,30 @@ async function cancelIncident(record, button = null) {
       return urls.map((u, idx) => (thumbs[idx] && String(thumbs[idx]).startsWith("data:")) ? thumbs[idx] : u);
     }
 
+    function getItemDevicePhotoUrls(item) {
+      if (!item) return [];
+      const normalize = v => (typeof v === "string" ? v : (v && v.photoUrl) ? v.photoUrl : "");
+      return Array.isArray(item.devicePhotoUrls) ? [...new Set(item.devicePhotoUrls.map(normalize).filter(Boolean))] : [];
+    }
+
+    function getItemDeviceThumbUrls(item) {
+      const urls = getItemDevicePhotoUrls(item);
+      const thumbs = Array.isArray(item?.devicePhotoThumbs) ? item.devicePhotoThumbs : [];
+      return urls.map((u, idx) => (thumbs[idx] && String(thumbs[idx]).startsWith("data:")) ? thumbs[idx] : u);
+    }
+
+    function getItemFiberPhotoUrls(item) {
+      if (!item) return [];
+      const normalize = v => (typeof v === "string" ? v : (v && v.photoUrl) ? v.photoUrl : "");
+      return Array.isArray(item.fiberPhotoUrls) ? [...new Set(item.fiberPhotoUrls.map(normalize).filter(Boolean))] : [];
+    }
+
+    function getItemFiberThumbUrls(item) {
+      const urls = getItemFiberPhotoUrls(item);
+      const thumbs = Array.isArray(item?.fiberPhotoThumbs) ? item.fiberPhotoThumbs : [];
+      return urls.map((u, idx) => (thumbs[idx] && String(thumbs[idx]).startsWith("data:")) ? thumbs[idx] : u);
+    }
+
     function extractDriveFileId(idOrToken, url) {
       const candidate = String(idOrToken || "").trim();
       if (candidate && !candidate.includes("/") && !candidate.startsWith("http")) return candidate;
@@ -2111,10 +2241,12 @@ async function cancelIncident(record, button = null) {
       return deleted;
     }
 
-    async function saveMaintenancePhotosToDriveAndPurge(item) {
-      const urls = getItemPhotoUrls(item);
+    async function saveMaintenancePhotosToDriveAndPurge(item, kind = "route") {
+      const isDevice = kind === "device";
+      const isFiber = kind === "fiber";
+      const urls = isDevice ? getItemDevicePhotoUrls(item) : isFiber ? getItemFiberPhotoUrls(item) : getItemPhotoUrls(item);
       if (!urls.length) {
-        showToast("Sự kiện này chưa có ảnh để lưu.");
+        showToast(isDevice ? "Mục thiết bị này chưa có ảnh để lưu." : isFiber ? "Mục cáp quang này chưa có ảnh để lưu." : "Mục trên tuyến này chưa có ảnh để lưu.");
         return;
       }
       const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
@@ -2123,16 +2255,30 @@ async function cancelIncident(record, button = null) {
       }
 
       const cleanPart = v => String(v || "").trim().replace(/[\\/:*?"<>|]/g, "-");
-      const rawKm = cleanPart(item.km || "Chua_ro_KM");
+      const rawKm = cleanPart((isDevice ? item.deviceKm : isFiber ? item.fiberKm : "") || item.km || "Chua_ro_KM");
       const rawDate = item.startDate || item.date || (item.createdAt ? String(item.createdAt).slice(0, 10) : "");
       const datePart = formatDateVN(rawDate).replace(/\//g, "-");
-      const folderName = [rawKm, datePart].filter(Boolean).join("_") || "DuyTu";
-      const ids = Array.isArray(item.photoPublicIds) ? item.photoPublicIds : (item.photoPublicId ? [item.photoPublicId] : []);
+      const folderName = isDevice
+        ? ([rawKm, "ThietBi", datePart].filter(Boolean).join("_") || "DuyTu_ThietBi")
+        : isFiber
+          ? ([rawKm, "CapQuang", datePart].filter(Boolean).join("_") || "DuyTu_CapQuang")
+          : ([rawKm, datePart].filter(Boolean).join("_") || "DuyTu");
+      const ids = isDevice
+        ? (Array.isArray(item.devicePhotoPublicIds) ? item.devicePhotoPublicIds : [])
+        : isFiber
+          ? (Array.isArray(item.fiberPhotoPublicIds) ? item.fiberPhotoPublicIds : [])
+          : (Array.isArray(item.photoPublicIds) ? item.photoPublicIds : (item.photoPublicId ? [item.photoPublicId] : []));
       const driveIds = urls.map((u, idx) => extractDriveFileId(ids[idx], u));
 
+      const fallbackMtFolderId = extractDriveFolderId(settings.maintenancePhotoFolderId) || MT_DRIVE_FOLDER_ID;
+      const targetFolderId = isDevice
+        ? (extractDriveFolderId(settings.maintenanceDevicePhotoFolderId) || fallbackMtFolderId)
+        : isFiber
+          ? (extractDriveFolderId(settings.maintenanceFiberPhotoFolderId) || fallbackMtFolderId)
+          : (extractDriveFolderId(settings.maintenanceRoutePhotoFolderId) || fallbackMtFolderId);
       const pushed = await sendToGoogleSheet({
         action: "saveMaintenancePhoto",
-        folderId: extractDriveFolderId(settings.maintenancePhotoFolderId) || MT_DRIVE_FOLDER_ID,
+        folderId: targetFolderId,
         folderName,
         km: rawKm,
         title: String(item.title || "").trim(),
@@ -2149,27 +2295,52 @@ async function cancelIncident(record, button = null) {
 
       await deleteFromDriveByIds(driveIds);
 
-      await maintenanceLogsCollection.doc(item.id).set({
-        photoUrl: "",
-        photoUrls: [],
-        photoPublicId: "",
-        photoPublicIds: [],
-        photoDeleteTokens: [],
-        photoThumbs: []
-      }, { merge: true });
-      if (item.fieldReportId) {
-        try {
-          await fieldReportsCollection.doc(item.fieldReportId).set({
-            photoUrl: "",
-            photoUrls: []
-          }, { merge: true });
-        } catch (_) {}
+      if (isDevice) {
+        await maintenanceLogsCollection.doc(item.id).set({
+          devicePhotoUrls: [],
+          devicePhotoPublicIds: [],
+          devicePhotoDeleteTokens: [],
+          devicePhotoThumbs: []
+        }, { merge: true });
+        item.devicePhotoUrls = [];
+        item.devicePhotoPublicIds = [];
+        item.devicePhotoDeleteTokens = [];
+        item.devicePhotoThumbs = [];
+      } else if (isFiber) {
+        await maintenanceLogsCollection.doc(item.id).set({
+          fiberPhotoUrls: [],
+          fiberPhotoPublicIds: [],
+          fiberPhotoDeleteTokens: [],
+          fiberPhotoThumbs: []
+        }, { merge: true });
+        item.fiberPhotoUrls = [];
+        item.fiberPhotoPublicIds = [];
+        item.fiberPhotoDeleteTokens = [];
+        item.fiberPhotoThumbs = [];
+      } else {
+        await maintenanceLogsCollection.doc(item.id).set({
+          photoUrl: "",
+          photoUrls: [],
+          photoPublicId: "",
+          photoPublicIds: [],
+          photoDeleteTokens: [],
+          photoThumbs: []
+        }, { merge: true });
+        if (item.fieldReportId) {
+          try {
+            await fieldReportsCollection.doc(item.fieldReportId).set({
+              photoUrl: "",
+              photoUrls: []
+            }, { merge: true });
+          } catch (_) {}
+        }
+        item.photoUrl = "";
+        item.photoUrls = [];
+        item.photoPublicIds = [];
+        item.photoDeleteTokens = [];
+        item.photoThumbs = [];
       }
 
-      item.photoUrl = "";
-      item.photoUrls = [];
-      item.photoPublicIds = [];
-      item.photoDeleteTokens = [];
       renderMaintenance();
       showToast(`Đã lưu ${urls.length} ảnh vào thư mục "${folderName}" trên Google Drive và xóa ảnh khỏi thư mục tạm.`);
     }
@@ -3147,8 +3318,8 @@ async function cancelIncident(record, button = null) {
           btn.disabled = true;
           btn.textContent = "Đang xử lý...";
           const now = new Date();
-          const endDate = item.endDate || localDateISO(now);
-          const endTime = item.endTime || now.toTimeString().slice(0, 5);
+          const endDate = localDateISO(now);
+          const endTime = now.toTimeString().slice(0, 5);
           try {
             await signLogsCollection.doc(item.id).update({
               state: "done",
@@ -3379,6 +3550,8 @@ async function cancelIncident(record, button = null) {
     }
 
     const openMaintenanceIds = new Set();
+    const openMaintenanceDeviceIds = new Set();
+    const openMaintenanceFiberIds = new Set();
 
     function maintenanceStateLabel(state) {
       if (state === "done") return "Đã hoàn thành";
@@ -3426,6 +3599,9 @@ async function cancelIncident(record, button = null) {
       const list = document.getElementById("mt-list");
       list.innerHTML = items.map(it => {
         const isDone = it.state === "done";
+        const isRouteDone = isDone || Boolean(it.routeDone);
+        const isDeviceDone = isDone || Boolean(it.deviceDone);
+        const isFiberDone = isDone || Boolean(it.fiberDone);
         const isOpen = openMaintenanceIds.has(it.id) ? "open" : "";
         const badgeClass = isDone ? "done" : it.state === "progress" ? "progress" : "open";
         return `
@@ -3441,70 +3617,145 @@ async function cancelIncident(record, button = null) {
             </div>
             <div class="incident-actions">
               <span class="status-badge ${badgeClass}">${maintenanceStateLabel(it.state)}</span>
-              ${isDone && getItemPhotoUrls(it).length ? `<button class="button button-secondary button-small" type="button" data-export-mt="${escapeHTML(it.id)}">Lưu ảnh (${getItemPhotoUrls(it).length})</button>` : ""}
-              ${isDone ? "" : `<button class="button button-success button-small" type="button" data-done-mt="${escapeHTML(it.id)}">✓ Hoàn thành</button>`}
+              ${isDone && getItemPhotoUrls(it).length ? `<button class="button button-secondary button-small" type="button" data-export-mt="${escapeHTML(it.id)}" data-export-kind="route">Lưu ảnh tuyến (${getItemPhotoUrls(it).length})</button>` : ""}
+              ${isDone && getItemDevicePhotoUrls(it).length ? `<button class="button button-secondary button-small" type="button" data-export-mt="${escapeHTML(it.id)}" data-export-kind="device">Lưu ảnh thiết bị (${getItemDevicePhotoUrls(it).length})</button>` : ""}
+              ${isDone && getItemFiberPhotoUrls(it).length ? `<button class="button button-secondary button-small" type="button" data-export-mt="${escapeHTML(it.id)}" data-export-kind="fiber">Lưu ảnh cáp quang (${getItemFiberPhotoUrls(it).length})</button>` : ""}
+              ${isRouteDone
+                ? `<button class="button button-secondary button-small" type="button" disabled style="background:#dcfce7;color:#166534;border-color:#86efac;opacity:1;font-weight:700">Trên tuyến: OK</button>`
+                : `<button class="button button-success button-small" type="button" data-done-mt-part="route" data-done-mt-id="${escapeHTML(it.id)}">✓ Trên tuyến</button>`}
+              ${isDeviceDone
+                ? `<button class="button button-secondary button-small" type="button" disabled style="background:#dcfce7;color:#166534;border-color:#86efac;opacity:1;font-weight:700">Thiết bị: OK</button>`
+                : `<button class="button button-success button-small" type="button" data-done-mt-part="device" data-done-mt-id="${escapeHTML(it.id)}">✓ Thiết bị</button>`}
+              ${isFiberDone
+                ? `<button class="button button-secondary button-small" type="button" disabled style="background:#dcfce7;color:#166534;border-color:#86efac;opacity:1;font-weight:700">Cáp quang: OK</button>`
+                : `<button class="button button-success button-small" type="button" data-done-mt-part="fiber" data-done-mt-id="${escapeHTML(it.id)}">✓ Cáp quang</button>`}
               <button class="button button-danger button-small" type="button" data-del-mt="${escapeHTML(it.id)}">Xóa</button>
             </div>
           </div>
 
-          <details class="incident-details" data-mt-details="${escapeHTML(it.id)}" ${isOpen}>
-            <summary>${isDone ? "Thông tin duy tu & bảo dưỡng (chỉ xem)" : "Thông tin và chỉnh sửa duy tu & bảo dưỡng"}</summary>
-            <div class="incident-fields">
-              <div class="detail">
-                <label>Tuyến</label>
-                <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="route" ${isDone ? "disabled" : ""}>
-                  <option value="">Chọn tuyến</option>
-                  ${(settings.routes || []).map(r => `<option value="${escapeHTML(r)}" ${it.route === r ? "selected" : ""}>${escapeHTML(r)}</option>`).join("")}
-                </select>
-              </div>
-              <div class="detail">
-                <label>Phân loại</label>
-                <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="category" ${isDone ? "disabled" : ""}>
-                  ${["Bảo dưỡng định kỳ","Duy tu thường xuyên","Sửa chữa đột xuất","Kiểm tra / Hiệu chuẩn"].map(c => `<option value="${c}" ${it.category === c ? "selected" : ""}>${c}</option>`).join("")}
-                </select>
-              </div>
-              <div class="detail"><label>Hạng mục / Công việc</label><input value="${escapeHTML(it.title || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="title" ${isDone ? "disabled" : ""}></div>
-              <div class="detail"><label>Lý trình / Vị trí</label><input value="${escapeHTML(it.km || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="km" ${isDone ? "disabled" : ""}></div>
-              <div class="detail"><label>Ngày thực hiện</label><input type="date" value="${escapeHTML(it.startDate || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startDate" ${isDone ? "disabled" : ""}></div>
-              <div class="detail"><label>Thời gian bắt đầu</label><input type="time" value="${escapeHTML(it.startTime || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startTime" ${isDone ? "disabled" : ""}></div>
-              <div class="detail">
-                <label>Đơn vị thực hiện</label>
-                <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="unit" ${isDone ? "disabled" : ""}>
-                  <option value="">Chọn đơn vị</option>
-                  ${[...new Set([...(settings.maintenanceUnits || []), ...(it.unit ? [it.unit] : [])])].map(u => `<option value="${escapeHTML(u)}" ${it.unit === u ? "selected" : ""}>${escapeHTML(u)}</option>`).join("")}
-                </select>
-              </div>
-              ${isDone ? "" : `<div class="detail">
-                <label>Trạng thái</label>
-                <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="state">
-                  <option value="planned" ${it.state === "planned" || !it.state ? "selected" : ""}>Kế hoạch / Chờ thực hiện</option>
-                  <option value="progress" ${it.state === "progress" ? "selected" : ""}>Đang thực hiện</option>
-                </select>
-              </div>`}
-              <div class="detail"><label>Ngày hoàn thành</label><input type="date" value="${escapeHTML(it.endDate || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="endDate" ${isDone ? "disabled" : ""}></div>
-              <div class="detail"><label>Thời gian hoàn thành</label><input type="time" value="${escapeHTML(it.endTime || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="endTime" ${isDone ? "disabled" : ""}></div>
-              <div class="detail"><label>Nội dung / Phương án</label><input value="${escapeHTML(it.content || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="content" ${isDone ? "disabled" : ""}></div>
-              <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="note" ${isDone ? "disabled" : ""}></div>
-              <div class="detail" style="grid-column:1/-1">
-                <label>Ảnh hiện trường (${getItemPhotoUrls(it).length})</label>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-                  ${getItemPhotoUrls(it).length
-                    ? getItemPhotoUrls(it).map((u, idx) => `
-                      <div style="position:relative;display:inline-block">
-                        <a href="${escapeHTML(u)}" target="_blank" rel="noopener">
-                          <img src="${escapeHTML(getItemThumbUrls(it)[idx] || u)}" alt="Ảnh hiện trường ${idx + 1}" style="height:92px;width:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block">
-                        </a>
-                        ${isDone ? "" : `<button type="button" data-mt-del-photo="${escapeHTML(it.id)}" data-photo-idx="${idx}" title="Xóa ảnh này" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(15,23,42,.75);color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>`}
-                      </div>`).join("")
-                    : '<span class="image-hint">Chưa có ảnh</span>'}
+          <div style="display:grid;gap:8px;margin-top:6px">
+            <details class="incident-details" data-mt-details="${escapeHTML(it.id)}" ${isOpen}>
+              <summary>${isRouteDone ? "Thêm thông tin trên tuyến (OK - chỉ xem)" : "Thêm thông tin trên tuyến"}</summary>
+              <div class="incident-fields">
+                <div class="detail">
+                  <label>Tuyến</label>
+                  <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="route" ${isRouteDone ? "disabled" : ""}>
+                    <option value="">Chọn tuyến</option>
+                    ${(settings.routes || []).map(r => `<option value="${escapeHTML(r)}" ${it.route === r ? "selected" : ""}>${escapeHTML(r)}</option>`).join("")}
+                  </select>
                 </div>
-                ${isDone ? "" : `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                  <input type="file" accept="image/*" multiple data-mt-photo="${escapeHTML(it.id)}" id="mt-file-${escapeHTML(it.id)}" style="display:none">
-                  <label for="mt-file-${escapeHTML(it.id)}" class="button button-secondary button-small" style="cursor:pointer;margin:0">+ Thêm ảnh (chọn 1 hoặc nhiều)</label>
-                </div>`}
+                <div class="detail">
+                  <label>Phân loại</label>
+                  <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="category" ${isRouteDone ? "disabled" : ""}>
+                    ${["Bảo dưỡng định kỳ","Duy tu thường xuyên","Sửa chữa đột xuất","Kiểm tra / Hiệu chuẩn"].map(c => `<option value="${c}" ${it.category === c ? "selected" : ""}>${c}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="detail"><label>Hạng mục / Công việc</label><input value="${escapeHTML(it.title || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="title" ${isRouteDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Lý trình / Vị trí</label><input value="${escapeHTML(it.km || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="km" ${isRouteDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Ngày thực hiện</label><input type="date" value="${escapeHTML(it.startDate || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startDate" ${isRouteDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Thời gian bắt đầu</label><input type="time" value="${escapeHTML(it.startTime || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startTime" ${isRouteDone ? "disabled" : ""}></div>
+                <div class="detail">
+                  <label>Đơn vị thực hiện</label>
+                  <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="unit" ${isRouteDone ? "disabled" : ""}>
+                    <option value="">Chọn đơn vị</option>
+                    ${[...new Set([...(settings.maintenanceUnits || []), ...(it.unit ? [it.unit] : [])])].map(u => `<option value="${escapeHTML(u)}" ${it.unit === u ? "selected" : ""}>${escapeHTML(u)}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="detail"><label>Nội dung / Phương án</label><input value="${escapeHTML(it.content || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="content" ${isRouteDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="note" ${isRouteDone ? "disabled" : ""}></div>
+                <div class="detail" style="grid-column:1/-1">
+                  <label>Ảnh trên tuyến (${getItemPhotoUrls(it).length})</label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                    ${getItemPhotoUrls(it).length
+                      ? getItemPhotoUrls(it).map((u, idx) => `
+                        <div style="position:relative;display:inline-block">
+                          <a href="${escapeHTML(u)}" target="_blank" rel="noopener">
+                            <img src="${escapeHTML(getItemThumbUrls(it)[idx] || u)}" alt="Ảnh trên tuyến ${idx + 1}" style="height:92px;width:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block">
+                          </a>
+                          ${isRouteDone ? "" : `<button type="button" data-mt-del-photo="${escapeHTML(it.id)}" data-photo-idx="${idx}" title="Xóa ảnh này" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(15,23,42,.75);color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>`}
+                        </div>`).join("")
+                      : '<span class="image-hint">Chưa có ảnh</span>'}
+                  </div>
+                  ${isRouteDone ? "" : `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                    <input type="file" accept="image/*" multiple data-mt-photo="${escapeHTML(it.id)}" id="mt-file-${escapeHTML(it.id)}" style="display:none">
+                    <label for="mt-file-${escapeHTML(it.id)}" class="button button-secondary button-small" style="cursor:pointer;margin:0">+ Thêm ảnh trên tuyến</label>
+                  </div>`}
+                </div>
               </div>
-            </div>
-          </details>
+            </details>
+
+            <details class="incident-details" data-mt-dev-details="${escapeHTML(it.id)}" ${openMaintenanceDeviceIds.has(it.id) ? "open" : ""}>
+              <summary>${isDeviceDone ? "Thêm thông tin thiết bị (OK - chỉ xem)" : "Thêm thông tin thiết bị"}</summary>
+              <div class="incident-fields">
+                <div class="detail"><label>Tên / Loại thiết bị</label><input value="${escapeHTML(it.deviceName || "")}" placeholder="Ví dụ: Camera, VMS, Tủ điện..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceName" ${isDeviceDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Vị trí / Lý trình thiết bị</label><input value="${escapeHTML(it.deviceKm || "")}" placeholder="Ví dụ: KM388+900" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceKm" ${isDeviceDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Tình trạng thiết bị</label><input value="${escapeHTML(it.deviceStatus || "")}" placeholder="Ví dụ: Mất kết nối, Hỏng nguồn..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceStatus" ${isDeviceDone ? "disabled" : ""}></div>
+                <div class="detail">
+                  <label>Đơn vị thực hiện thiết bị</label>
+                  <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceUnit" ${isDeviceDone ? "disabled" : ""}>
+                    <option value="">Chọn đơn vị</option>
+                    ${[...new Set([...(settings.deviceHandlers || []), ...(settings.maintenanceUnits || []), ...(it.deviceUnit ? [it.deviceUnit] : [])])].map(u => `<option value="${escapeHTML(u)}" ${it.deviceUnit === u ? "selected" : ""}>${escapeHTML(u)}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="detail"><label>Nội dung xử lý thiết bị</label><input value="${escapeHTML(it.deviceContent || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceContent" ${isDeviceDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Ghi chú thiết bị</label><input value="${escapeHTML(it.deviceNote || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceNote" ${isDeviceDone ? "disabled" : ""}></div>
+                <div class="detail" style="grid-column:1/-1">
+                  <label>Ảnh thiết bị (${getItemDevicePhotoUrls(it).length})</label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                    ${getItemDevicePhotoUrls(it).length
+                      ? getItemDevicePhotoUrls(it).map((u, idx) => `
+                        <div style="position:relative;display:inline-block">
+                          <a href="${escapeHTML(u)}" target="_blank" rel="noopener">
+                            <img src="${escapeHTML(getItemDeviceThumbUrls(it)[idx] || u)}" alt="Ảnh thiết bị ${idx + 1}" style="height:92px;width:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block">
+                          </a>
+                          ${isDeviceDone ? "" : `<button type="button" data-mt-dev-del-photo="${escapeHTML(it.id)}" data-photo-idx="${idx}" title="Xóa ảnh thiết bị" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(15,23,42,.75);color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>`}
+                        </div>`).join("")
+                      : '<span class="image-hint">Chưa có ảnh thiết bị</span>'}
+                  </div>
+                  ${isDeviceDone ? "" : `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                    <input type="file" accept="image/*" multiple data-mt-dev-photo="${escapeHTML(it.id)}" id="mt-dev-file-${escapeHTML(it.id)}" style="display:none">
+                    <label for="mt-dev-file-${escapeHTML(it.id)}" class="button button-secondary button-small" style="cursor:pointer;margin:0">+ Thêm ảnh thiết bị</label>
+                  </div>`}
+                </div>
+              </div>
+            </details>
+
+            <details class="incident-details" data-mt-fiber-details="${escapeHTML(it.id)}" ${openMaintenanceFiberIds.has(it.id) ? "open" : ""}>
+              <summary>${isFiberDone ? "Thêm thông tin cáp quang (OK - chỉ xem)" : "Thêm thông tin cáp quang"}</summary>
+              <div class="incident-fields">
+                <div class="detail"><label>Tuyến / Đoạn cáp quang</label><input value="${escapeHTML(it.fiberName || "")}" placeholder="Ví dụ: Cáp quang trục chính, ODF..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberName" ${isFiberDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Vị trí / Lý trình cáp quang</label><input value="${escapeHTML(it.fiberKm || "")}" placeholder="Ví dụ: KM388+900" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberKm" ${isFiberDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Tình trạng cáp quang</label><input value="${escapeHTML(it.fiberStatus || "")}" placeholder="Ví dụ: Đứt cáp, Suy hao cao..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberStatus" ${isFiberDone ? "disabled" : ""}></div>
+                <div class="detail">
+                  <label>Đơn vị thực hiện cáp quang</label>
+                  <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberUnit" ${isFiberDone ? "disabled" : ""}>
+                    <option value="">Chọn đơn vị</option>
+                    ${[...new Set([...(settings.deviceHandlers || []), ...(settings.maintenanceUnits || []), ...(it.fiberUnit ? [it.fiberUnit] : [])])].map(u => `<option value="${escapeHTML(u)}" ${it.fiberUnit === u ? "selected" : ""}>${escapeHTML(u)}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="detail"><label>Nội dung xử lý cáp quang</label><input value="${escapeHTML(it.fiberContent || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberContent" ${isFiberDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Ghi chú cáp quang</label><input value="${escapeHTML(it.fiberNote || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberNote" ${isFiberDone ? "disabled" : ""}></div>
+                <div class="detail" style="grid-column:1/-1">
+                  <label>Ảnh cáp quang (${getItemFiberPhotoUrls(it).length})</label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                    ${getItemFiberPhotoUrls(it).length
+                      ? getItemFiberPhotoUrls(it).map((u, idx) => `
+                        <div style="position:relative;display:inline-block">
+                          <a href="${escapeHTML(u)}" target="_blank" rel="noopener">
+                            <img src="${escapeHTML(getItemFiberThumbUrls(it)[idx] || u)}" alt="Ảnh cáp quang ${idx + 1}" style="height:92px;width:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block">
+                          </a>
+                          ${isFiberDone ? "" : `<button type="button" data-mt-fiber-del-photo="${escapeHTML(it.id)}" data-photo-idx="${idx}" title="Xóa ảnh cáp quang" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(15,23,42,.75);color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>`}
+                        </div>`).join("")
+                      : '<span class="image-hint">Chưa có ảnh cáp quang</span>'}
+                  </div>
+                  ${isFiberDone ? "" : `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                    <input type="file" accept="image/*" multiple data-mt-fiber-photo="${escapeHTML(it.id)}" id="mt-fiber-file-${escapeHTML(it.id)}" style="display:none">
+                    <label for="mt-fiber-file-${escapeHTML(it.id)}" class="button button-secondary button-small" style="cursor:pointer;margin:0">+ Thêm ảnh cáp quang</label>
+                  </div>`}
+                </div>
+              </div>
+            </details>
+          </div>
         </article>`;
       }).join("");
       document.getElementById("mt-empty").hidden = items.length > 0;
@@ -3514,6 +3765,20 @@ async function cancelIncident(record, button = null) {
         details.addEventListener("toggle", () => {
           if (details.open) openMaintenanceIds.add(details.dataset.mtDetails);
           else openMaintenanceIds.delete(details.dataset.mtDetails);
+        });
+      });
+
+      list.querySelectorAll("[data-mt-dev-details]").forEach(details => {
+        details.addEventListener("toggle", () => {
+          if (details.open) openMaintenanceDeviceIds.add(details.dataset.mtDevDetails);
+          else openMaintenanceDeviceIds.delete(details.dataset.mtDevDetails);
+        });
+      });
+
+      list.querySelectorAll("[data-mt-fiber-details]").forEach(details => {
+        details.addEventListener("toggle", () => {
+          if (details.open) openMaintenanceFiberIds.add(details.dataset.mtFiberDetails);
+          else openMaintenanceFiberIds.delete(details.dataset.mtFiberDetails);
         });
       });
 
@@ -3534,33 +3799,72 @@ async function cancelIncident(record, button = null) {
         });
       });
 
-      list.querySelectorAll("[data-done-mt]").forEach(btn => {
+      list.querySelectorAll("[data-done-mt-part]").forEach(btn => {
         btn.addEventListener("click", async () => {
-          const item = maintenanceLogs.find(x => x.id === btn.dataset.doneMt);
+          const id = btn.dataset.doneMtId;
+          const part = btn.dataset.doneMtPart;
+          const item = maintenanceLogs.find(x => x.id === id);
           if (!item) return;
+          const prevText = btn.textContent;
           btn.disabled = true;
           btn.textContent = "Đang xử lý...";
-          const now = new Date();
-          const endDate = item.endDate || localDateISO(now);
-          const endTime = item.endTime || now.toTimeString().slice(0, 5);
           try {
-            await maintenanceLogsCollection.doc(item.id).set({
-              state: "done",
-              endDate,
-              endTime
-            }, { merge: true });
-            item.state = "done";
-            item.endDate = endDate;
-            item.endTime = endTime;
+            const snap = await maintenanceLogsCollection.doc(item.id).get();
+            const fresh = snap.exists ? snap.data() : item;
+            const nextRouteDone = part === "route" ? true : Boolean(fresh.routeDone || item.routeDone);
+            const nextDeviceDone = part === "device" ? true : Boolean(fresh.deviceDone || item.deviceDone);
+            const nextFiberDone = part === "fiber" ? true : Boolean(fresh.fiberDone || item.fiberDone);
+            const allDone = nextRouteDone && nextDeviceDone && nextFiberDone;
+            const patch = {
+              routeDone: nextRouteDone,
+              deviceDone: nextDeviceDone,
+              fiberDone: nextFiberDone
+            };
+            if (allDone) {
+              const now = new Date();
+              patch.state = "done";
+              patch.endDate = fresh.endDate || item.endDate || localDateISO(now);
+              patch.endTime = fresh.endTime || item.endTime || now.toTimeString().slice(0, 5);
+            }
+            await maintenanceLogsCollection.doc(item.id).set(patch, { merge: true });
+            Object.assign(item, fresh, patch);
+
+            let exportNote = "";
+            if (allDone) {
+              const hasRoutePhotos = getItemPhotoUrls(item).length > 0;
+              const hasDevicePhotos = getItemDevicePhotoUrls(item).length > 0;
+              const hasFiberPhotos = getItemFiberPhotoUrls(item).length > 0;
+              if (hasRoutePhotos || hasDevicePhotos || hasFiberPhotos) {
+                try {
+                  if (hasRoutePhotos) await saveMaintenancePhotosToDriveAndPurge(item, "route");
+                  if (hasDevicePhotos) await saveMaintenancePhotosToDriveAndPurge(item, "device");
+                  if (hasFiberPhotos) await saveMaintenancePhotosToDriveAndPurge(item, "fiber");
+                  exportNote = " và đã đẩy ảnh về Drive.";
+                } catch (expErr) {
+                  console.error(expErr);
+                  exportNote = " (chưa đẩy được ảnh: " + (expErr && expErr.message ? expErr.message : "lỗi") + ").";
+                }
+              }
+            }
+
             renderMaintenance();
-            showToast("Đã hoàn thành hạng mục Duy tu & Bảo dưỡng.");
+            if (allDone) {
+              showToast("Đã hoàn thành cả Trên tuyến, Thiết bị & Cáp quang (OK)" + (exportNote || "."));
+            } else {
+              const partLabel = part === "route" ? "Trên tuyến" : part === "device" ? "Thiết bị" : "Cáp quang";
+              const pending = [];
+              if (!nextRouteDone) pending.push("Trên tuyến");
+              if (!nextDeviceDone) pending.push("Thiết bị");
+              if (!nextFiberDone) pending.push("Cáp quang");
+              showToast(`${partLabel}: OK. Sự kiện vẫn tiếp tục chờ ${pending.join(" & ")} OK.`);
+            }
           } catch (err) {
             console.error(err);
             showConnectionError("Lỗi cập nhật hạng mục Duy tu & Bảo dưỡng.");
           } finally {
             if (btn.isConnected) {
               btn.disabled = false;
-              btn.textContent = "✓ Hoàn thành";
+              btn.textContent = prevText;
             }
           }
         });
@@ -3572,7 +3876,7 @@ async function cancelIncident(record, button = null) {
           const files = Array.from(inp.files || []);
           if (!files.length) return;
           const existing = maintenanceLogs.find(x => x.id === id);
-          if (existing && existing.state === "done") return;
+          if (existing && (existing.state === "done" || existing.routeDone)) return;
           inp.disabled = true;
           const lbl = list.querySelector(`label[for="${inp.id}"]`);
           const prevLabel = lbl ? lbl.textContent : "";
@@ -3634,7 +3938,7 @@ async function cancelIncident(record, button = null) {
           const id = btn.dataset.mtDelPhoto;
           const idx = Number(btn.dataset.photoIdx);
           const existing = maintenanceLogs.find(x => x.id === id);
-          if (!existing) return;
+          if (!existing || existing.state === "done" || existing.routeDone) return;
           const urls = getItemPhotoUrls(existing);
           const ids = Array.isArray(existing.photoPublicIds) ? [...existing.photoPublicIds] : [];
           const tokens = Array.isArray(existing.photoDeleteTokens) ? [...existing.photoDeleteTokens] : [];
@@ -3666,6 +3970,196 @@ async function cancelIncident(record, button = null) {
         });
       });
 
+      list.querySelectorAll("[data-mt-dev-photo]").forEach(inp => {
+        inp.addEventListener("change", async () => {
+          const id = inp.dataset.mtDevPhoto;
+          const files = Array.from(inp.files || []);
+          if (!files.length) return;
+          const existing = maintenanceLogs.find(x => x.id === id);
+          if (existing && (existing.state === "done" || existing.deviceDone)) return;
+          inp.disabled = true;
+          const lbl = list.querySelector(`label[for="${inp.id}"]`);
+          const prevLabel = lbl ? lbl.textContent : "";
+          if (lbl) lbl.textContent = "Đang nén & tải ảnh...";
+          const localPreviews = files.map(f => URL.createObjectURL(f));
+          const prevUrlsBackup = existing ? [...getItemDevicePhotoUrls(existing)] : [];
+          if (existing) {
+            existing.devicePhotoUrls = [...prevUrlsBackup, ...localPreviews];
+            renderMaintenance();
+          }
+          try {
+            let uploadedCount = 0;
+            await uploadTempPhotosBatch(files, async chunkUploaded => {
+              uploadedCount += chunkUploaded.length;
+              const snap = await maintenanceLogsCollection.doc(id).get();
+              const fresh = snap.exists ? snap.data() : existing;
+              const mergedUrls = [...getItemDevicePhotoUrls(fresh).filter(u => !u.startsWith("blob:")), ...chunkUploaded.map(u => u.photoUrl)];
+              const mergedIds = [...(Array.isArray(fresh?.devicePhotoPublicIds) ? fresh.devicePhotoPublicIds : []), ...chunkUploaded.map(u => u.photoPublicId)];
+              const mergedTokens = [...(Array.isArray(fresh?.devicePhotoDeleteTokens) ? fresh.devicePhotoDeleteTokens : []), ...chunkUploaded.map(u => u.deleteToken || "")];
+              const mergedThumbs = capThumbsForFirestore([...(Array.isArray(fresh?.devicePhotoThumbs) ? fresh.devicePhotoThumbs : []), ...chunkUploaded.map(u => u.thumbUrl || "")]);
+              await maintenanceLogsCollection.doc(id).set({
+                ...(fresh || {}),
+                devicePhotoUrls: mergedUrls,
+                devicePhotoPublicIds: mergedIds,
+                devicePhotoDeleteTokens: mergedTokens,
+                devicePhotoThumbs: mergedThumbs
+              }, { merge: true });
+              if (existing) {
+                existing.devicePhotoUrls = mergedUrls;
+                existing.devicePhotoPublicIds = mergedIds;
+                existing.devicePhotoDeleteTokens = mergedTokens;
+                existing.devicePhotoThumbs = mergedThumbs;
+                renderMaintenance();
+              }
+            });
+            showToast(`Đã đồng bộ nhanh ${uploadedCount} ảnh thiết bị.`);
+          } catch (err) {
+            if (existing) {
+              existing.devicePhotoUrls = prevUrlsBackup;
+              renderMaintenance();
+            }
+            console.error(err);
+            showConnectionError("Không tải được ảnh thiết bị: " + (err.message || "Lỗi"));
+          } finally {
+            localPreviews.forEach(u => URL.revokeObjectURL(u));
+            if (lbl && lbl.isConnected) lbl.textContent = prevLabel;
+            inp.disabled = false;
+            inp.value = "";
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-mt-dev-del-photo]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.mtDevDelPhoto;
+          const idx = Number(btn.dataset.photoIdx);
+          const existing = maintenanceLogs.find(x => x.id === id);
+          if (!existing || existing.state === "done" || existing.deviceDone) return;
+          const urls = getItemDevicePhotoUrls(existing);
+          const ids = Array.isArray(existing.devicePhotoPublicIds) ? [...existing.devicePhotoPublicIds] : [];
+          const tokens = Array.isArray(existing.devicePhotoDeleteTokens) ? [...existing.devicePhotoDeleteTokens] : [];
+          const thumbs = Array.isArray(existing.devicePhotoThumbs) ? [...existing.devicePhotoThumbs] : [];
+          const idToDelete = extractDriveFileId(ids[idx], urls[idx]);
+          urls.splice(idx, 1);
+          if (idx < ids.length) ids.splice(idx, 1);
+          if (idx < tokens.length) tokens.splice(idx, 1);
+          if (idx < thumbs.length) thumbs.splice(idx, 1);
+          try {
+            if (idToDelete) await deleteFromDriveByIds([idToDelete]);
+            await maintenanceLogsCollection.doc(id).set({
+              devicePhotoUrls: urls,
+              devicePhotoPublicIds: ids,
+              devicePhotoDeleteTokens: tokens,
+              devicePhotoThumbs: thumbs
+            }, { merge: true });
+            existing.devicePhotoUrls = urls;
+            existing.devicePhotoPublicIds = ids;
+            existing.devicePhotoDeleteTokens = tokens;
+            existing.devicePhotoThumbs = thumbs;
+            renderMaintenance();
+            showToast("Đã xóa ảnh thiết bị.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không xóa được ảnh thiết bị.");
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-mt-fiber-photo]").forEach(inp => {
+        inp.addEventListener("change", async () => {
+          const id = inp.dataset.mtFiberPhoto;
+          const files = Array.from(inp.files || []);
+          if (!files.length) return;
+          const existing = maintenanceLogs.find(x => x.id === id);
+          if (existing && (existing.state === "done" || existing.fiberDone)) return;
+          inp.disabled = true;
+          const lbl = list.querySelector(`label[for="${inp.id}"]`);
+          const prevLabel = lbl ? lbl.textContent : "";
+          if (lbl) lbl.textContent = "Đang nén & tải ảnh...";
+          const localPreviews = files.map(f => URL.createObjectURL(f));
+          const prevUrlsBackup = existing ? [...getItemFiberPhotoUrls(existing)] : [];
+          if (existing) {
+            existing.fiberPhotoUrls = [...prevUrlsBackup, ...localPreviews];
+            renderMaintenance();
+          }
+          try {
+            let uploadedCount = 0;
+            await uploadTempPhotosBatch(files, async chunkUploaded => {
+              uploadedCount += chunkUploaded.length;
+              const snap = await maintenanceLogsCollection.doc(id).get();
+              const fresh = snap.exists ? snap.data() : existing;
+              const mergedUrls = [...getItemFiberPhotoUrls(fresh).filter(u => !u.startsWith("blob:")), ...chunkUploaded.map(u => u.photoUrl)];
+              const mergedIds = [...(Array.isArray(fresh?.fiberPhotoPublicIds) ? fresh.fiberPhotoPublicIds : []), ...chunkUploaded.map(u => u.photoPublicId)];
+              const mergedTokens = [...(Array.isArray(fresh?.fiberPhotoDeleteTokens) ? fresh.fiberPhotoDeleteTokens : []), ...chunkUploaded.map(u => u.deleteToken || "")];
+              const mergedThumbs = capThumbsForFirestore([...(Array.isArray(fresh?.fiberPhotoThumbs) ? fresh.fiberPhotoThumbs : []), ...chunkUploaded.map(u => u.thumbUrl || "")]);
+              await maintenanceLogsCollection.doc(id).set({
+                ...(fresh || {}),
+                fiberPhotoUrls: mergedUrls,
+                fiberPhotoPublicIds: mergedIds,
+                fiberPhotoDeleteTokens: mergedTokens,
+                fiberPhotoThumbs: mergedThumbs
+              }, { merge: true });
+              if (existing) {
+                existing.fiberPhotoUrls = mergedUrls;
+                existing.fiberPhotoPublicIds = mergedIds;
+                existing.fiberPhotoDeleteTokens = mergedTokens;
+                existing.fiberPhotoThumbs = mergedThumbs;
+                renderMaintenance();
+              }
+            });
+            showToast(`Đã đồng bộ nhanh ${uploadedCount} ảnh cáp quang.`);
+          } catch (err) {
+            if (existing) {
+              existing.fiberPhotoUrls = prevUrlsBackup;
+              renderMaintenance();
+            }
+            console.error(err);
+            showConnectionError("Không tải được ảnh cáp quang: " + (err.message || "Lỗi"));
+          } finally {
+            localPreviews.forEach(u => URL.revokeObjectURL(u));
+            if (lbl && lbl.isConnected) lbl.textContent = prevLabel;
+            inp.disabled = false;
+            inp.value = "";
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-mt-fiber-del-photo]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.mtFiberDelPhoto;
+          const idx = Number(btn.dataset.photoIdx);
+          const existing = maintenanceLogs.find(x => x.id === id);
+          if (!existing || existing.state === "done" || existing.fiberDone) return;
+          const urls = getItemFiberPhotoUrls(existing);
+          const ids = Array.isArray(existing.fiberPhotoPublicIds) ? [...existing.fiberPhotoPublicIds] : [];
+          const tokens = Array.isArray(existing.fiberPhotoDeleteTokens) ? [...existing.fiberPhotoDeleteTokens] : [];
+          const thumbs = Array.isArray(existing.fiberPhotoThumbs) ? [...existing.fiberPhotoThumbs] : [];
+          const idToDelete = extractDriveFileId(ids[idx], urls[idx]);
+          urls.splice(idx, 1);
+          if (idx < ids.length) ids.splice(idx, 1);
+          if (idx < tokens.length) tokens.splice(idx, 1);
+          if (idx < thumbs.length) thumbs.splice(idx, 1);
+          try {
+            if (idToDelete) await deleteFromDriveByIds([idToDelete]);
+            await maintenanceLogsCollection.doc(id).set({
+              fiberPhotoUrls: urls,
+              fiberPhotoPublicIds: ids,
+              fiberPhotoDeleteTokens: tokens,
+              fiberPhotoThumbs: thumbs
+            }, { merge: true });
+            existing.fiberPhotoUrls = urls;
+            existing.fiberPhotoPublicIds = ids;
+            existing.fiberPhotoDeleteTokens = tokens;
+            existing.fiberPhotoThumbs = thumbs;
+            renderMaintenance();
+            showToast("Đã xóa ảnh cáp quang.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không xóa được ảnh cáp quang.");
+          }
+        });
+      });
+
       list.querySelectorAll("[data-export-mt]").forEach(btn => {
         btn.addEventListener("click", async () => {
           const item = maintenanceLogs.find(x => x.id === btn.dataset.exportMt);
@@ -3674,7 +4168,7 @@ async function cancelIncident(record, button = null) {
           const prevText = btn.textContent;
           btn.textContent = "Đang xuất...";
           try {
-            await saveMaintenancePhotosToDriveAndPurge(item);
+            await saveMaintenancePhotosToDriveAndPurge(item, btn.dataset.exportKind || "route");
           } catch (err) {
             if (err && err.name === "AbortError") {
               showToast("Đã hủy xuất ảnh.");
@@ -3697,11 +4191,16 @@ async function cancelIncident(record, button = null) {
           try {
             const targetItem = maintenanceLogs.find(x => x.id === btn.dataset.delMt);
             if (targetItem) {
-              const targetIds = getItemPhotoUrls(targetItem).map((u, idx) => extractDriveFileId((targetItem.photoPublicIds || [])[idx], u)).filter(Boolean);
+              const routeIds = getItemPhotoUrls(targetItem).map((u, idx) => extractDriveFileId((targetItem.photoPublicIds || [])[idx], u));
+              const devIds = getItemDevicePhotoUrls(targetItem).map((u, idx) => extractDriveFileId((targetItem.devicePhotoPublicIds || [])[idx], u));
+              const fiberIds = getItemFiberPhotoUrls(targetItem).map((u, idx) => extractDriveFileId((targetItem.fiberPhotoPublicIds || [])[idx], u));
+              const targetIds = [...routeIds, ...devIds, ...fiberIds].filter(Boolean);
               if (targetIds.length) await deleteFromDriveByIds(targetIds);
             }
             await maintenanceLogsCollection.doc(btn.dataset.delMt).delete();
             openMaintenanceIds.delete(btn.dataset.delMt);
+            openMaintenanceDeviceIds.delete(btn.dataset.delMt);
+            openMaintenanceFiberIds.delete(btn.dataset.delMt);
             showToast("Đã xóa hạng mục Duy tu & Bảo dưỡng.");
           } catch (err) {
             console.error(err);
@@ -4123,6 +4622,7 @@ async function cancelIncident(record, button = null) {
         document.getElementById("mt-main-view").hidden = false;
         document.getElementById("mt-field-report-view").hidden = true;
         document.getElementById("mt-route-issues-view").hidden = true;
+        document.getElementById("mt-map-view").hidden = true;
       }
       document.getElementById("sidebar")?.classList.remove("open");
       document.getElementById("sidebar-backdrop")?.classList.remove("show");
@@ -4136,6 +4636,7 @@ async function cancelIncident(record, button = null) {
       if (unsubscribeMaintenanceLogs) unsubscribeMaintenanceLogs();
       if (unsubscribeFieldReports) unsubscribeFieldReports();
       if (unsubscribeRouteIssues) unsubscribeRouteIssues();
+      if (unsubscribeMapCoords) unsubscribeMapCoords();
       if (unsubscribeSettings) unsubscribeSettings();
 
       unsubscribeIncidents = incidentsCollection.onSnapshot(snapshot => {
@@ -4178,6 +4679,12 @@ async function cancelIncident(record, button = null) {
         renderRouteIssues();
       }, error => console.error("Firestore routeIssues:", error));
 
+      unsubscribeMapCoords = mapCoordsCollection.onSnapshot(snapshot => {
+        mapCoords = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        const mapView = document.getElementById("mt-map-view");
+        if (mapView && !mapView.hidden) renderMaintenanceMap();
+      }, error => console.error("Firestore mapCoords:", error));
+
       unsubscribeSettings = settingsDocument.onSnapshot(async snapshot => {
         if (!snapshot.exists) {
           try {
@@ -4207,6 +4714,9 @@ async function cancelIncident(record, button = null) {
           routeIssueSheetUrl:typeof data.routeIssueSheetUrl === "string" ? data.routeIssueSheetUrl : "",
           tempPhotoFolderId:typeof data.tempPhotoFolderId === "string" && data.tempPhotoFolderId ? data.tempPhotoFolderId : DEFAULT_SETTINGS.tempPhotoFolderId,
           maintenancePhotoFolderId:typeof data.maintenancePhotoFolderId === "string" && data.maintenancePhotoFolderId ? data.maintenancePhotoFolderId : DEFAULT_SETTINGS.maintenancePhotoFolderId,
+          maintenanceRoutePhotoFolderId:typeof data.maintenanceRoutePhotoFolderId === "string" ? data.maintenanceRoutePhotoFolderId : "",
+          maintenanceDevicePhotoFolderId:typeof data.maintenanceDevicePhotoFolderId === "string" ? data.maintenanceDevicePhotoFolderId : "",
+          maintenanceFiberPhotoFolderId:typeof data.maintenanceFiberPhotoFolderId === "string" ? data.maintenanceFiberPhotoFolderId : "",
           routeIssuePhotoFolderId:typeof data.routeIssuePhotoFolderId === "string" ? data.routeIssuePhotoFolderId : ""
         };
 
@@ -4340,8 +4850,376 @@ async function cancelIncident(record, button = null) {
       }
     });
 
+    let tmcMap = null;
+    let tmcMapMarkersLayer = null;
+    let tmcUserLocationMarker = null;
+
+    const HIGHWAY_CORRIDOR = [
+      { km: 330, lat: 19.865, lng: 105.755 },
+      { km: 350, lat: 19.720, lng: 105.710 },
+      { km: 380, lat: 19.470, lng: 105.680 },
+      { km: 400, lat: 19.310, lng: 105.645 },
+      { km: 430, lat: 19.045, lng: 105.595 }
+    ];
+
+    function parseKmValue(kmText) {
+      const m = String(kmText || "").match(/(\d+)(?:\s*\+\s*(\d+))?/);
+      if (!m) return null;
+      const km = Number(m[1]);
+      const mtr = m[2] ? Number(m[2]) / 1000 : 0;
+      return km + mtr;
+    }
+
+    function kmToCoords(kmText, idxOffset = 0) {
+      const kmVal = parseKmValue(kmText);
+      const pts = HIGHWAY_CORRIDOR;
+      if (kmVal === null) {
+        return [19.470 + (idxOffset % 7) * 0.004, 105.680 + (idxOffset % 5) * 0.003];
+      }
+      if (kmVal <= pts[0].km) return [pts[0].lat, pts[0].lng];
+      if (kmVal >= pts[pts.length - 1].km) return [pts[pts.length - 1].lat, pts[pts.length - 1].lng];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        if (kmVal >= a.km && kmVal <= b.km) {
+          const t = (kmVal - a.km) / (b.km - a.km);
+          return [a.lat + (b.lat - a.lat) * t, a.lng + (b.lng - a.lng) * t];
+        }
+      }
+      return [19.470, 105.680];
+    }
+
+    function parseLatLngInput(text) {
+      const m = String(text || "").trim().match(/(-?\d+(?:\.\d+)?)\s*[,;\s]+\s*(-?\d+(?:\.\d+)?)/);
+      if (!m) return null;
+      const lat = Number(m[1]);
+      const lng = Number(m[2]);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+      return [lat, lng];
+    }
+
+    function initTmcMap() {
+      const el = document.getElementById("tmc-map-canvas");
+      if (!el) return null;
+      if (typeof L === "undefined") {
+        el.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted)">Không tải được thư viện bản đồ (kiểm tra kết nối mạng). Bạn vẫn có thể bấm <strong>Mở Google Maps</strong> ở trên.</div>';
+        return null;
+      }
+      if (tmcMap) return tmcMap;
+      tmcMap = L.map(el).setView([19.47, 105.68], 11);
+
+      const googleHybrid = L.tileLayer("https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
+        subdomains: ["0", "1", "2", "3"],
+        maxZoom: 20,
+        attribution: "&copy; Google"
+      });
+      const esriSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "&copy; Esri"
+      });
+      const osmStreet = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
+      });
+
+      googleHybrid.addTo(tmcMap);
+      L.control.layers({
+        "Vệ tinh (Google)": googleHybrid,
+        "Vệ tinh (Esri)": esriSat,
+        "Bản đồ đường (OSM)": osmStreet
+      }).addTo(tmcMap);
+
+      tmcMapMarkersLayer = L.layerGroup().addTo(tmcMap);
+
+      tmcMap.on("click", e => {
+        const lat = e.latlng.lat.toFixed(6);
+        const lng = e.latlng.lng.toFixed(6);
+        const gUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+        const coordInp = document.getElementById("map-coord-latlng");
+        if (coordInp) coordInp.value = `${lat}, ${lng}`;
+        const statusEl = document.getElementById("map-status-line");
+        if (statusEl) {
+          statusEl.innerHTML = `Đã chọn tọa độ: <strong>${lat}, ${lng}</strong> (đã điền vào ô Thêm tọa độ) · <a href="${gUrl}" target="_blank" rel="noopener">Mở tại Google Maps</a>`;
+        }
+        L.popup()
+          .setLatLng(e.latlng)
+          .setContent(`<strong>Tọa độ:</strong> ${lat}, ${lng}<br><a href="${gUrl}" target="_blank" rel="noopener">Mở Google Maps</a>`)
+          .openOn(tmcMap);
+      });
+      return tmcMap;
+    }
+
+    const MAP_ICON_META = {
+      camera: {
+        label: "Thiết bị - Camera",
+        color: "#2563eb",
+        svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>'
+      },
+      sign: {
+        label: "Thiết bị - Biển báo",
+        color: "#0d9488",
+        svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 12 12 22 2 12 12 2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>'
+      },
+      incident: {
+        label: "Sự cố",
+        color: "#dc2626",
+        svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+      },
+      other: {
+        label: "Khác",
+        color: "#7c3aed",
+        svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
+      }
+    };
+
+    function getMapIconMeta(iconType) {
+      return MAP_ICON_META[iconType] || MAP_ICON_META.other;
+    }
+
+    function buildMapPinIcon(iconType, kmLabel = "") {
+      const meta = getMapIconMeta(iconType);
+      return L.divIcon({
+        className: "tmc-custom-pin",
+        iconSize: [42, 42],
+        iconAnchor: [21, 21],
+        popupAnchor: [0, -20],
+        html: `<div style="position:relative;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:${meta.color};border:3px solid #ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.45);cursor:pointer">${meta.svg}${kmLabel ? `<span style="position:absolute;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(15,23,42,0.88);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.35);pointer-events:none">${escapeHTML(kmLabel)}</span>` : ""}</div>`
+      });
+    }
+
+    function renderMaintenanceMap(focusId = "") {
+      const map = initTmcMap();
+      const typeFilter = document.getElementById("map-type-filter")?.value || "all";
+      const q = (document.getElementById("map-quick-query")?.value || "").trim().toLocaleLowerCase("vi");
+
+      const points = [];
+      const sortedCoords = [...mapCoords].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+      sortedCoords.forEach(it => {
+        const lat = Number(it.lat);
+        const lng = Number(it.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        const iconType = it.iconType && MAP_ICON_META[it.iconType] ? it.iconType : "other";
+        if (typeFilter === "device" && iconType !== "camera" && iconType !== "sign") return;
+        if (typeFilter !== "all" && typeFilter !== "device" && iconType !== typeFilter) return;
+        const meta = getMapIconMeta(iconType);
+        const hay = [it.km, it.note, meta.label, `${lat}, ${lng}`].join(" ").toLocaleLowerCase("vi");
+        if (q && !hay.includes(q)) return;
+        points.push({
+          id: it.id,
+          iconType,
+          label: meta.label,
+          color: meta.color,
+          svg: meta.svg,
+          km: it.km || "Chưa rõ lý trình",
+          coordText: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+          note: it.note || "",
+          coords: [lat, lng]
+        });
+      });
+
+      const countEl = document.getElementById("map-items-count");
+      const listEl = document.getElementById("map-items-list");
+      if (countEl) countEl.textContent = `${points.length} điểm`;
+
+      if (map && tmcMapMarkersLayer) {
+        tmcMapMarkersLayer.clearLayers();
+        points.forEach(p => {
+          const gUrl = `https://www.google.com/maps?q=${p.coordText.replace(" ", "")}`;
+          const marker = L.marker(p.coords, {
+            icon: buildMapPinIcon(p.iconType, p.km)
+          }).addTo(tmcMapMarkersLayer);
+          const popupHtml =
+            `<div style="min-width:190px;line-height:1.5">` +
+            `<div style="display:inline-block;padding:2px 8px;border-radius:999px;background:${p.color};color:#fff;font-size:11px;font-weight:700;margin-bottom:6px">${escapeHTML(p.label)}</div><br>` +
+            `<strong>Lý trình:</strong> ${escapeHTML(p.km)}<br>` +
+            `<strong>Tọa độ:</strong> ${escapeHTML(p.coordText)}<br>` +
+            `<strong>Ghi chú:</strong> ${escapeHTML(p.note || "Không có")}<br>` +
+            `<a href="${gUrl}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-weight:600">Mở Google Maps →</a>` +
+            `</div>`;
+          marker.bindPopup(popupHtml);
+          p._marker = marker;
+          if (focusId && p.id === focusId) {
+            map.setView(p.coords, 16, { animate: true });
+            marker.openPopup();
+          }
+        });
+      }
+
+      if (listEl) {
+        if (!points.length) {
+          listEl.innerHTML = '<div class="image-hint">Chưa có tọa độ nào được lưu. Hãy thêm tọa độ ở khung phía trên.</div>';
+        } else {
+          listEl.innerHTML = points.map((p, idx) => {
+            const gUrl = `https://www.google.com/maps?q=${p.coordText.replace(" ", "")}`;
+            return `
+              <div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface-alt);display:grid;gap:5px">
+                <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                    <span style="width:28px;height:28px;border-radius:50%;background:${p.color};display:inline-flex;align-items:center;justify-content:center;flex:none">${p.svg}</span>
+                    <strong style="font-size:13px">${escapeHTML(p.km)}</strong>
+                  </div>
+                  <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:${p.color}20;color:${p.color};font-weight:600;white-space:nowrap">${escapeHTML(p.label)}</span>
+                </div>
+                <div style="font-size:12px;color:var(--muted)">Tọa độ: ${escapeHTML(p.coordText)}</div>
+                <div style="font-size:13px">${escapeHTML(p.note || "Không có ghi chú")}</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px">
+                  <button class="button button-secondary button-small" type="button" data-map-focus="${idx}">Xem trên bản đồ</button>
+                  <a class="button button-secondary button-small" href="${gUrl}" target="_blank" rel="noopener" style="text-decoration:none">Google Maps</a>
+                  <button class="button button-danger button-small" type="button" data-del-map-coord="${escapeHTML(p.id)}">Xóa</button>
+                </div>
+              </div>`;
+          }).join("");
+
+          listEl.querySelectorAll("[data-map-focus]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const p = points[Number(btn.dataset.mapFocus)];
+              if (!p || !tmcMap) return;
+              tmcMap.setView(p.coords, 16, { animate: true });
+              if (p._marker) p._marker.openPopup();
+            });
+          });
+
+          listEl.querySelectorAll("[data-del-map-coord]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const cid = btn.dataset.delMapCoord;
+              btn.disabled = true;
+              try {
+                await mapCoordsCollection.doc(cid).delete();
+                showToast("Đã xóa tọa độ khỏi bản đồ.");
+              } catch (err) {
+                console.error(err);
+                showConnectionError("Không xóa được tọa độ.");
+              } finally {
+                if (btn.isConnected) btn.disabled = false;
+              }
+            });
+          });
+        }
+      }
+    }
+
+    document.getElementById("open-map-btn").addEventListener("click", () => {
+      document.getElementById("mt-main-view").hidden = true;
+      document.getElementById("mt-field-report-view").hidden = true;
+      document.getElementById("mt-route-issues-view").hidden = true;
+      document.getElementById("mt-map-view").hidden = false;
+      renderMaintenanceMap();
+      setTimeout(() => { if (tmcMap) tmcMap.invalidateSize(); }, 150);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("close-map-btn").addEventListener("click", () => {
+      document.getElementById("mt-map-view").hidden = true;
+      document.getElementById("mt-main-view").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("map-type-filter").addEventListener("change", renderMaintenanceMap);
+    document.getElementById("map-quick-query").addEventListener("input", renderMaintenanceMap);
+
+    document.getElementById("map-add-coord-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentUser) { showToast("Hãy đăng nhập trước."); return; }
+      const km = document.getElementById("map-coord-km").value.trim();
+      const rawLatLng = document.getElementById("map-coord-latlng").value.trim();
+      const iconType = document.getElementById("map-coord-type").value || "other";
+      const note = document.getElementById("map-coord-note").value.trim();
+      const parsed = parseLatLngInput(rawLatLng);
+      if (!km) { showToast("Vui lòng nhập lý trình."); return; }
+      if (!parsed) {
+        showConnectionError("Tọa độ chưa đúng định dạng (ví dụ: 19.470123, 105.680456).");
+        return;
+      }
+      const btn = document.getElementById("map-coord-save-btn");
+      btn.disabled = true;
+      btn.textContent = "Đang lưu...";
+      try {
+        const record = {
+          id: `MC-${Date.now().toString().slice(-8)}`,
+          km,
+          lat: parsed[0],
+          lng: parsed[1],
+          iconType,
+          note,
+          createdAt: new Date().toISOString(),
+          createdBy: currentUser.uid
+        };
+        await mapCoordsCollection.doc(record.id).set(record);
+        if (!mapCoords.some(x => x.id === record.id)) mapCoords.unshift(record);
+        event.target.reset();
+        renderMaintenanceMap(record.id);
+        showToast(`Đã thêm tọa độ ${km} lên bản đồ.`);
+      } catch (err) {
+        console.error(err);
+        showConnectionError("Lỗi lưu tọa độ: " + (err && err.message ? err.message : "Không xác định"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lưu tọa độ";
+      }
+    });
+
+    document.getElementById("map-jump-btn").addEventListener("click", () => {
+      const q = document.getElementById("map-quick-query").value.trim();
+      if (!q) return renderMaintenanceMap();
+      const kmVal = parseKmValue(q);
+      if (kmVal !== null && tmcMap) {
+        const coords = kmToCoords(q);
+        tmcMap.setView(coords, 14, { animate: true });
+        L.popup()
+          .setLatLng(coords)
+          .setContent(`<strong>Vị trí ước tính ${escapeHTML(q.toUpperCase())}</strong><br><a href="https://www.google.com/maps?q=${coords[0].toFixed(6)},${coords[1].toFixed(6)}" target="_blank" rel="noopener">Mở Google Maps</a>`)
+          .openOn(tmcMap);
+      } else {
+        renderMaintenanceMap();
+      }
+    });
+
+    document.getElementById("map-open-gmaps-btn").addEventListener("click", () => {
+      const q = document.getElementById("map-quick-query").value.trim();
+      const url = q
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+        : "https://www.google.com/maps/@19.47,105.68,10z";
+      window.open(url, "_blank", "noopener");
+    });
+
+    document.getElementById("map-locate-btn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showConnectionError("Trình duyệt không hỗ trợ định vị GPS.");
+        return;
+      }
+      const btn = document.getElementById("map-locate-btn");
+      btn.disabled = true;
+      btn.textContent = "Đang định vị...";
+      navigator.geolocation.getCurrentPosition(pos => {
+        btn.disabled = false;
+        btn.textContent = "📍 Định vị tôi";
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const gUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+        const coordInp = document.getElementById("map-coord-latlng");
+        if (coordInp) coordInp.value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        const statusEl = document.getElementById("map-status-line");
+        if (statusEl) {
+          statusEl.innerHTML = `Vị trí hiện tại của bạn: <strong>${lat.toFixed(6)}, ${lng.toFixed(6)}</strong> (đã điền vào ô Thêm tọa độ) · <a href="${gUrl}" target="_blank" rel="noopener">Mở tại Google Maps</a>`;
+        }
+        const map = initTmcMap();
+        if (map) {
+          if (tmcUserLocationMarker) map.removeLayer(tmcUserLocationMarker);
+          tmcUserLocationMarker = L.marker([lat, lng]).addTo(map)
+            .bindPopup(`<strong>Vị trí của bạn</strong><br>${lat.toFixed(6)}, ${lng.toFixed(6)}<br><a href="${gUrl}" target="_blank" rel="noopener">Mở Google Maps</a>`)
+            .openPopup();
+          map.setView([lat, lng], 15, { animate: true });
+        }
+      }, err => {
+        btn.disabled = false;
+        btn.textContent = "📍 Định vị tôi";
+        showConnectionError("Không lấy được vị trí GPS: " + (err && err.message ? err.message : "Từ chối quyền truy cập"));
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    });
+
     document.getElementById("open-field-report-btn").addEventListener("click", () => {
       document.getElementById("mt-main-view").hidden = true;
+      document.getElementById("mt-route-issues-view").hidden = true;
+      document.getElementById("mt-map-view").hidden = true;
       document.getElementById("mt-field-report-view").hidden = false;
       renderFieldReports();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -4356,6 +5234,7 @@ async function cancelIncident(record, button = null) {
     document.getElementById("open-route-issues-btn").addEventListener("click", () => {
       document.getElementById("mt-main-view").hidden = true;
       document.getElementById("mt-field-report-view").hidden = true;
+      document.getElementById("mt-map-view").hidden = true;
       document.getElementById("mt-route-issues-view").hidden = false;
       renderRouteIssues();
       window.scrollTo({ top: 0, behavior: "smooth" });
