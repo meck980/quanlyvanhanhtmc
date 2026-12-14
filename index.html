@@ -516,6 +516,26 @@
               <div id="monthly-chart" style="height:150px;display:flex;align-items:flex-end;gap:12px;border-bottom:1px solid #e8ecf2;padding:0 4px"></div>
             </div>
           </section>
+
+          <section class="panel" style="margin-top:18px">
+            <div class="section-heading" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+              <div>
+                <div class="section-title">Sự cố đã hoàn thành theo loại</div>
+                <div class="section-subtitle" id="dash-type-subtitle">Thống kê số lượng và tỉ lệ phần trăm các loại sự cố đã hoàn thành trong tháng</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <label for="dash-type-month-filter" style="font-size:12px;font-weight:600;color:var(--muted)">Lọc tháng:</label>
+                <select id="dash-type-month-filter" style="min-width:170px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-alt);color:var(--ink);font-size:13px;font-weight:600"></select>
+              </div>
+            </div>
+            <div id="completed-type-wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start;margin-top:14px">
+              <div style="overflow-x:auto;padding-bottom:4px">
+                <div id="completed-type-chart" style="min-height:220px;display:flex;align-items:flex-end;gap:14px;border-bottom:1px solid var(--line);padding:26px 8px 10px"></div>
+              </div>
+              <div id="completed-type-breakdown" style="display:flex;flex-direction:column;gap:10px"></div>
+            </div>
+            <div class="empty-state" id="completed-type-empty" hidden>Không có sự cố đã hoàn thành trong tháng đã chọn.</div>
+          </section>
         </section>
 
         <section class="page" id="page-add">
@@ -1881,30 +1901,156 @@
       });
 
       renderMonthlyChart();
+      renderCompletedTypeChart();
     }
 
-    function editableField(label,key,value,id,type="text") {
+    let dashTypeSelectedMonth = "";
+    function renderCompletedTypeChart() {
+      const selectEl = document.getElementById("dash-type-month-filter");
+      const chartEl = document.getElementById("completed-type-chart");
+      const breakdownEl = document.getElementById("completed-type-breakdown");
+      const wrapEl = document.getElementById("completed-type-wrap");
+      const emptyEl = document.getElementById("completed-type-empty");
+      const subtitleEl = document.getElementById("dash-type-subtitle");
+      if (!selectEl || !chartEl || !breakdownEl) return;
+
+      const doneIncidents = incidents.filter(item => item.status === "done");
+      const currentMonthKey = localDateISO().slice(0, 7);
+      const monthSet = new Set([currentMonthKey]);
+      doneIncidents.forEach(item => {
+        const d = String(item.endDate || item.date || "").trim();
+        if (/^\d{4}-\d{2}/.test(d)) monthSet.add(d.slice(0, 7));
+      });
+      const monthKeys = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+
+      if (!dashTypeSelectedMonth) {
+        const hasCurrent = doneIncidents.some(item => String(item.endDate || item.date || "").startsWith(currentMonthKey));
+        if (hasCurrent) {
+          dashTypeSelectedMonth = currentMonthKey;
+        } else {
+          const latestWithData = monthKeys.find(m => doneIncidents.some(item => String(item.endDate || item.date || "").startsWith(m)));
+          dashTypeSelectedMonth = latestWithData || currentMonthKey;
+        }
+      }
+
+      const formatMonthLabel = key => {
+        const [y, m] = key.split("-");
+        return `Tháng ${Number(m)}/${y}`;
+      };
+
+      const optionsHtml = [
+        ...monthKeys.map(k => `<option value="${escapeHTML(k)}">${escapeHTML(formatMonthLabel(k))}</option>`),
+        `<option value="all">Tất cả các tháng</option>`
+      ].join("");
+      if (selectEl.innerHTML !== optionsHtml) {
+        selectEl.innerHTML = optionsHtml;
+      }
+      if (dashTypeSelectedMonth !== "all" && !monthSet.has(dashTypeSelectedMonth)) {
+        dashTypeSelectedMonth = currentMonthKey;
+      }
+      selectEl.value = dashTypeSelectedMonth;
+
+      if (!selectEl.dataset.bound) {
+        selectEl.dataset.bound = "1";
+        selectEl.addEventListener("change", () => {
+          dashTypeSelectedMonth = selectEl.value;
+          renderCompletedTypeChart();
+        });
+      }
+
+      const filtered = dashTypeSelectedMonth === "all"
+        ? doneIncidents
+        : doneIncidents.filter(item => String(item.endDate || item.date || "").startsWith(dashTypeSelectedMonth));
+
+      const total = filtered.length;
+      if (subtitleEl) {
+        subtitleEl.textContent = dashTypeSelectedMonth === "all"
+          ? `Tổng ${total} sự cố đã hoàn thành trên toàn bộ thời gian`
+          : `${formatMonthLabel(dashTypeSelectedMonth)}: ${total} sự cố đã hoàn thành`;
+      }
+
+      if (!total) {
+        if (wrapEl) wrapEl.hidden = true;
+        if (emptyEl) emptyEl.hidden = false;
+        chartEl.innerHTML = "";
+        breakdownEl.innerHTML = "";
+        return;
+      }
+      if (wrapEl) wrapEl.hidden = false;
+      if (emptyEl) emptyEl.hidden = true;
+
+      const countsMap = new Map();
+      filtered.forEach(item => {
+        const typeLabel = String(item.type || "").trim() || "Chưa phân loại";
+        countsMap.set(typeLabel, (countsMap.get(typeLabel) || 0) + 1);
+      });
+
+      const entries = Array.from(countsMap.entries())
+        .map(([type, count]) => ({
+          type,
+          count,
+          pct: (count / total) * 100
+        }))
+        .sort((a, b) => b.count - a.count || a.type.localeCompare(b.type, "vi"));
+
+      const palette = ["#4776e6", "#159b72", "#d98719", "#8b5cf6", "#ec4899", "#0891b2", "#ea580c", "#6366f1", "#14b8a6", "#d74e4e"];
+      const maxCount = Math.max(1, ...entries.map(e => e.count));
+
+      chartEl.innerHTML = entries.map((entry, idx) => {
+        const color = palette[idx % palette.length];
+        const barH = Math.max(12, Math.round((entry.count / maxCount) * 135));
+        const pctStr = entry.pct.toFixed(1).replace(/\.0$/, "");
+        return `<div style="flex:1 0 68px;max-width:110px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px">
+          <span style="color:var(--ink);font-size:11px;font-weight:700;white-space:nowrap">${entry.count} (${pctStr}%)</span>
+          <div title="${escapeHTML(entry.type)}: ${entry.count} sự cố (${pctStr}%)"
+            style="width:min(38px,72%);height:${barH}px;background:${color};border-radius:6px 6px 0 0;transition:height .2s ease"></div>
+          <span style="color:var(--muted);font-size:11px;line-height:1.25;text-align:center;word-break:break-word;min-height:28px;display:flex;align-items:flex-start;justify-content:center">${escapeHTML(entry.type)}</span>
+        </div>`;
+      }).join("");
+
+      breakdownEl.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px">Tỉ lệ phần trăm theo loại (${total} sự cố)</div>` +
+        entries.map((entry, idx) => {
+          const color = palette[idx % palette.length];
+          const pctStr = entry.pct.toFixed(1).replace(/\.0$/, "");
+          return `<div style="display:flex;flex-direction:column;gap:5px;padding:8px 10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--line)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px">
+              <span style="display:flex;align-items:center;gap:7px;font-weight:600;color:var(--ink)">
+                <span style="width:9px;height:9px;border-radius:50%;background:${color};flex-shrink:0"></span>
+                ${escapeHTML(entry.type)}
+              </span>
+              <span style="font-weight:700;color:var(--ink);white-space:nowrap">${entry.count} <span style="color:var(--muted);font-weight:600">(${pctStr}%)</span></span>
+            </div>
+            <div style="height:6px;border-radius:999px;background:var(--line);overflow:hidden">
+              <div style="width:${Math.max(2, entry.pct)}%;height:100%;background:${color};border-radius:999px"></div>
+            </div>
+          </div>`;
+        }).join("");
+    }
+
+    function editableField(label,key,value,id,type="text",readOnly=false) {
+      const dis = readOnly ? " disabled" : "";
       if (type === "time") {
         return `<div class="detail">
           <label>${label}</label>
           <div class="time24-wrap">
             <input class="time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${escapeHTML(value || "")}"
-              data-edit-id="${escapeHTML(id)}" data-edit-key="${key}" aria-label="${label}">
-            <button class="time24-now" type="button" data-now-btn title="Điền giờ hiện tại">Hiện tại</button>
+              data-edit-id="${escapeHTML(id)}" data-edit-key="${key}" aria-label="${label}"${dis}>
+            ${readOnly ? "" : `<button class="time24-now" type="button" data-now-btn title="Điền giờ hiện tại">Hiện tại</button>`}
           </div>
         </div>`;
       }
       return `<div class="detail">
         <label>${label}</label>
         <input type="${type}" value="${escapeHTML(value || "")}"
-          data-edit-id="${escapeHTML(id)}" data-edit-key="${key}" aria-label="${label}">
+          data-edit-id="${escapeHTML(id)}" data-edit-key="${key}" aria-label="${label}"${dis}>
       </div>`;
     }
 
-    function editableSelect(label,key,value,id,options,placeholder) {
+    function editableSelect(label,key,value,id,options,placeholder,readOnly=false) {
+      const dis = readOnly ? " disabled" : "";
       return `<div class="detail">
         <label>${label}</label>
-        <select data-edit-id="${escapeHTML(id)}" data-edit-key="${key}" aria-label="${label}">
+        <select data-edit-id="${escapeHTML(id)}" data-edit-key="${key}" aria-label="${label}"${dis}>
           <option value="">${escapeHTML(placeholder)}</option>
           ${options.map(option => `<option value="${escapeHTML(option)}" ${value === option ? "selected" : ""}>${escapeHTML(option)}</option>`).join("")}
         </select>
@@ -1919,6 +2065,7 @@
         : `<span class="image-hint">Chưa có ảnh</span>`;
 
       const isOpen = openRecordIds.has(item.id) ? "open" : "";
+      const isReadOnly = Boolean(completed || item.status === "done");
 
       return `<article class="incident-card" id="record-${escapeHTML(item.id)}">
         <div class="incident-card-top">
@@ -1948,27 +2095,27 @@
         </div>
 
         <details class="incident-details" data-record-details="${escapeHTML(item.id)}" ${isOpen}>
-          <summary>Thông tin và chỉnh sửa sự cố</summary>
+          <summary>${isReadOnly ? "Thông tin sự cố (chỉ xem)" : "Thông tin và chỉnh sửa sự cố"}</summary>
 
           <div class="incident-fields">
-            ${editableSelect("Tuyến","route",item.route,item.id,settings.routes || [],"Chọn tuyến")}
-            ${editableField("Ngày","date",item.date,item.id,"date")}
-            ${editableSelect("Loại sự cố","type",item.type,item.id,settings.types || [],"Chọn loại sự cố")}
-            ${editableField("Nguồn phát hiện","source",item.source,item.id)}
-            ${editableField("Lý trình sự cố","km",item.km,item.id)}
-            ${editableSelect("Hướng","direction",item.direction,item.id,["Trái tuyến","Phải tuyến"],"Chọn hướng")}
-            ${editableSelect("Nhân viên Phát hiện & theo dõi sự cố","watcher",item.watcher,item.id,settings.watchers || [],"Chọn nhân viên")}
-            ${editableField("Thời gian phát hiện","detectedTime",item.detectedTime,item.id,"time")}
-            ${editableSelect("Đơn vị phối hợp","approachUnit",item.approachUnit,item.id,settings.approachUnits || [],"Chọn đơn vị")}
-            ${editableField("TG TMC phát TB","reportedTime",item.reportedTime,item.id,"time")}
-            ${editableField("TG đơn vị tiếp nhận/ phản hồi","acceptedTime",item.acceptedTime,item.id,"time")}
-            ${editableField("TG Tiếp cận","accessTime",item.accessTime,item.id,"time")}
-            ${editableField("Ngày tiếp cận","accessDate",item.accessDate,item.id,"date")}
-            ${editableField("Thời gian kết thúc","endTime",item.endTime,item.id,"time")}
-            ${editableField("Ngày Kết thúc","endDate",item.endDate,item.id,"date")}
-            ${editableSelect("Nhân viên kết thúc sự cố","closer",item.closer,item.id,settings.closers || [],"Chọn nhân viên")}
+            ${editableSelect("Tuyến","route",item.route,item.id,settings.routes || [],"Chọn tuyến",isReadOnly)}
+            ${editableField("Ngày","date",item.date,item.id,"date",isReadOnly)}
+            ${editableSelect("Loại sự cố","type",item.type,item.id,settings.types || [],"Chọn loại sự cố",isReadOnly)}
+            ${editableField("Nguồn phát hiện","source",item.source,item.id,"text",isReadOnly)}
+            ${editableField("Lý trình sự cố","km",item.km,item.id,"text",isReadOnly)}
+            ${editableSelect("Hướng","direction",item.direction,item.id,["Trái tuyến","Phải tuyến"],"Chọn hướng",isReadOnly)}
+            ${editableSelect("Nhân viên Phát hiện & theo dõi sự cố","watcher",item.watcher,item.id,settings.watchers || [],"Chọn nhân viên",isReadOnly)}
+            ${editableField("Thời gian phát hiện","detectedTime",item.detectedTime,item.id,"time",isReadOnly)}
+            ${editableSelect("Đơn vị phối hợp","approachUnit",item.approachUnit,item.id,settings.approachUnits || [],"Chọn đơn vị",isReadOnly)}
+            ${editableField("TG TMC phát TB","reportedTime",item.reportedTime,item.id,"time",isReadOnly)}
+            ${editableField("TG đơn vị tiếp nhận/ phản hồi","acceptedTime",item.acceptedTime,item.id,"time",isReadOnly)}
+            ${editableField("TG Tiếp cận","accessTime",item.accessTime,item.id,"time",isReadOnly)}
+            ${editableField("Ngày tiếp cận","accessDate",item.accessDate,item.id,"date",isReadOnly)}
+            ${editableField("Thời gian kết thúc","endTime",item.endTime,item.id,"time",isReadOnly)}
+            ${editableField("Ngày Kết thúc","endDate",item.endDate,item.id,"date",isReadOnly)}
+            ${editableSelect("Nhân viên kết thúc sự cố","closer",item.closer,item.id,settings.closers || [],"Chọn nhân viên",isReadOnly)}
             <div class="detail"><label>Ảnh sự cố</label><div class="image-preview">${photoHTML}</div>${completed && imgs.length ? `<div style="margin-top:8px"><button class="button button-primary button-small" type="button" data-save-incident-photos="${escapeHTML(item.id)}">Lưu ảnh về máy (${imgs.length})</button></div>` : ""}</div>
-            ${completed ? "" : `<div class="detail">
+            ${isReadOnly ? "" : `<div class="detail">
               <label>Thêm ảnh sự cố (chọn nhiều ảnh)</label>
               <input type="file" accept="image/*" multiple data-photo-id="${escapeHTML(item.id)}">
             </div>`}
@@ -1977,7 +2124,7 @@
           <div class="incident-bottom">
             <div class="detail">
               <label>Ghi chú</label>
-              <textarea class="note-input" data-note-id="${escapeHTML(item.id)}" placeholder="Nhập ghi chú...">${escapeHTML(item.note || "")}</textarea>
+              <textarea class="note-input" data-note-id="${escapeHTML(item.id)}" placeholder="${isReadOnly ? "Không có ghi chú" : "Nhập ghi chú..."}"${isReadOnly ? " disabled" : ""}>${escapeHTML(item.note || "")}</textarea>
             </div>
             <div class="detail"><label>TG tiếp cận (Phút)</label><div class="detail-value">${calcDiffMinutes(item.detectedTime, item.accessTime)}</div></div>
             <div class="detail"><label>TG xử lý (phút)</label><div class="detail-value">${calcDiffMinutes(item.detectedTime, item.endTime)}</div></div>
@@ -2054,6 +2201,8 @@ async function cancelIncident(record, button = null) {
 
       container.querySelectorAll("[data-edit-id]").forEach(input => {
         input.addEventListener("change", async () => {
+          const targetRec = incidents.find(x => x.id === input.dataset.editId);
+          if (targetRec && targetRec.status === "done") return;
           try {
             await updateIncident(input.dataset.editId, {
               [input.dataset.editKey]:input.value
@@ -2068,6 +2217,8 @@ async function cancelIncident(record, button = null) {
 
       container.querySelectorAll("[data-note-id]").forEach(input => {
         input.addEventListener("change", async () => {
+          const targetRec = incidents.find(x => x.id === input.dataset.noteId);
+          if (targetRec && targetRec.status === "done") return;
           try {
             await updateIncident(input.dataset.noteId, { note:input.value });
             showToast("Đã lưu ghi chú.");
@@ -5883,7 +6034,7 @@ async function cancelIncident(record, button = null) {
         btn.dataset.t24NowBound = "1";
         btn.addEventListener("click", () => {
           const target = btn.parentElement?.querySelector(".time24-input");
-          if (!target) return;
+          if (!target || target.disabled) return;
           const now = new Date();
           target.value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
           target.setCustomValidity("");
