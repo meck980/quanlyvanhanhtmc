@@ -1008,9 +1008,8 @@
                 <div style="display:grid;gap:8px;margin-bottom:10px">
                   <select class="filter-select" id="map-type-filter" style="width:100%">
                     <option value="all">Tất cả loại tọa độ</option>
-                    <option value="device">Thiết bị (Camera &amp; Biển báo)</option>
-                    <option value="camera">Thiết bị - Camera</option>
-                    <option value="sign">Thiết bị - Biển báo</option>
+                    <option value="gantry">Giá long môn</option>
+                    <option value="cctv">Cột CCTV</option>
                     <option value="incident">Sự cố</option>
                     <option value="other">Khác</option>
                   </select>
@@ -1038,11 +1037,15 @@
                   <div class="field">
                     <label for="map-coord-type">Loại icon tọa độ</label>
                     <select class="field-select" id="map-coord-type">
-                      <option value="camera">Thiết bị - Camera</option>
-                      <option value="sign">Thiết bị - Biển báo</option>
+                      <option value="gantry">Giá long môn</option>
+                      <option value="cctv">Cột CCTV</option>
                       <option value="incident">Sự cố</option>
                       <option value="other">Khác</option>
                     </select>
+                  </div>
+                  <div class="field" id="map-coord-devices-wrap" hidden>
+                    <label>Thiết bị đi kèm</label>
+                    <div id="map-coord-devices-list" style="display:flex;gap:6px;flex-wrap:wrap;padding:6px 0"></div>
                   </div>
                   <div class="field">
                     <label for="map-coord-note">Ghi chú</label>
@@ -4967,34 +4970,101 @@ async function cancelIncident(record, button = null) {
     }
 
     const MAP_ICON_META = {
-      camera: {
-        label: "Thiết bị - Camera",
-        color: "#2563eb",
-        svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>'
+      gantry: {
+        label: "Giá long môn",
+        color: "#0284c7",
+        defaultDevices: ["Camera FIX", "Camera PTZ", "Camera VDS", "Biển báo VMS", "Biển báo LCS 1", "Biển báo LCS 2"],
+        svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V6M21 20V6M2 8h20M6 8v4h12V8"/></svg>'
       },
-      sign: {
-        label: "Thiết bị - Biển báo",
-        color: "#0d9488",
-        svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 12 12 22 2 12 12 2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>'
+      cctv: {
+        label: "Cột CCTV",
+        color: "#2563eb",
+        defaultDevices: ["Camera PTZ", "Camera FIX", "Camera VDS"],
+        svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>'
       },
       incident: {
         label: "Sự cố",
         color: "#dc2626",
+        defaultDevices: [],
         svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
       },
       other: {
         label: "Khác",
         color: "#7c3aed",
+        defaultDevices: [],
         svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
       }
     };
 
-    function getMapIconMeta(iconType) {
-      return MAP_ICON_META[iconType] || MAP_ICON_META.other;
+    function normalizeMapIconType(iconType) {
+      if (iconType === "camera" || iconType === "cctv1" || iconType === "cctv2") return "cctv";
+      if (iconType === "sign") return "gantry";
+      return MAP_ICON_META[iconType] ? iconType : "other";
     }
 
-    function buildMapPinIcon(iconType, kmLabel = "") {
+    function getMapIconMeta(iconType, devices = null) {
+      const norm = normalizeMapIconType(iconType);
+      const base = MAP_ICON_META[norm] || MAP_ICON_META.other;
+      if (norm === "cctv" && Array.isArray(devices)) {
+        const hasVds = devices.includes("Camera VDS");
+        const hasPtz = devices.includes("Camera PTZ");
+        const hasFix = devices.includes("Camera FIX");
+        if (hasVds) {
+          return {
+            ...base,
+            label: "Cột CCTV (có VDS)",
+            color: "#0d9488",
+            svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/><circle cx="8.5" cy="12" r="2.5" fill="#fff"/></svg>'
+          };
+        }
+        if (hasPtz && !hasFix) {
+          return {
+            ...base,
+            label: "Cột CCTV (PTZ)",
+            color: "#0891b2",
+            svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><circle cx="12" cy="10" r="2"/><path d="M5 19h14M12 16v3"/></svg>'
+          };
+        }
+        if (hasFix && !hasPtz) {
+          return {
+            ...base,
+            label: "Cột CCTV (FIX)",
+            color: "#4f46e5",
+            svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="14" height="10" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>'
+          };
+        }
+        return {
+          ...base,
+          label: hasPtz && hasFix ? "Cột CCTV (PTZ + FIX)" : "Cột CCTV",
+          color: "#2563eb"
+        };
+      }
+      return base;
+    }
+
+    function renderMapCoordDeviceOptions(iconType, selectedDevices = null) {
+      const wrap = document.getElementById("map-coord-devices-wrap");
+      const list = document.getElementById("map-coord-devices-list");
+      if (!wrap || !list) return;
       const meta = getMapIconMeta(iconType);
+      const opts = meta.defaultDevices || [];
+      if (!opts.length) {
+        wrap.hidden = true;
+        list.innerHTML = "";
+        return;
+      }
+      wrap.hidden = false;
+      const activeSet = new Set(Array.isArray(selectedDevices) ? selectedDevices : opts);
+      list.innerHTML = opts.map(dev => `
+        <label style="display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-alt);font-size:12px;cursor:pointer">
+          <input type="checkbox" name="mapCoordDevice" value="${escapeHTML(dev)}" ${activeSet.has(dev) ? "checked" : ""}>
+          <span>${escapeHTML(dev)}</span>
+        </label>
+      `).join("");
+    }
+
+    function buildMapPinIcon(iconType, kmLabel = "", devices = null) {
+      const meta = getMapIconMeta(iconType, devices);
       return L.divIcon({
         className: "tmc-custom-pin",
         iconSize: [42, 42],
@@ -5019,17 +5089,20 @@ async function cancelIncident(record, button = null) {
       const noteEl = document.getElementById("map-coord-note");
 
       if (editItem) {
+        const normalizedType = normalizeMapIconType(editItem.iconType);
         if (titleEl) titleEl.textContent = "Sửa thông tin tọa độ";
         if (saveBtn) saveBtn.textContent = "Cập nhật tọa độ";
         if (editIdEl) editIdEl.value = editItem.id || "";
         if (kmEl) kmEl.value = editItem.km || "";
         if (latlngEl) latlngEl.value = `${Number(editItem.lat).toFixed(6)}, ${Number(editItem.lng).toFixed(6)}`;
-        if (typeEl) typeEl.value = editItem.iconType && MAP_ICON_META[editItem.iconType] ? editItem.iconType : "other";
+        if (typeEl) typeEl.value = normalizedType;
         if (noteEl) noteEl.value = editItem.note || "";
+        renderMapCoordDeviceOptions(normalizedType, Array.isArray(editItem.devices) ? editItem.devices : null);
       } else {
         if (titleEl) titleEl.textContent = "Thêm tọa độ lên bản đồ";
         if (saveBtn) saveBtn.textContent = "Lưu tọa độ";
         if (editIdEl) editIdEl.value = "";
+        renderMapCoordDeviceOptions(typeEl ? typeEl.value : "gantry");
       }
     }
 
@@ -5046,11 +5119,12 @@ async function cancelIncident(record, button = null) {
         const lat = Number(it.lat);
         const lng = Number(it.lng);
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-        const iconType = it.iconType && MAP_ICON_META[it.iconType] ? it.iconType : "other";
-        if (typeFilter === "device" && iconType !== "camera" && iconType !== "sign") return;
-        if (typeFilter !== "all" && typeFilter !== "device" && iconType !== typeFilter) return;
-        const meta = getMapIconMeta(iconType);
-        const hay = [it.km, it.note, meta.label, `${lat}, ${lng}`].join(" ").toLocaleLowerCase("vi");
+        const iconType = normalizeMapIconType(it.iconType);
+        if (typeFilter !== "all" && iconType !== typeFilter) return;
+        const baseMeta = getMapIconMeta(iconType);
+        const devices = Array.isArray(it.devices) ? it.devices : baseMeta.defaultDevices;
+        const meta = getMapIconMeta(iconType, devices);
+        const hay = [it.km, it.note, meta.label, ...(devices || []), `${lat}, ${lng}`].join(" ").toLocaleLowerCase("vi");
         if (q && !hay.includes(q)) return;
         points.push({
           id: it.id,
@@ -5058,6 +5132,7 @@ async function cancelIncident(record, button = null) {
           label: meta.label,
           color: meta.color,
           svg: meta.svg,
+          devices,
           km: it.km || "Chưa rõ lý trình",
           coordText: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
           note: it.note || "",
@@ -5077,13 +5152,14 @@ async function cancelIncident(record, button = null) {
         points.forEach(p => {
           const gUrl = `https://www.google.com/maps?q=${p.coordText.replace(" ", "")}`;
           const marker = L.marker(p.coords, {
-            icon: buildMapPinIcon(p.iconType, p.km)
+            icon: buildMapPinIcon(p.iconType, p.km, p.devices)
           }).addTo(tmcMapMarkersLayer);
           const popupHtml =
             `<div style="min-width:260px;max-width:min(86vw,440px);line-height:1.5;white-space:normal;word-break:normal;overflow-wrap:break-word">` +
             `<div style="display:inline-block;padding:2px 8px;border-radius:999px;background:${p.color};color:#fff;font-size:11px;font-weight:700;margin-bottom:6px">${escapeHTML(p.label)}</div><br>` +
             `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><strong>Lý trình:</strong> ${escapeHTML(p.km)}</div>` +
             `<div style="white-space:nowrap"><strong>Tọa độ:</strong> ${escapeHTML(p.coordText)}</div>` +
+            (p.devices && p.devices.length ? `<div style="margin-top:3px"><strong>Thiết bị:</strong> ${escapeHTML(p.devices.join(", "))}</div>` : "") +
             `<div style="margin-top:3px"><strong>Ghi chú:</strong> <span style="white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere">${escapeHTML(p.note || "Không có")}</span></div>` +
             `<div style="display:flex;gap:10px;align-items:center;flex-wrap:nowrap;margin-top:8px">` +
             `<a href="${gUrl}" target="_blank" rel="noopener" style="font-weight:600;white-space:nowrap">Mở Google Maps →</a>` +
@@ -5115,6 +5191,7 @@ async function cancelIncident(record, button = null) {
                   <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:${p.color}20;color:${p.color};font-weight:600;white-space:nowrap">${escapeHTML(p.label)}</span>
                 </div>
                 <div style="font-size:12px;color:var(--muted)">Tọa độ: ${escapeHTML(p.coordText)}</div>
+                ${p.devices && p.devices.length ? `<div style="font-size:12px;color:var(--blue);font-weight:600">Thiết bị: ${escapeHTML(p.devices.join(", "))}</div>` : ""}
                 <div style="font-size:13px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere">${escapeHTML(p.note || "Không có ghi chú")}</div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">
                   <button class="button button-secondary button-small" type="button" data-map-focus="${idx}">Xem</button>
@@ -5219,6 +5296,9 @@ async function cancelIncident(record, button = null) {
       document.getElementById("map-add-drawer").hidden = true;
     });
 
+    document.getElementById("map-coord-type").addEventListener("change", e => {
+      renderMapCoordDeviceOptions(e.target.value);
+    });
     document.getElementById("map-type-filter").addEventListener("change", () => renderMaintenanceMap());
     document.getElementById("map-drawer-search").addEventListener("input", () => renderMaintenanceMap());
     document.getElementById("map-quick-query").addEventListener("input", () => renderMaintenanceMap());
@@ -5230,6 +5310,7 @@ async function cancelIncident(record, button = null) {
       const km = document.getElementById("map-coord-km").value.trim();
       const rawLatLng = document.getElementById("map-coord-latlng").value.trim();
       const iconType = document.getElementById("map-coord-type").value || "other";
+      const devices = Array.from(document.querySelectorAll('#map-coord-devices-list input[name="mapCoordDevice"]:checked')).map(el => el.value);
       const note = document.getElementById("map-coord-note").value.trim();
       const parsed = parseLatLngInput(rawLatLng);
       if (!km) { showToast("Vui lòng nhập lý trình."); return; }
@@ -5247,6 +5328,7 @@ async function cancelIncident(record, button = null) {
             lat: parsed[0],
             lng: parsed[1],
             iconType,
+            devices,
             note,
             updatedAt: new Date().toISOString()
           };
@@ -5265,6 +5347,7 @@ async function cancelIncident(record, button = null) {
             lat: parsed[0],
             lng: parsed[1],
             iconType,
+            devices,
             note,
             createdAt: new Date().toISOString(),
             createdBy: currentUser.uid
