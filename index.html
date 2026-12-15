@@ -4065,19 +4065,10 @@ async function cancelIncident(record, button = null) {
 
             <details class="incident-details" data-mt-dev-details="${escapeHTML(it.id)}" ${openMaintenanceDeviceIds.has(it.id) ? "open" : ""}>
               <summary>${isDeviceDone ? "Thêm thông tin thiết bị (OK - chỉ xem)" : "Thêm thông tin thiết bị"}</summary>
-              <div class="incident-fields">
-                <div class="detail"><label>Tên / Loại thiết bị</label><input value="${escapeHTML(it.deviceName || "")}" placeholder="Ví dụ: Camera, VMS, Tủ điện..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceName" ${isDeviceDone ? "disabled" : ""}></div>
-                <div class="detail"><label>Vị trí / Lý trình thiết bị</label><input value="${escapeHTML(it.deviceKm || "")}" placeholder="Ví dụ: KM388+900" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceKm" ${isDeviceDone ? "disabled" : ""}></div>
+              <div class="incident-fields" style="grid-template-columns:repeat(3,minmax(160px,1fr))">
+                <div class="detail"><label>Loại thiết bị</label><input value="${escapeHTML(it.deviceName || "")}" placeholder="Ví dụ: Camera, VMS, Tủ điện..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceName" ${isDeviceDone ? "disabled" : ""}></div>
                 <div class="detail"><label>Tình trạng thiết bị</label><input value="${escapeHTML(it.deviceStatus || "")}" placeholder="Ví dụ: Mất kết nối, Hỏng nguồn..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceStatus" ${isDeviceDone ? "disabled" : ""}></div>
-                <div class="detail">
-                  <label>Đơn vị thực hiện thiết bị</label>
-                  <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceUnit" ${isDeviceDone ? "disabled" : ""}>
-                    <option value="">Chọn đơn vị</option>
-                    ${[...new Set([...(settings.deviceHandlers || []), ...(settings.maintenanceUnits || []), ...(it.deviceUnit ? [it.deviceUnit] : [])])].map(u => `<option value="${escapeHTML(u)}" ${it.deviceUnit === u ? "selected" : ""}>${escapeHTML(u)}</option>`).join("")}
-                  </select>
-                </div>
-                <div class="detail"><label>Nội dung xử lý thiết bị</label><input value="${escapeHTML(it.deviceContent || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceContent" ${isDeviceDone ? "disabled" : ""}></div>
-                <div class="detail"><label>Ghi chú thiết bị</label><input value="${escapeHTML(it.deviceNote || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceNote" ${isDeviceDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Nội dung xử lý thiết bị</label><input value="${escapeHTML(it.deviceContent || "")}" placeholder="Nhập nội dung xử lý..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="deviceContent" ${isDeviceDone ? "disabled" : ""}></div>
                 <div class="detail" style="grid-column:1/-1">
                   <label>Ảnh thiết bị (${getItemDevicePhotoUrls(it).length})</label>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
@@ -4101,19 +4092,10 @@ async function cancelIncident(record, button = null) {
 
             <details class="incident-details" data-mt-fiber-details="${escapeHTML(it.id)}" ${openMaintenanceFiberIds.has(it.id) ? "open" : ""}>
               <summary>${isFiberDone ? "Thêm thông tin cáp quang (OK - chỉ xem)" : "Thêm thông tin cáp quang"}</summary>
-              <div class="incident-fields">
-                <div class="detail"><label>Tuyến / Đoạn cáp quang</label><input value="${escapeHTML(it.fiberName || "")}" placeholder="Ví dụ: Cáp quang trục chính, ODF..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberName" ${isFiberDone ? "disabled" : ""}></div>
-                <div class="detail"><label>Vị trí / Lý trình cáp quang</label><input value="${escapeHTML(it.fiberKm || "")}" placeholder="Ví dụ: KM388+900" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberKm" ${isFiberDone ? "disabled" : ""}></div>
+              <div class="incident-fields" style="grid-template-columns:repeat(3,minmax(160px,1fr))">
+                <div class="detail"><label>Đoạn cáp quang</label><input value="${escapeHTML(it.fiberName || "")}" placeholder="Ví dụ: Cáp quang trục chính, ODF..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberName" ${isFiberDone ? "disabled" : ""}></div>
                 <div class="detail"><label>Tình trạng cáp quang</label><input value="${escapeHTML(it.fiberStatus || "")}" placeholder="Ví dụ: Đứt cáp, Suy hao cao..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberStatus" ${isFiberDone ? "disabled" : ""}></div>
-                <div class="detail">
-                  <label>Đơn vị thực hiện cáp quang</label>
-                  <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberUnit" ${isFiberDone ? "disabled" : ""}>
-                    <option value="">Chọn đơn vị</option>
-                    ${[...new Set([...(settings.deviceHandlers || []), ...(settings.maintenanceUnits || []), ...(it.fiberUnit ? [it.fiberUnit] : [])])].map(u => `<option value="${escapeHTML(u)}" ${it.fiberUnit === u ? "selected" : ""}>${escapeHTML(u)}</option>`).join("")}
-                  </select>
-                </div>
-                <div class="detail"><label>Nội dung xử lý cáp quang</label><input value="${escapeHTML(it.fiberContent || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberContent" ${isFiberDone ? "disabled" : ""}></div>
-                <div class="detail"><label>Ghi chú cáp quang</label><input value="${escapeHTML(it.fiberNote || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberNote" ${isFiberDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Nội dung xử lý cáp quang</label><input value="${escapeHTML(it.fiberContent || "")}" placeholder="Nhập nội dung xử lý..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberContent" ${isFiberDone ? "disabled" : ""}></div>
                 <div class="detail" style="grid-column:1/-1">
                   <label>Ảnh cáp quang (${getItemFiberPhotoUrls(it).length})</label>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
