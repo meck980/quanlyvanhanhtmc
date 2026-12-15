@@ -104,23 +104,96 @@
     h2 { margin:0; }
     .subtitle { margin:0; color:var(--muted); font-size:12px; }
 
-    .button {
-      min-height:38px; padding:0 14px; display:inline-flex; align-items:center;
-      justify-content:center; gap:7px; border:1px solid transparent;
-      border-radius:8px; font-size:12px; font-weight:650; white-space:nowrap;
+    @keyframes pageFadeIn {
+      from { opacity:0; transform:translateY(6px); }
+      to { opacity:1; transform:translateY(0); }
     }
-    .button:disabled { opacity:.6; cursor:wait; }
-    .detail input:disabled, .detail select:disabled { opacity:.92; cursor:default; background:#f1f5f9; color:var(--text); border-color:var(--border); }
-    body.dark-theme .detail input:disabled, body.dark-theme .detail select:disabled { background:#1e293b; color:#e2e8f0; border-color:#334155; }
-    .button-primary { color:#fff; background:var(--blue); }
-    .button-primary:hover { background:#3566d6; }
-    .button-secondary { color:var(--ink); background:var(--surface); border-color:var(--line); }
-    .button-secondary:hover { border-color:var(--blue); color:var(--blue); }
-    .button-success { color:#fff; background:var(--green); }
-    .button-success:hover { background:#11835f; }
-    .button-danger { color:#b42323; background:var(--red-soft); border-color:#f5d0d0; }
-    .button-danger:hover { background:#ffe2e0; }
-    .button-small { min-height:31px; padding:0 10px; font-size:11px; }
+    .page.active { animation:pageFadeIn .22s ease-out; }
+
+    .button {
+      position:relative; overflow:hidden;
+      min-height:38px; padding:0 15px; display:inline-flex; align-items:center;
+      justify-content:center; gap:7px; border:1px solid transparent;
+      border-radius:10px; font-size:12.5px; font-weight:650; white-space:nowrap;
+      transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, background .2s ease, border-color .18s ease, color .18s ease;
+    }
+    .button:not(:disabled):hover { transform:translateY(-1.5px); }
+    .button:not(:disabled):active { transform:translateY(1px) scale(.97); }
+    .button:disabled { opacity:.6; cursor:not-allowed; }
+
+    .detail input:disabled, .detail select:disabled, .detail textarea:disabled {
+      opacity:.88; cursor:default; background:var(--chip-bg); color:var(--ink); border-color:var(--line);
+    }
+    [data-theme="dark"] .detail input:disabled,
+    [data-theme="dark"] .detail select:disabled,
+    [data-theme="dark"] .detail textarea:disabled {
+      background:#162032; color:#cbd5e1; border-color:#334155;
+    }
+
+    .button-primary {
+      color:#fff; background:linear-gradient(135deg,#5584f5,#3c69de);
+      box-shadow:0 4px 12px rgba(71,118,230,.24);
+    }
+    .button-primary:not(:disabled):hover {
+      background:linear-gradient(135deg,#4776e6,#2f5bc9);
+      box-shadow:0 7px 18px rgba(71,118,230,.34);
+    }
+    .button-secondary {
+      color:var(--ink); background:var(--surface); border-color:var(--line);
+      box-shadow:0 1px 3px rgba(15,23,42,.04);
+    }
+    .button-secondary:not(:disabled):hover {
+      border-color:var(--blue); color:var(--blue); background:var(--blue-soft);
+      box-shadow:0 4px 10px rgba(71,118,230,.12);
+    }
+    .button-success {
+      color:#fff; background:linear-gradient(135deg,#18ad7f,#128b66);
+      box-shadow:0 4px 12px rgba(21,155,114,.22);
+    }
+    .button-success:not(:disabled):hover {
+      background:linear-gradient(135deg,#159b72,#0f7858);
+      box-shadow:0 7px 18px rgba(21,155,114,.32);
+    }
+    .button-danger {
+      color:#b42323; background:var(--red-soft); border-color:#f5caca;
+    }
+    .button-danger:not(:disabled):hover {
+      background:#ffd8d6; border-color:#eb9c9c;
+      box-shadow:0 4px 12px rgba(215,78,78,.16);
+    }
+    [data-theme="dark"] .button-danger { color:#fca5a5; border-color:rgba(248,113,113,.35); }
+    [data-theme="dark"] .button-danger:not(:disabled):hover { background:rgba(248,113,113,.25); }
+    .button-small { min-height:32px; padding:0 11px; font-size:11.5px; border-radius:8px; }
+
+    .env-bar {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+      gap:13px; margin-bottom:16px;
+    }
+    .env-card {
+      display:flex; align-items:center; gap:14px; padding:14px 18px;
+      background:var(--surface); border:1px solid var(--line); border-radius:14px;
+      box-shadow:var(--shadow); transition:transform .18s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .env-card:hover { transform:translateY(-2px); border-color:rgba(71,118,230,.35); }
+    .env-icon {
+      width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
+      font-size:22px; background:var(--blue-soft); flex-shrink:0;
+    }
+    .env-weather .env-icon { background:var(--yellow-soft); }
+    .env-info { flex:1; min-width:0; }
+    .env-label { font-size:11px; font-weight:650; color:var(--muted); margin-bottom:3px; }
+    .env-clock-row, .env-weather-row { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+    .env-clock-time, .env-temp {
+      font-size:22px; font-weight:800; letter-spacing:-.4px; color:var(--ink);
+      font-variant-numeric:tabular-nums; line-height:1.1;
+    }
+    .env-shift-pill {
+      padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:700;
+      background:var(--blue-soft); color:var(--blue);
+    }
+    .env-weather-desc { font-size:13px; font-weight:650; color:var(--ink); }
+    .env-sub { margin-top:4px; font-size:11px; color:var(--muted); }
+    .env-actions { display:flex; gap:6px; flex-shrink:0; }
     .priority-actions { display:flex; align-items:center; gap:6px; }
 
     .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin-bottom:16px; }
@@ -175,13 +248,19 @@
     .status-badge.done { color:var(--green); background:var(--green-soft); }
 
     .search-input,.filter-select,.field-input,.field-select {
-      border:1px solid var(--line); border-radius:8px; outline:none; color:var(--ink);
-      background:var(--surface-alt); font-size:12px; transition:border-color .15s, box-shadow .15s;
+      border:1px solid var(--line); border-radius:9px; outline:none; color:var(--ink);
+      background:var(--surface-alt); font-size:12.5px; transition:border-color .16s, box-shadow .16s, background-color .16s;
     }
-    .search-input,.filter-select { height:36px; padding:0 10px; }
-    .search-input { width:190px; }
-    .search-input:focus,.filter-select:focus,.field-input:focus,.field-select:focus,.note-input:focus {
-      border-color:#8ba7f0; box-shadow:0 0 0 3px rgba(71,118,230,.1); outline:none;
+    .search-input:hover,.filter-select:hover,.field-input:hover,.field-select:hover,.detail input:hover,.detail select:hover,.note-input:hover {
+      border-color:#a8b8d4;
+    }
+    [data-theme="dark"] .search-input:hover,[data-theme="dark"] .filter-select:hover,[data-theme="dark"] .field-input:hover,[data-theme="dark"] .field-select:hover,[data-theme="dark"] .detail input:hover,[data-theme="dark"] .detail select:hover,[data-theme="dark"] .note-input:hover {
+      border-color:#475569;
+    }
+    .search-input,.filter-select { height:37px; padding:0 11px; }
+    .search-input { width:205px; }
+    .search-input:focus,.filter-select:focus,.field-input:focus,.field-select:focus,.detail input:focus,.detail select:focus,.note-input:focus {
+      border-color:var(--blue); box-shadow:0 0 0 3px rgba(71,118,230,.15); background:var(--surface); outline:none;
     }
     .toolbar { display:flex; align-items:center; gap:8px; }
 
@@ -199,32 +278,35 @@
       font-size:11px; font-weight:650; list-style-position:inside;
     }
     .incident-details[open] > summary { margin-bottom:5px; }
-    .incident-fields { display:grid; grid-template-columns:repeat(4,minmax(110px,1fr)); gap:12px 14px; padding:10px 0 13px; }
-    .detail label { display:block; margin-bottom:5px; color:var(--muted); font-size:10px; }
-    .detail-value { color:var(--ink); font-size:11px; overflow-wrap:anywhere; }
+    .incident-card:hover { border-color:rgba(71,118,230,.32); box-shadow:0 12px 28px rgba(15,23,42,.08); }
+    .incident-fields { display:grid; grid-template-columns:repeat(4,minmax(120px,1fr)); gap:14px 16px; padding:12px 0 14px; }
+    .detail label { display:block; margin-bottom:6px; color:var(--muted); font-size:11px; font-weight:650; }
+    .detail-value { color:var(--ink); font-size:12px; font-weight:600; overflow-wrap:anywhere; padding:6px 0; }
     .detail input,.detail select {
-      width:100%; height:32px; padding:0 8px; border:1px solid var(--line);
-      border-radius:7px; color:var(--ink); background:var(--surface-alt); font-size:11px;
+      width:100%; height:36px; padding:0 10px; border:1px solid var(--line);
+      border-radius:8px; color:var(--ink); background:var(--surface-alt); font-size:12px;
+      transition:border-color .16s, box-shadow .16s, background-color .16s;
     }
     .incident-bottom {
       display:grid; grid-template-columns:minmax(210px,1fr) repeat(3,minmax(120px,.65fr));
-      gap:12px; padding-top:12px; border-top:1px solid #eff1f5;
+      gap:14px; padding-top:14px; border-top:1px solid var(--line);
     }
     .note-input {
-      width:100%; min-height:39px; padding:8px; resize:vertical; border:1px solid var(--line);
-      border-radius:7px; color:var(--ink); background:var(--surface-alt); font-size:11px;
+      width:100%; min-height:44px; padding:9px 11px; resize:vertical; border:1px solid var(--line);
+      border-radius:8px; color:var(--ink); background:var(--surface-alt); font-size:12px;
+      transition:border-color .16s, box-shadow .16s, background-color .16s;
     }
     .image-preview { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .image-preview img { width:70px; height:52px; object-fit:cover; border:1px solid var(--line); border-radius:6px; }
     .image-hint { color:#98a1af; font-size:10px; }
 
-    .form-panel { max-width:850px; }
-    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px 14px; }
+    .form-panel { max-width:900px; padding:22px 24px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px 18px; }
     .field { display:grid; gap:7px; }
     .field.full { grid-column:1/-1; }
-    .field label { color:#536075; font-size:11px; font-weight:650; }
+    .field label { color:var(--muted); font-size:11.5px; font-weight:650; }
     .required { color:var(--red); }
-    .field-input,.field-select { height:39px; padding:0 10px; }
+    .field-input,.field-select { height:41px; padding:0 12px; }
     .field-hint { color:#98a1af; font-size:10px; }
     .form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:19px; padding-top:15px; border-top:1px solid var(--line); }
     .image-field { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -489,6 +571,36 @@
             <div><h1>Tổng quan sự cố</h1><p class="subtitle">Dữ liệu sự cố được đồng bộ qua Firestore.</p></div>
             <button class="button button-primary" data-go="add">＋ &nbsp; Nhập sự cố</button>
           </div>
+
+          <div class="env-bar" id="dash-env-bar">
+            <div class="env-card env-clock">
+              <div class="env-icon">🕒</div>
+              <div class="env-info">
+                <div class="env-label">Thời gian hiện tại</div>
+                <div class="env-clock-row">
+                  <span class="env-clock-time" id="dash-live-clock">--:--:--</span>
+                  <span class="env-shift-pill" id="dash-shift-pill">Ca trực</span>
+                </div>
+                <div class="env-sub" id="dash-live-date">Đang tải ngày...</div>
+              </div>
+            </div>
+            <div class="env-card env-weather">
+              <div class="env-icon" id="dash-weather-icon">⛅</div>
+              <div class="env-info">
+                <div class="env-label">Thời tiết khu vực · <span id="dash-weather-loc">TMC Vạn Thiện</span></div>
+                <div class="env-weather-row">
+                  <span class="env-temp" id="dash-weather-temp">--°C</span>
+                  <span class="env-weather-desc" id="dash-weather-desc">Đang tải...</span>
+                </div>
+                <div class="env-sub" id="dash-weather-meta">Độ ẩm: --% · Gió: -- km/h</div>
+              </div>
+              <div class="env-actions">
+                <button class="button button-secondary button-small" type="button" id="dash-weather-geo-btn" title="Lấy thời tiết theo vị trí hiện tại">📍 Vị trí</button>
+                <button class="button button-secondary button-small" type="button" id="dash-weather-refresh-btn" title="Cập nhật thời tiết">↻</button>
+              </div>
+            </div>
+          </div>
+
           <div class="stats-grid">
             <article class="stat-card"><div class="stat-top"><span class="stat-label">Tổng sự cố</span><span class="stat-icon">▦</span></div><div class="stat-value" id="stat-total">0</div><div class="stat-note">Tất cả sự cố đã ghi nhận</div></article>
             <article class="stat-card"><div class="stat-top"><span class="stat-label">Chưa xử lý</span><span class="stat-icon red">◷</span></div><div class="stat-value" id="stat-open">0</div><div class="stat-note">Ưu tiên tiếp nhận</div></article>
@@ -788,8 +900,6 @@
                   <div class="field full"><label for="bb-name">Tên Biển VMS &amp; Lý trình <span class="required">*</span></label><select class="field-select" id="bb-name" name="name" required></select></div>
                   <div class="field"><label for="bb-start-date">Ngày BĐ <span class="required">*</span></label><input class="field-input" type="date" id="bb-start-date" name="startDate" required></div>
                   <div class="field"><label for="bb-start-time">TG bắt đầu <span class="required">*</span></label><div class="time24-wrap"><input class="field-input time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM (24h)" id="bb-start-time" name="startTime" required><button class="time24-now" type="button" data-now-for="bb-start-time" title="Điền giờ hiện tại">Hiện tại</button></div></div>
-                  <div class="field"><label for="bb-end-date">Ngày KT</label><input class="field-input" type="date" id="bb-end-date" name="endDate"></div>
-                  <div class="field"><label for="bb-end-time">TG kết thúc</label><div class="time24-wrap"><input class="field-input time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM (24h)" id="bb-end-time" name="endTime"><button class="time24-now" type="button" data-now-for="bb-end-time" title="Điền giờ hiện tại">Hiện tại</button></div></div>
                   <div class="field full"><label for="bb-content">Nội dung biển báo VMS <span class="required">*</span></label><select class="field-select" id="bb-content" name="content" required></select></div>
                   <div class="field full"><label for="bb-reason">Nguyên nhân phát biển</label><input class="field-input" id="bb-reason" name="reason" placeholder="Ví dụ: CSGT đóng đường nút giao Vạn Thiện TT"></div>
                   <div class="field full"><label for="bb-note">Ghi chú</label><input class="field-input" id="bb-note" name="note" placeholder="Ghi chú thêm (nếu có)"></div>
@@ -3530,9 +3640,9 @@ async function cancelIncident(record, button = null) {
                 </select>
               </div>
               <div class="detail"><label>Ngày BĐ</label><input type="date" value="${escapeHTML(it.startDate || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="startDate" ${isDone ? "disabled" : ""}></div>
-              <div class="detail"><label>TG bắt đầu</label><input type="time" value="${escapeHTML(it.startTime || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="startTime" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>TG bắt đầu</label><div class="time24-wrap"><input class="time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${escapeHTML(it.startTime || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="startTime" ${isDone ? "disabled" : ""}>${isDone ? "" : `<button class="time24-now" type="button" data-now-btn title="Điền giờ hiện tại">Hiện tại</button>`}</div></div>
               <div class="detail"><label>Ngày KT</label><input type="date" value="${escapeHTML(it.endDate || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="endDate" ${isDone ? "disabled" : ""}></div>
-              <div class="detail"><label>TG kết thúc</label><input type="time" value="${escapeHTML(it.endTime || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="endTime" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>TG kết thúc</label><div class="time24-wrap"><input class="time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${escapeHTML(it.endTime || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="endTime" ${isDone ? "disabled" : ""}>${isDone ? "" : `<button class="time24-now" type="button" data-now-btn title="Điền giờ hiện tại">Hiện tại</button>`}</div></div>
               <div class="detail">
                 <label>Nội dung biển báo VMS</label>
                 <select data-bb-edit="${escapeHTML(it.id)}" data-bb-key="content" ${isDone ? "disabled" : ""}>
@@ -3700,7 +3810,7 @@ async function cancelIncident(record, button = null) {
               </div>
               <div class="detail"><label>Nội dung (Thiết bị)</label><input value="${escapeHTML(it.category || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="category" ${isDone ? "disabled" : ""}></div>
               <div class="detail"><label>Ngày phát hiện</label><input type="date" value="${escapeHTML(it.date || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="date" ${isDone ? "disabled" : ""}></div>
-              <div class="detail"><label>Thời gian PH</label><input type="time" value="${escapeHTML(it.time || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="time" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Thời gian PH</label><div class="time24-wrap"><input class="time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${escapeHTML(it.time || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="time" ${isDone ? "disabled" : ""}>${isDone ? "" : `<button class="time24-now" type="button" data-now-btn title="Điền giờ hiện tại">Hiện tại</button>`}</div></div>
               <div class="detail"><label>Lý trình sự cố</label><input value="${escapeHTML(it.km || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="km" ${isDone ? "disabled" : ""}></div>
               <div class="detail"><label>Loại sự cố</label><input value="${escapeHTML(it.issueType || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="issueType" ${isDone ? "disabled" : ""}></div>
               <div class="detail"><label>Mô tả Chi tiết</label><input value="${escapeHTML(it.detail || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="detail" ${isDone ? "disabled" : ""}></div>
@@ -3719,7 +3829,7 @@ async function cancelIncident(record, button = null) {
                 </select>
               </div>
               <div class="detail"><label>Ngày khắc phục xong</label><input type="date" value="${escapeHTML(it.fixDate || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="fixDate" ${isDone ? "disabled" : ""}></div>
-              <div class="detail"><label>Thời gian KP</label><input type="time" value="${escapeHTML(it.fixTime || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="fixTime" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Thời gian KP</label><div class="time24-wrap"><input class="time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${escapeHTML(it.fixTime || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="fixTime" ${isDone ? "disabled" : ""}>${isDone ? "" : `<button class="time24-now" type="button" data-now-btn title="Điền giờ hiện tại">Hiện tại</button>`}</div></div>
               ${isDone ? "" : `<div class="detail">
                 <label>Trạng thái</label>
                 <select data-tb-edit="${escapeHTML(it.id)}" data-tb-key="state">
@@ -3922,7 +4032,7 @@ async function cancelIncident(record, button = null) {
                 <div class="detail"><label>Hạng mục / Công việc</label><input value="${escapeHTML(it.title || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="title" ${isRouteDone ? "disabled" : ""}></div>
                 <div class="detail"><label>Lý trình / Vị trí</label><input value="${escapeHTML(it.km || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="km" ${isRouteDone ? "disabled" : ""}></div>
                 <div class="detail"><label>Ngày thực hiện</label><input type="date" value="${escapeHTML(it.startDate || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startDate" ${isRouteDone ? "disabled" : ""}></div>
-                <div class="detail"><label>Thời gian bắt đầu</label><input type="time" value="${escapeHTML(it.startTime || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startTime" ${isRouteDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Thời gian bắt đầu</label><div class="time24-wrap"><input class="time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${escapeHTML(it.startTime || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startTime" ${isRouteDone ? "disabled" : ""}>${isRouteDone ? "" : `<button class="time24-now" type="button" data-now-btn title="Điền giờ hiện tại">Hiện tại</button>`}</div></div>
                 <div class="detail">
                   <label>Đơn vị thực hiện</label>
                   <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="unit" ${isRouteDone ? "disabled" : ""}>
@@ -6228,6 +6338,118 @@ async function cancelIncident(record, button = null) {
       document.getElementById("date").value = localDateISO();
       subscribeToFirestore();
     });
+
+    (function initDashboardEnv() {
+      const clockEl = document.getElementById("dash-live-clock");
+      const dateEl = document.getElementById("dash-live-date");
+      const shiftEl = document.getElementById("dash-shift-pill");
+      const tempEl = document.getElementById("dash-weather-temp");
+      const descEl = document.getElementById("dash-weather-desc");
+      const metaEl = document.getElementById("dash-weather-meta");
+      const iconEl = document.getElementById("dash-weather-icon");
+      const locEl = document.getElementById("dash-weather-loc");
+      const geoBtn = document.getElementById("dash-weather-geo-btn");
+      const refreshBtn = document.getElementById("dash-weather-refresh-btn");
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}`;
+        if (dateEl) {
+          const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+          const dStr = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+          dateEl.textContent = `${days[now.getDay()]}, ${dStr}`;
+        }
+        if (shiftEl) {
+          const h = now.getHours();
+          shiftEl.textContent = (h >= 6 && h < 18) ? "Ca ngày (06:00–18:00)" : "Ca đêm (18:00–06:00)";
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      function weatherCodeInfo(code) {
+        if (code === 0) return { icon: "☀️", text: "Trời quang" };
+        if (code === 1 || code === 2) return { icon: "⛅", text: "Ít mây" };
+        if (code === 3) return { icon: "☁️", text: "Nhiều mây" };
+        if (code === 45 || code === 48) return { icon: "🌫️", text: "Sương mù" };
+        if (code >= 51 && code <= 57) return { icon: "🌦️", text: "Mưa phùn" };
+        if (code >= 61 && code <= 67) return { icon: "🌧️", text: "Có mưa" };
+        if (code >= 80 && code <= 82) return { icon: "🌦️", text: "Mưa rào" };
+        if (code >= 95) return { icon: "⛈️", text: "Có dông" };
+        return { icon: "🌤️", text: "Ổn định" };
+      }
+
+      let weatherCoords = { lat: 19.633, lon: 105.683, name: "TMC Vạn Thiện" };
+      try {
+        const saved = JSON.parse(localStorage.getItem("tmc_weather_coords") || "null");
+        if (saved && typeof saved.lat === "number" && typeof saved.lon === "number") {
+          weatherCoords = saved;
+        }
+      } catch (_) {}
+
+      async function fetchWeather() {
+        if (locEl) locEl.textContent = weatherCoords.name || "TMC Vạn Thiện";
+        if (refreshBtn) refreshBtn.disabled = true;
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${weatherCoords.lat}&longitude=${weatherCoords.lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FBangkok`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const cur = data?.current || {};
+          const info = weatherCodeInfo(Number(cur.weather_code));
+          const temp = typeof cur.temperature_2m === "number" ? `${Math.round(cur.temperature_2m)}°C` : "--°C";
+          const hum = typeof cur.relative_humidity_2m === "number" ? `${Math.round(cur.relative_humidity_2m)}%` : "--%";
+          const wind = typeof cur.wind_speed_10m === "number" ? `${Math.round(cur.wind_speed_10m)} km/h` : "-- km/h";
+          const now = new Date();
+          const upd = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+          if (iconEl) iconEl.textContent = info.icon;
+          if (tempEl) tempEl.textContent = temp;
+          if (descEl) descEl.textContent = info.text;
+          if (metaEl) metaEl.textContent = `Độ ẩm: ${hum} · Gió: ${wind} · Cập nhật ${upd}`;
+        } catch (err) {
+          if (descEl) descEl.textContent = "Không tải được thời tiết";
+          if (metaEl) metaEl.textContent = "Kiểm tra kết nối mạng để cập nhật";
+        } finally {
+          if (refreshBtn) refreshBtn.disabled = false;
+        }
+      }
+
+      if (geoBtn) {
+        geoBtn.addEventListener("click", () => {
+          if (!navigator.geolocation) {
+            showToast("Trình duyệt không hỗ trợ định vị.");
+            return;
+          }
+          geoBtn.disabled = true;
+          navigator.geolocation.getCurrentPosition(
+            pos => {
+              weatherCoords = {
+                lat: Number(pos.coords.latitude.toFixed(4)),
+                lon: Number(pos.coords.longitude.toFixed(4)),
+                name: "Vị trí của bạn"
+              };
+              localStorage.setItem("tmc_weather_coords", JSON.stringify(weatherCoords));
+              geoBtn.disabled = false;
+              fetchWeather();
+            },
+            () => {
+              geoBtn.disabled = false;
+              showToast("Không lấy được vị trí, giữ khu vực mặc định.");
+            },
+            { timeout: 8000 }
+          );
+        });
+      }
+      if (refreshBtn) {
+        refreshBtn.addEventListener("click", fetchWeather);
+      }
+
+      fetchWeather();
+      setInterval(fetchWeather, 15 * 60 * 1000);
+    })();
   </script>
 </body>
 </html>
