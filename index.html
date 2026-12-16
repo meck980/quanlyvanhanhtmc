@@ -326,10 +326,17 @@
       box-shadow:0 24px 64px rgba(0,0,0,.5), 0 0 36px rgba(245,158,11,.26);
     }
     .festival-glide {
-      position:absolute; opacity:.92; pointer-events:none;
+      position:absolute; opacity:.95; pointer-events:none; white-space:nowrap;
+      font-size:15px; font-weight:800; letter-spacing:.35px;
+      padding:4px 14px; border-radius:999px;
+      background:rgba(255,255,255,.88); color:#b91c1c;
+      border:1px solid rgba(245,158,11,.5);
+      box-shadow:0 4px 14px rgba(0,0,0,.14);
       animation:festivalGlide 18s linear infinite;
-      filter:drop-shadow(0 4px 10px rgba(0,0,0,.25));
     }
+    [data-festival="noel"] .festival-glide { color:#15803d; border-color:rgba(220,38,38,.4); }
+    [data-festival="midautumn"] .festival-glide { color:#b45309; border-color:rgba(245,158,11,.55); }
+    [data-theme="dark"] .festival-glide { background:rgba(15,23,42,.88); color:#fde047; }
     @keyframes festivalGlide {
       0% { transform:translate3d(-12vw, 14px, 0) scale(.92); opacity:0; }
       8% { opacity:.95; }
@@ -1634,7 +1641,7 @@
                 </div>
               </button>
               <button type="button" class="festival-option-card" data-festival-choice="reunification">
-                <div class="festival-option-top"><span class="festival-option-icon">🇻🇳</span><span class="festival-option-badge">Đang dùng</span></div>
+                <div class="festival-option-top"><span class="festival-option-icon"><svg viewBox="0 0 36 24" width="32" height="22" style="border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.18);display:block"><rect width="36" height="24" fill="#da251d"/><polygon points="18,4.2 19.9,10.1 26.1,10.1 21.1,13.7 23,19.6 18,16 13,19.6 14.9,13.7 9.9,10.1 16.1,10.1" fill="#ffff00"/></svg></span><span class="festival-option-badge">Đang dùng</span></div>
                 <div class="festival-option-title">30/4 &amp; 1/5</div>
                 <div class="festival-option-desc">Kỷ niệm Giải phóng miền Nam &amp; Quốc tế Lao động với cờ sao, bồ câu hòa bình.</div>
                 <div class="festival-swatch-row">
@@ -1644,7 +1651,7 @@
                 </div>
               </button>
               <button type="button" class="festival-option-card" data-festival-choice="nationalday">
-                <div class="festival-option-top"><span class="festival-option-icon">🎆</span><span class="festival-option-badge">Đang dùng</span></div>
+                <div class="festival-option-top"><span class="festival-option-icon"><svg viewBox="0 0 36 24" width="32" height="22" style="border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.18);display:block"><rect width="36" height="24" fill="#da251d"/><polygon points="18,4.2 19.9,10.1 26.1,10.1 21.1,13.7 23,19.6 18,16 13,19.6 14.9,13.7 9.9,10.1 16.1,10.1" fill="#ffff00"/></svg></span><span class="festival-option-badge">Đang dùng</span></div>
                 <div class="festival-option-title">Quốc khánh 2/9</div>
                 <div class="festival-option-desc">Trang nghiêm hào hùng với Quốc kỳ, trống đồng, hoa sen vàng &amp; pháo hoa.</div>
                 <div class="festival-swatch-row">
@@ -1718,7 +1725,8 @@
       maintenanceRoutePhotoFolderId:"",
       maintenanceDevicePhotoFolderId:"",
       maintenanceFiberPhotoFolderId:"",
-      routeIssuePhotoFolderId:""
+      routeIssuePhotoFolderId:"",
+      festivalTheme:"normal"
     };
 
     const STATUS_LABELS = {
@@ -5578,8 +5586,11 @@ async function cancelIncident(record, button = null) {
           maintenanceRoutePhotoFolderId:typeof data.maintenanceRoutePhotoFolderId === "string" ? data.maintenanceRoutePhotoFolderId : "",
           maintenanceDevicePhotoFolderId:typeof data.maintenanceDevicePhotoFolderId === "string" ? data.maintenanceDevicePhotoFolderId : "",
           maintenanceFiberPhotoFolderId:typeof data.maintenanceFiberPhotoFolderId === "string" ? data.maintenanceFiberPhotoFolderId : "",
-          routeIssuePhotoFolderId:typeof data.routeIssuePhotoFolderId === "string" ? data.routeIssuePhotoFolderId : ""
+          routeIssuePhotoFolderId:typeof data.routeIssuePhotoFolderId === "string" ? data.routeIssuePhotoFolderId : "",
+          festivalTheme:typeof data.festivalTheme === "string" && FESTIVAL_LABELS[data.festivalTheme] ? data.festivalTheme : "normal"
         };
+
+        applyFestivalTheme(settings.festivalTheme, false, false);
 
         refreshFormOptions();
         renderAll();
@@ -6998,12 +7009,12 @@ async function cancelIncident(record, button = null) {
             `<div class="sb-art-bottom">${svgMidAutumn}</div>`;
         } else if (mode === "reunification") {
           sbArt.innerHTML =
-            `<span class="sb-sparkle" style="top:14px;right:18px">🇻🇳</span>` +
+            `<span class="sb-sparkle" style="top:14px;right:18px"><svg viewBox="0 0 36 24" width="24" height="16" style="border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.22);display:inline-block;vertical-align:middle"><rect width="36" height="24" fill="#da251d"/><polygon points="18,4.2 19.9,10.1 26.1,10.1 21.1,13.7 23,19.6 18,16 13,19.6 14.9,13.7 9.9,10.1 16.1,10.1" fill="#ffff00"/></svg></span>` +
             `<span class="sb-sparkle" style="top:86px;right:24px;animation-delay:.7s">🕊️</span>` +
             `<div class="sb-art-bottom">${svgFlagDove}</div>`;
         } else if (mode === "nationalday") {
           sbArt.innerHTML =
-            `<span class="sb-sparkle" style="top:14px;right:18px">🇻🇳</span>` +
+            `<span class="sb-sparkle" style="top:14px;right:18px"><svg viewBox="0 0 36 24" width="24" height="16" style="border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.22);display:inline-block;vertical-align:middle"><rect width="36" height="24" fill="#da251d"/><polygon points="18,4.2 19.9,10.1 26.1,10.1 21.1,13.7 23,19.6 18,16 13,19.6 14.9,13.7 9.9,10.1 16.1,10.1" fill="#ffff00"/></svg></span>` +
             `<span class="sb-sparkle" style="top:86px;right:24px;animation-delay:.7s">🎆</span>` +
             `<div class="sb-art-bottom">${svgNationalDay}</div>`;
         } else {
@@ -7052,13 +7063,13 @@ async function cancelIncident(record, button = null) {
           authBg.innerHTML =
             `<div style="position:absolute;bottom:0;left:18px;width:min(45vw,340px)">${svgFlagDove}</div>` +
             `<div style="position:absolute;bottom:0;right:18px;width:min(45vw,340px);transform:scaleX(-1)">${svgFlagDove}</div>` +
-            `<div style="position:absolute;top:24px;left:12%;font-size:42px">🇻🇳</div>` +
+            `<div style="position:absolute;top:24px;left:12%"><svg viewBox="0 0 36 24" width="32" height="22" style="border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.18);display:block"><rect width="36" height="24" fill="#da251d"/><polygon points="18,4.2 19.9,10.1 26.1,10.1 21.1,13.7 23,19.6 18,16 13,19.6 14.9,13.7 9.9,10.1 16.1,10.1" fill="#ffff00"/></svg></div>` +
             `<div style="position:absolute;top:24px;right:12%;font-size:42px">🕊️</div>`;
         } else if (mode === "nationalday") {
           authBg.innerHTML =
             `<div style="position:absolute;bottom:0;left:16px;width:min(45vw,340px)">${svgNationalDay}</div>` +
             `<div style="position:absolute;bottom:0;right:16px;width:min(45vw,340px)">${svgNationalDay}</div>` +
-            `<div style="position:absolute;top:24px;left:12%;font-size:42px">🇻🇳</div>` +
+            `<div style="position:absolute;top:24px;left:12%"><svg viewBox="0 0 36 24" width="32" height="22" style="border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.18);display:block"><rect width="36" height="24" fill="#da251d"/><polygon points="18,4.2 19.9,10.1 26.1,10.1 21.1,13.7 23,19.6 18,16 13,19.6 14.9,13.7 9.9,10.1 16.1,10.1" fill="#ffff00"/></svg></div>` +
             `<div style="position:absolute;top:24px;right:12%;font-size:42px">🎆</div>`;
         }
       }
@@ -7075,7 +7086,7 @@ async function cancelIncident(record, button = null) {
         layer.innerHTML =
           '<div class="festival-corner left">🏮</div>' +
           '<div class="festival-corner right">🏮</div>' +
-          '<div class="festival-glide" style="top:18px;font-size:26px">🐉 ✨ 🦚</div>';
+          '<div class="festival-glide" style="top:14px">🐉 Chúc Mừng Năm Mới 🦚</div>';
         const icons = ["🌸", "🌼", "🧧", "🪙", "🐉", "✨"];
         for (let i = 0; i < 16; i++) {
           const el = document.createElement("span");
@@ -7091,7 +7102,7 @@ async function cancelIncident(record, button = null) {
         layer.innerHTML =
           '<div class="festival-corner left">🎄</div>' +
           '<div class="festival-corner right">🔔</div>' +
-          '<div class="festival-glide" style="top:20px;font-size:24px">🎅🛷🦌✨</div>';
+          '<div class="festival-glide" style="top:14px">🎅 Mừng Giáng Sinh 🎄</div>';
         const icons = ["❄️", "❅", "❆", "⭐", "🔔", "🎅"];
         for (let i = 0; i < 18; i++) {
           const el = document.createElement("span");
@@ -7109,7 +7120,7 @@ async function cancelIncident(record, button = null) {
         layer.innerHTML =
           '<div class="festival-corner left">🏮</div>' +
           '<div class="festival-corner right">🌕</div>' +
-          '<div class="festival-glide" style="top:24px;font-size:24px">🧚‍♀️✨🏮</div>';
+          '<div class="festival-glide" style="top:14px">🌕 Tết Trung Thu 🏮</div>';
         const riseIcons = ["🏮", "✨", "⭐", "🌕", "🐇", "🌟"];
         for (let i = 0; i < 14; i++) {
           const el = document.createElement("span");
@@ -7123,32 +7134,40 @@ async function cancelIncident(record, button = null) {
         }
       } else if (mode === "reunification") {
         layer.innerHTML =
-          '<div class="festival-corner left">🇻🇳</div>' +
-          '<div class="festival-corner right">🕊️</div>' +
-          '<div class="festival-glide" style="top:22px;font-size:24px">🕊️ 🇻🇳 🕊️</div>';
-        const icons = ["🇻🇳", "🕊️", "⭐", "✨", "🎆"];
+          '<div class="festival-corner left"><svg viewBox="0 0 36 24" width="24" height="16" style="border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.22);display:inline-block;vertical-align:middle"><rect width="36" height="24" fill="#da251d"/><polygon points="18,4.2 19.9,10.1 26.1,10.1 21.1,13.7 23,19.6 18,16 13,19.6 14.9,13.7 9.9,10.1 16.1,10.1" fill="#ffff00"/></svg></div>' +
+          '<div class="festival-corner right">🕊️</div>';
+        const icons = ["FLAG", "🕊️", "⭐", "✨", "🎆"];
         for (let i = 0; i < 14; i++) {
           const el = document.createElement("span");
           el.className = "festival-particle";
-          el.textContent = icons[i % icons.length];
+          const tok = icons[i % icons.length];
+          if (tok === "FLAG") {
+            el.innerHTML = '<svg viewBox="0 0 36 24" width="24" height="16" style="border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.22);display:inline-block;vertical-align:middle"><rect width="36" height="24" fill="#da251d"/><polygon points="18,4.2 19.9,10.1 26.1,10.1 21.1,13.7 23,19.6 18,16 13,19.6 14.9,13.7 9.9,10.1 16.1,10.1" fill="#ffff00"/></svg>';
+          } else {
+            el.textContent = tok;
+            el.style.fontSize = `${14 + (i % 4) * 4}px`;
+          }
           el.style.left = `${(i * 7.0 + (i % 3) * 2) % 96}%`;
-          el.style.fontSize = `${14 + (i % 4) * 4}px`;
           el.style.animationDuration = `${7.2 + (i % 4) * 2.2}s`;
           el.style.animationDelay = `${-(i * 1.2)}s`;
           layer.appendChild(el);
         }
       } else if (mode === "nationalday") {
         layer.innerHTML =
-          '<div class="festival-corner left">🇻🇳</div>' +
-          '<div class="festival-corner right">🎆</div>' +
-          '<div class="festival-glide" style="top:20px;font-size:24px">🎆 🇻🇳 ⭐</div>';
-        const icons = ["🇻🇳", "🎆", "⭐", "🪷", "✨"];
+          '<div class="festival-corner left"><svg viewBox="0 0 36 24" width="24" height="16" style="border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.22);display:inline-block;vertical-align:middle"><rect width="36" height="24" fill="#da251d"/><polygon points="18,4.2 19.9,10.1 26.1,10.1 21.1,13.7 23,19.6 18,16 13,19.6 14.9,13.7 9.9,10.1 16.1,10.1" fill="#ffff00"/></svg></div>' +
+          '<div class="festival-corner right">🎆</div>';
+        const icons = ["FLAG", "🎆", "⭐", "🪷", "✨"];
         for (let i = 0; i < 15; i++) {
           const el = document.createElement("span");
           el.className = "festival-particle";
-          el.textContent = icons[i % icons.length];
+          const tok = icons[i % icons.length];
+          if (tok === "FLAG") {
+            el.innerHTML = '<svg viewBox="0 0 36 24" width="24" height="16" style="border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.22);display:inline-block;vertical-align:middle"><rect width="36" height="24" fill="#da251d"/><polygon points="18,4.2 19.9,10.1 26.1,10.1 21.1,13.7 23,19.6 18,16 13,19.6 14.9,13.7 9.9,10.1 16.1,10.1" fill="#ffff00"/></svg>';
+          } else {
+            el.textContent = tok;
+            el.style.fontSize = `${14 + (i % 4) * 4}px`;
+          }
           el.style.left = `${(i * 6.5 + (i % 3) * 2) % 96}%`;
-          el.style.fontSize = `${14 + (i % 4) * 4}px`;
           el.style.animationDuration = `${7.0 + (i % 4) * 2.1}s`;
           el.style.animationDelay = `${-(i * 1.1)}s`;
           layer.appendChild(el);
@@ -7156,21 +7175,37 @@ async function cancelIncident(record, button = null) {
       }
     }
 
-    function applyFestivalTheme(mode, notify = false) {
+    async function applyFestivalTheme(mode, notify = false, syncRemote = false) {
       const safe = FESTIVAL_LABELS[mode] ? mode : "normal";
       document.documentElement.setAttribute("data-festival", safe);
       localStorage.setItem("tmc_festival_theme", safe);
+      settings.festivalTheme = safe;
       document.querySelectorAll("#festival-theme-grid .festival-option-card").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.festivalChoice === safe);
       });
       renderFestivalDecor(safe);
+      if (syncRemote && currentUser) {
+        try {
+          await settingsDocument.set({ festivalTheme: safe }, { merge: true });
+        } catch (err) {
+          console.error("Không lưu được giao diện lên Firestore:", err);
+        }
+      }
       if (notify) showToast(`Đã chuyển sang giao diện: ${FESTIVAL_LABELS[safe]}`);
     }
 
     applyTheme(localStorage.getItem("incidenthub_theme") || "light");
-    applyFestivalTheme(localStorage.getItem("tmc_festival_theme") || "normal", false);
+    applyFestivalTheme(localStorage.getItem("tmc_festival_theme") || "normal", false, false);
+    settingsDocument.get().then(snap => {
+      if (snap.exists) {
+        const d = snap.data() || {};
+        if (typeof d.festivalTheme === "string" && FESTIVAL_LABELS[d.festivalTheme]) {
+          applyFestivalTheme(d.festivalTheme, false, false);
+        }
+      }
+    }).catch(() => {});
     document.querySelectorAll("#festival-theme-grid .festival-option-card").forEach(btn => {
-      btn.addEventListener("click", () => applyFestivalTheme(btn.dataset.festivalChoice, true));
+      btn.addEventListener("click", () => applyFestivalTheme(btn.dataset.festivalChoice, true, true));
     });
     bindTime24Inputs(document);
     document.getElementById("theme-toggle").addEventListener("click", () => {
