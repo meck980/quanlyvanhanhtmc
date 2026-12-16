@@ -166,34 +166,77 @@
     .button-small { min-height:32px; padding:0 11px; font-size:11.5px; border-radius:8px; }
 
     .env-bar {
-      display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
-      gap:13px; margin-bottom:16px;
+      margin-bottom:16px;
     }
-    .env-card {
-      display:flex; align-items:center; gap:14px; padding:14px 18px;
-      background:var(--surface); border:1px solid var(--line); border-radius:14px;
-      box-shadow:var(--shadow); transition:transform .18s ease, box-shadow .2s ease, border-color .2s ease;
+    .env-unified-card {
+      display:grid;
+      grid-template-columns:1fr auto 1fr;
+      align-items:center;
+      gap:20px;
+      padding:16px 22px;
+      background:linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%);
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      transition:transform .18s ease, box-shadow .2s ease, border-color .2s ease;
     }
-    .env-card:hover { transform:translateY(-2px); border-color:rgba(71,118,230,.35); }
+    .env-unified-card:hover {
+      transform:translateY(-2px);
+      border-color:rgba(71,118,230,.38);
+      box-shadow:0 12px 28px rgba(15,23,42,.08);
+    }
+    .env-segment {
+      display:flex;
+      align-items:center;
+      gap:14px;
+      min-width:0;
+    }
+    .env-divider {
+      width:1px;
+      height:52px;
+      background:var(--line);
+    }
     .env-icon {
-      width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
-      font-size:22px; background:var(--blue-soft); flex-shrink:0;
+      width:48px; height:48px; border-radius:14px; display:grid; place-items:center;
+      font-size:24px; background:var(--blue-soft); flex-shrink:0;
+      box-shadow:inset 0 0 0 1px rgba(71,118,230,.12);
     }
-    .env-weather .env-icon { background:var(--yellow-soft); }
+    .env-weather-seg .env-icon {
+      background:var(--yellow-soft);
+      box-shadow:inset 0 0 0 1px rgba(245,158,11,.16);
+    }
     .env-info { flex:1; min-width:0; }
-    .env-label { font-size:11px; font-weight:650; color:var(--muted); margin-bottom:3px; }
-    .env-clock-row, .env-weather-row { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+    .env-label { font-size:11.5px; font-weight:650; color:var(--muted); margin-bottom:4px; }
+    .env-clock-row, .env-weather-row { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
     .env-clock-time, .env-temp {
-      font-size:22px; font-weight:800; letter-spacing:-.4px; color:var(--ink);
+      font-size:24px; font-weight:800; letter-spacing:-.5px; color:var(--ink);
       font-variant-numeric:tabular-nums; line-height:1.1;
     }
-    .env-shift-pill {
-      padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:700;
-      background:var(--blue-soft); color:var(--blue);
+    .env-weather-desc { font-size:13.5px; font-weight:650; color:var(--ink); }
+    .env-sub { margin-top:4px; font-size:11.5px; color:var(--muted); }
+    @media (max-width:720px) {
+      .env-unified-card { grid-template-columns:1fr; gap:14px; padding:14px 16px; }
+      .env-divider { width:100%; height:1px; }
     }
-    .env-weather-desc { font-size:13px; font-weight:650; color:var(--ink); }
-    .env-sub { margin-top:4px; font-size:11px; color:var(--muted); }
-    .env-actions { display:flex; gap:6px; flex-shrink:0; }
+    .map-my-loc-btn {
+      position:absolute; left:12px; bottom:28px; z-index:1000;
+      display:inline-flex; align-items:center; gap:7px;
+      height:42px; padding:0 15px; border-radius:999px;
+      border:2px solid #fff; background:#0f172a; color:#fff;
+      font-size:13px; font-weight:650; cursor:pointer;
+      box-shadow:0 4px 16px rgba(15,23,42,.32);
+      transition:transform .16s ease, background-color .16s ease, box-shadow .16s ease;
+    }
+    .map-my-loc-btn:hover:not(:disabled) {
+      transform:translateY(-2px); background:#1e293b;
+      box-shadow:0 8px 20px rgba(15,23,42,.38);
+    }
+    .map-my-loc-btn:disabled { opacity:.75; cursor:wait; }
+    @keyframes tmcGpsPulse {
+      0% { transform:scale(1); opacity:.85; }
+      70% { transform:scale(2.4); opacity:0; }
+      100% { transform:scale(2.4); opacity:0; }
+    }
     .priority-actions { display:flex; align-items:center; gap:6px; }
 
     .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin-bottom:16px; }
@@ -573,30 +616,28 @@
           </div>
 
           <div class="env-bar" id="dash-env-bar">
-            <div class="env-card env-clock">
-              <div class="env-icon">🕒</div>
-              <div class="env-info">
-                <div class="env-label">Thời gian hiện tại</div>
-                <div class="env-clock-row">
-                  <span class="env-clock-time" id="dash-live-clock">--:--:--</span>
-                  <span class="env-shift-pill" id="dash-shift-pill">Ca trực</span>
+            <div class="env-unified-card">
+              <div class="env-segment env-clock-seg">
+                <div class="env-icon">🕒</div>
+                <div class="env-info">
+                  <div class="env-label">Thời gian hiện tại</div>
+                  <div class="env-clock-row">
+                    <span class="env-clock-time" id="dash-live-clock">--:--:--</span>
+                  </div>
+                  <div class="env-sub" id="dash-live-date">Đang tải ngày...</div>
                 </div>
-                <div class="env-sub" id="dash-live-date">Đang tải ngày...</div>
               </div>
-            </div>
-            <div class="env-card env-weather">
-              <div class="env-icon" id="dash-weather-icon">⛅</div>
-              <div class="env-info">
-                <div class="env-label">Thời tiết khu vực · <span id="dash-weather-loc">TMC Vạn Thiện</span></div>
-                <div class="env-weather-row">
-                  <span class="env-temp" id="dash-weather-temp">--°C</span>
-                  <span class="env-weather-desc" id="dash-weather-desc">Đang tải...</span>
+              <div class="env-divider" aria-hidden="true"></div>
+              <div class="env-segment env-weather-seg">
+                <div class="env-icon" id="dash-weather-icon">⛅</div>
+                <div class="env-info">
+                  <div class="env-label">Thời tiết khu vực · <span id="dash-weather-loc">TMC Vạn Thiện</span></div>
+                  <div class="env-weather-row">
+                    <span class="env-temp" id="dash-weather-temp">--°C</span>
+                    <span class="env-weather-desc" id="dash-weather-desc">Đang tải...</span>
+                  </div>
+                  <div class="env-sub" id="dash-weather-meta">Độ ẩm: --% · Gió: -- km/h</div>
                 </div>
-                <div class="env-sub" id="dash-weather-meta">Độ ẩm: --% · Gió: -- km/h</div>
-              </div>
-              <div class="env-actions">
-                <button class="button button-secondary button-small" type="button" id="dash-weather-geo-btn" title="Lấy thời tiết theo vị trí hiện tại">📍 Vị trí</button>
-                <button class="button button-secondary button-small" type="button" id="dash-weather-refresh-btn" title="Cập nhật thời tiết">↻</button>
               </div>
             </div>
           </div>
@@ -1113,18 +1154,14 @@
               <button class="button button-secondary" type="button" id="close-map-btn">← Quay lại Duy Tu &amp; Bảo Dưỡng</button>
             </div>
 
-            <section class="panel" style="margin-bottom:13px">
-              <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <button class="button button-primary button-small" type="button" id="map-locate-btn">📍 Định vị tôi</button>
-                <input class="search-input" id="map-quick-query" type="text" placeholder="Tìm KM, ghi chú hoặc tọa độ...">
-                <button class="button button-secondary button-small" type="button" id="map-jump-btn">Tìm trên bản đồ</button>
-                <button class="button button-secondary button-small" type="button" id="map-open-gmaps-btn">Mở Google Maps</button>
-              </div>
-              <div id="map-status-line" class="image-hint" style="margin-top:8px">Chế độ bản đồ vệ tinh. Bấm lên bản đồ để lấy tọa độ, hoặc dùng 2 icon ở góc dưới phải để xem danh sách / thêm tọa độ.</div>
-            </section>
-
             <div style="position:relative;width:100%">
-              <div id="tmc-map-canvas" style="height:580px;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--surface-alt);z-index:1"></div>
+              <div id="tmc-map-canvas" style="height:620px;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--surface-alt);z-index:1"></div>
+
+              <!-- Floating "Vị trí của tôi" Button (Bottom Left) -->
+              <button type="button" id="map-my-loc-btn" class="map-my-loc-btn" title="Xem vị trí GPS hiện tại của tôi trên bản đồ">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7" stroke-opacity=".45"/></svg>
+                <span>Vị trí của tôi</span>
+              </button>
 
               <!-- 2 Floating Icon Buttons on Map (Bottom Right above attribution) -->
               <div style="position:absolute;right:12px;bottom:28px;z-index:1000;display:flex;gap:10px;align-items:center">
@@ -1260,6 +1297,7 @@
       inspectionUnits:[],
       sheetWebhookUrl:"",
       routeIssueSheetUrl:"",
+      maintenanceSheetUrl:"",
       tempPhotoFolderId:"1MrzcgZv4s6CLjcFuc7olaPXUFoc6bBXY",
       maintenancePhotoFolderId:"1t5R1oIg8RKDPvSU0RaUlXCvPSv7zdSdG",
       maintenanceRoutePhotoFolderId:"",
@@ -1758,6 +1796,13 @@
             <button class="button button-primary button-small" type="submit">Lưu đường dẫn</button>
           </form>
 
+          <p style="margin-top:16px"><strong>Đường dẫn / ID Google Sheet Bc hiện trường (Duy tu bảo dưỡng)</strong>:</p>
+          <form class="setting-add" id="mt-sheet-form">
+            <input id="mt-sheet-input" type="text" value="${escapeHTML(settings.maintenanceSheetUrl || "")}"
+              placeholder="https://docs.google.com/spreadsheets/d/.../edit hoặc ID file">
+            <button class="button button-primary button-small" type="submit">Lưu đường dẫn</button>
+          </form>
+
           <p style="margin-top:16px"><strong>Đường dẫn / ID thư mục Google Drive lưu ảnh</strong> (dán link thư mục hoặc mã ID):</p>
           <form id="drive-folders-form" style="display:grid;gap:8px;margin-top:6px">
             <div style="display:grid;gap:4px">
@@ -1881,6 +1926,21 @@
           settings.routeIssueSheetUrl = previous;
           console.error(err);
           showConnectionError("Không lưu được đường dẫn file Tồn tại.");
+        }
+      });
+
+      document.getElementById("mt-sheet-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const url = document.getElementById("mt-sheet-input").value.trim();
+        const previous = settings.maintenanceSheetUrl || "";
+        settings.maintenanceSheetUrl = url;
+        try {
+          await persistSettings();
+          showToast(url ? "Đã lưu đường dẫn Google Sheet Bc hiện trường (Duy tu bảo dưỡng)." : "Đã xóa đường dẫn Google Sheet Bc hiện trường.");
+        } catch (err) {
+          settings.maintenanceSheetUrl = previous;
+          console.error(err);
+          showConnectionError("Không lưu được đường dẫn file Bc hiện trường.");
         }
       });
 
@@ -4024,15 +4084,15 @@ async function cancelIncident(record, button = null) {
                   </select>
                 </div>
                 <div class="detail">
-                  <label>Phân loại</label>
+                  <label>Phân loại công việc</label>
                   <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="category" ${isRouteDone ? "disabled" : ""}>
                     ${["Bảo dưỡng định kỳ","Duy tu thường xuyên","Sửa chữa đột xuất","Kiểm tra / Hiệu chuẩn"].map(c => `<option value="${c}" ${it.category === c ? "selected" : ""}>${c}</option>`).join("")}
                   </select>
                 </div>
-                <div class="detail"><label>Hạng mục / Công việc</label><input value="${escapeHTML(it.title || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="title" ${isRouteDone ? "disabled" : ""}></div>
-                <div class="detail"><label>Lý trình / Vị trí</label><input value="${escapeHTML(it.km || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="km" ${isRouteDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Hạng mục công việc</label><input value="${escapeHTML(it.title || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="title" ${isRouteDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Lý trình</label><input value="${escapeHTML(it.km || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="km" ${isRouteDone ? "disabled" : ""}></div>
                 <div class="detail"><label>Ngày thực hiện</label><input type="date" value="${escapeHTML(it.startDate || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startDate" ${isRouteDone ? "disabled" : ""}></div>
-                <div class="detail"><label>Thời gian bắt đầu</label><div class="time24-wrap"><input class="time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${escapeHTML(it.startTime || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startTime" ${isRouteDone ? "disabled" : ""}>${isRouteDone ? "" : `<button class="time24-now" type="button" data-now-btn title="Điền giờ hiện tại">Hiện tại</button>`}</div></div>
+                <div class="detail"><label>Thời gian</label><div class="time24-wrap"><input class="time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${escapeHTML(it.startTime || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startTime" ${isRouteDone ? "disabled" : ""}>${isRouteDone ? "" : `<button class="time24-now" type="button" data-now-btn title="Điền giờ hiện tại">Hiện tại</button>`}</div></div>
                 <div class="detail">
                   <label>Đơn vị thực hiện</label>
                   <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="unit" ${isRouteDone ? "disabled" : ""}>
@@ -4040,8 +4100,6 @@ async function cancelIncident(record, button = null) {
                     ${[...new Set([...(settings.maintenanceUnits || []), ...(it.unit ? [it.unit] : [])])].map(u => `<option value="${escapeHTML(u)}" ${it.unit === u ? "selected" : ""}>${escapeHTML(u)}</option>`).join("")}
                   </select>
                 </div>
-                <div class="detail"><label>Nội dung / Phương án</label><input value="${escapeHTML(it.content || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="content" ${isRouteDone ? "disabled" : ""}></div>
-                <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="note" ${isRouteDone ? "disabled" : ""}></div>
                 <div class="detail" style="grid-column:1/-1">
                   <label>Ảnh trên tuyến (${getItemPhotoUrls(it).length})</label>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
@@ -4093,7 +4151,7 @@ async function cancelIncident(record, button = null) {
             <details class="incident-details" data-mt-fiber-details="${escapeHTML(it.id)}" ${openMaintenanceFiberIds.has(it.id) ? "open" : ""}>
               <summary>${isFiberDone ? "Thêm thông tin cáp quang (OK - chỉ xem)" : "Thêm thông tin cáp quang"}</summary>
               <div class="incident-fields" style="grid-template-columns:repeat(3,minmax(160px,1fr))">
-                <div class="detail"><label>Đoạn cáp quang</label><input value="${escapeHTML(it.fiberName || "")}" placeholder="Ví dụ: Cáp quang trục chính, ODF..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberName" ${isFiberDone ? "disabled" : ""}></div>
+                <div class="detail"><label>Tuyến Đoạn cáp quang</label><input value="${escapeHTML(it.fiberName || "")}" placeholder="Ví dụ: Cáp quang trục chính, ODF..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberName" ${isFiberDone ? "disabled" : ""}></div>
                 <div class="detail"><label>Tình trạng cáp quang</label><input value="${escapeHTML(it.fiberStatus || "")}" placeholder="Ví dụ: Đứt cáp, Suy hao cao..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberStatus" ${isFiberDone ? "disabled" : ""}></div>
                 <div class="detail"><label>Nội dung xử lý cáp quang</label><input value="${escapeHTML(it.fiberContent || "")}" placeholder="Nhập nội dung xử lý..." data-mt-edit="${escapeHTML(it.id)}" data-mt-key="fiberContent" ${isFiberDone ? "disabled" : ""}></div>
                 <div class="detail" style="grid-column:1/-1">
@@ -4152,6 +4210,7 @@ async function cancelIncident(record, button = null) {
           try {
             await maintenanceLogsCollection.doc(id).set({ [key]: inp.value }, { merge: true });
             if (existing) existing[key] = inp.value;
+            syncMaintenanceFieldReportToGoogleSheet(existing || { id, [key]: inp.value }).catch(err => console.warn("Sync MT Sheet:", err));
             showToast("Đã lưu thay đổi Duy tu & Bảo dưỡng.");
           } catch (err) {
             console.error(err);
@@ -4189,6 +4248,7 @@ async function cancelIncident(record, button = null) {
             }
             await maintenanceLogsCollection.doc(item.id).set(patch, { merge: true });
             Object.assign(item, fresh, patch);
+            syncMaintenanceFieldReportToGoogleSheet(item).catch(err => console.warn("Sync MT Sheet:", err));
 
             let exportNote = "";
             if (allDone) {
@@ -4622,6 +4682,30 @@ async function cancelIncident(record, button = null) {
             btn.disabled = false;
           }
         });
+      });
+    }
+
+    async function syncMaintenanceFieldReportToGoogleSheet(record) {
+      const sheetUrl = String(settings.maintenanceSheetUrl || "").trim();
+      const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
+      if (!sheetUrl || !webhookUrl || !record) return { skipped: true };
+      return await callAppsScriptJson({
+        action: "syncMaintenanceFieldReport",
+        sheetUrl,
+        id: record.id,
+        route: record.route || "",
+        category: record.category || "",
+        title: record.title || "",
+        km: record.km || "",
+        startDate: formatDateVN(record.startDate),
+        startTime: record.startTime || "",
+        unit: record.unit || "",
+        deviceName: record.deviceName || "",
+        deviceStatus: record.deviceStatus || "",
+        deviceContent: record.deviceContent || "",
+        fiberName: record.fiberName || "",
+        fiberStatus: record.fiberStatus || "",
+        fiberContent: record.fiberContent || ""
       });
     }
 
@@ -5073,6 +5157,7 @@ async function cancelIncident(record, button = null) {
           inspectionUnits:Array.isArray(data.inspectionUnits) ? data.inspectionUnits : [],
           sheetWebhookUrl:typeof data.sheetWebhookUrl === "string" ? data.sheetWebhookUrl : "",
           routeIssueSheetUrl:typeof data.routeIssueSheetUrl === "string" ? data.routeIssueSheetUrl : "",
+          maintenanceSheetUrl:typeof data.maintenanceSheetUrl === "string" ? data.maintenanceSheetUrl : "",
           tempPhotoFolderId:typeof data.tempPhotoFolderId === "string" && data.tempPhotoFolderId ? data.tempPhotoFolderId : DEFAULT_SETTINGS.tempPhotoFolderId,
           maintenancePhotoFolderId:typeof data.maintenancePhotoFolderId === "string" && data.maintenancePhotoFolderId ? data.maintenancePhotoFolderId : DEFAULT_SETTINGS.maintenancePhotoFolderId,
           maintenanceRoutePhotoFolderId:typeof data.maintenanceRoutePhotoFolderId === "string" ? data.maintenanceRoutePhotoFolderId : "",
@@ -5262,7 +5347,7 @@ async function cancelIncident(record, button = null) {
       const el = document.getElementById("tmc-map-canvas");
       if (!el) return null;
       if (typeof L === "undefined") {
-        el.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted)">Không tải được thư viện bản đồ (kiểm tra kết nối mạng). Bạn vẫn có thể bấm <strong>Mở Google Maps</strong> ở trên.</div>';
+        el.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted)">Không tải được thư viện bản đồ (kiểm tra kết nối mạng).</div>';
         return null;
       }
       if (tmcMap) return tmcMap;
@@ -5297,13 +5382,9 @@ async function cancelIncident(record, button = null) {
         const gUrl = `https://www.google.com/maps?q=${lat},${lng}`;
         const coordInp = document.getElementById("map-coord-latlng");
         if (coordInp) coordInp.value = `${lat}, ${lng}`;
-        const statusEl = document.getElementById("map-status-line");
-        if (statusEl) {
-          statusEl.innerHTML = `Đã chọn tọa độ: <strong>${lat}, ${lng}</strong> (đã điền vào ô Thêm tọa độ) · <a href="${gUrl}" target="_blank" rel="noopener">Mở tại Google Maps</a>`;
-        }
         L.popup()
           .setLatLng(e.latlng)
-          .setContent(`<strong>Tọa độ:</strong> ${lat}, ${lng}<br><a href="${gUrl}" target="_blank" rel="noopener">Mở Google Maps</a>`)
+          .setContent(`<strong>Tọa độ:</strong> ${lat}, ${lng}<div style="margin-top:6px"><a href="${gUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;background:#4776e6;color:#fff;font-size:12px;font-weight:600;text-decoration:none">📍 Vị trí trên GG Map</a></div>`)
           .openOn(tmcMap);
       });
       return tmcMap;
@@ -5449,9 +5530,7 @@ async function cancelIncident(record, button = null) {
     function renderMaintenanceMap(focusId = "") {
       const map = initTmcMap();
       const typeFilter = document.getElementById("map-type-filter")?.value || "all";
-      const qTop = (document.getElementById("map-quick-query")?.value || "").trim().toLocaleLowerCase("vi");
-      const qDrawer = (document.getElementById("map-drawer-search")?.value || "").trim().toLocaleLowerCase("vi");
-      const q = qDrawer || qTop;
+      const q = (document.getElementById("map-drawer-search")?.value || "").trim().toLocaleLowerCase("vi");
 
       const points = [];
       const sortedCoords = [...mapCoords].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
@@ -5502,7 +5581,7 @@ async function cancelIncident(record, button = null) {
             (p.devices && p.devices.length ? `<div style="margin-top:3px"><strong>Thiết bị:</strong> ${escapeHTML(p.devices.join(", "))}</div>` : "") +
             `<div style="margin-top:3px"><strong>Ghi chú:</strong> <span style="white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere">${escapeHTML(p.note || "Không có")}</span></div>` +
             `<div style="display:flex;gap:10px;align-items:center;flex-wrap:nowrap;margin-top:8px">` +
-            `<a href="${gUrl}" target="_blank" rel="noopener" style="font-weight:600;white-space:nowrap">Mở Google Maps →</a>` +
+            `<a href="${gUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;background:#4776e6;color:#fff;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap">📍 Vị trí trên GG Map</a>` +
             `<button type="button" onclick="window.__editMapCoord('${escapeHTML(p.id)}')" style="border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer;white-space:nowrap">Sửa</button>` +
             `</div>` +
             `</div>`;
@@ -5641,7 +5720,6 @@ async function cancelIncident(record, button = null) {
     });
     document.getElementById("map-type-filter").addEventListener("change", () => renderMaintenanceMap());
     document.getElementById("map-drawer-search").addEventListener("input", () => renderMaintenanceMap());
-    document.getElementById("map-quick-query").addEventListener("input", () => renderMaintenanceMap());
 
     document.getElementById("map-add-coord-form").addEventListener("submit", async event => {
       event.preventDefault();
@@ -5708,63 +5786,80 @@ async function cancelIncident(record, button = null) {
       }
     });
 
-    document.getElementById("map-jump-btn").addEventListener("click", () => {
-      const q = document.getElementById("map-quick-query").value.trim();
-      if (!q) return renderMaintenanceMap();
-      const kmVal = parseKmValue(q);
-      if (kmVal !== null && tmcMap) {
-        const coords = kmToCoords(q);
-        tmcMap.setView(coords, 14, { animate: true });
-        L.popup()
-          .setLatLng(coords)
-          .setContent(`<strong>Vị trí ước tính ${escapeHTML(q.toUpperCase())}</strong><br><a href="https://www.google.com/maps?q=${coords[0].toFixed(6)},${coords[1].toFixed(6)}" target="_blank" rel="noopener">Mở Google Maps</a>`)
-          .openOn(tmcMap);
-      } else {
-        renderMaintenanceMap();
-      }
-    });
-
-    document.getElementById("map-open-gmaps-btn").addEventListener("click", () => {
-      const q = document.getElementById("map-quick-query").value.trim();
-      const url = q
-        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
-        : "https://www.google.com/maps/@19.47,105.68,10z";
-      window.open(url, "_blank", "noopener");
-    });
-
-    document.getElementById("map-locate-btn").addEventListener("click", () => {
+    let tmcUserAccuracyCircle = null;
+    document.getElementById("map-my-loc-btn").addEventListener("click", async () => {
       if (!navigator.geolocation) {
-        showConnectionError("Trình duyệt không hỗ trợ định vị GPS.");
+        showConnectionError("Thiết bị hoặc trình duyệt không hỗ trợ định vị GPS.");
         return;
       }
-      const btn = document.getElementById("map-locate-btn");
+      const btn = document.getElementById("map-my-loc-btn");
+      const labelSpan = btn.querySelector("span");
+      const setBtnText = (txt) => { if (labelSpan) labelSpan.textContent = txt; };
+
+      if (navigator.permissions && navigator.permissions.query) {
+        try {
+          const perm = await navigator.permissions.query({ name: "geolocation" });
+          if (perm.state === "denied") {
+            showConnectionError("Quyền truy cập GPS đang bị tắt. Vui lòng bật GPS trên thiết bị và cho phép trình duyệt truy cập vị trí.");
+            return;
+          }
+        } catch (_) {}
+      }
+
       btn.disabled = true;
-      btn.textContent = "Đang định vị...";
+      setBtnText("Đang lấy GPS...");
       navigator.geolocation.getCurrentPosition(pos => {
         btn.disabled = false;
-        btn.textContent = "📍 Định vị tôi";
+        setBtnText("Vị trí của tôi");
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
+        const acc = Math.round(pos.coords.accuracy || 0);
         const gUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
         const coordInp = document.getElementById("map-coord-latlng");
         if (coordInp) coordInp.value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        const statusEl = document.getElementById("map-status-line");
-        if (statusEl) {
-          statusEl.innerHTML = `Vị trí hiện tại của bạn: <strong>${lat.toFixed(6)}, ${lng.toFixed(6)}</strong> (đã điền vào ô Thêm tọa độ) · <a href="${gUrl}" target="_blank" rel="noopener">Mở tại Google Maps</a>`;
-        }
         const map = initTmcMap();
         if (map) {
           if (tmcUserLocationMarker) map.removeLayer(tmcUserLocationMarker);
-          tmcUserLocationMarker = L.marker([lat, lng]).addTo(map)
-            .bindPopup(`<strong>Vị trí của bạn</strong><br>${lat.toFixed(6)}, ${lng.toFixed(6)}<br><a href="${gUrl}" target="_blank" rel="noopener">Mở Google Maps</a>`)
+          if (tmcUserAccuracyCircle) map.removeLayer(tmcUserAccuracyCircle);
+          if (acc > 0) {
+            tmcUserAccuracyCircle = L.circle([lat, lng], {
+              radius: Math.min(acc, 500),
+              color: "#2563eb",
+              fillColor: "#3b82f6",
+              fillOpacity: 0.14,
+              weight: 1.5
+            }).addTo(map);
+          }
+          const myLocIcon = L.divIcon({
+            className: "",
+            html: '<div style="position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center"><span style="position:absolute;width:22px;height:22px;border-radius:50%;background:rgba(37,99,235,0.45);animation:tmcGpsPulse 1.8s infinite"></span><span style="position:relative;width:14px;height:14px;border-radius:50%;background:#2563eb;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.4)"></span></div>',
+            iconSize: [22, 22],
+            iconAnchor: [11, 11],
+            popupAnchor: [0, -10]
+          });
+          tmcUserLocationMarker = L.marker([lat, lng], { icon: myLocIcon }).addTo(map)
+            .bindPopup(
+              `<strong>📍 Vị trí của tôi</strong><br>${lat.toFixed(6)}, ${lng.toFixed(6)}` +
+              (acc ? `<br><span style="font-size:11px;color:#64748b">Độ chính xác: ~${acc} m</span>` : "") +
+              `<div style="margin-top:6px"><a href="${gUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;background:#4776e6;color:#fff;font-size:12px;font-weight:600;text-decoration:none">📍 Vị trí trên GG Map</a></div>`
+            )
             .openPopup();
-          map.setView([lat, lng], 15, { animate: true });
+          map.setView([lat, lng], 16, { animate: true });
+          showToast("Đã hiển thị vị trí của bạn trên bản đồ.");
         }
       }, err => {
         btn.disabled = false;
-        btn.textContent = "📍 Định vị tôi";
-        showConnectionError("Không lấy được vị trí GPS: " + (err && err.message ? err.message : "Từ chối quyền truy cập"));
-      }, { enableHighAccuracy: true, timeout: 10000 });
+        setBtnText("Vị trí của tôi");
+        let msg = "Vui lòng bật GPS (Định vị) và cho phép truy cập vị trí để xem vị trí của bạn.";
+        if (err && err.code === 1) {
+          msg = "Bạn chưa cấp quyền GPS. Hãy bật GPS và cho phép trình duyệt truy cập vị trí.";
+        } else if (err && err.code === 2) {
+          msg = "GPS chưa được bật hoặc không xác định được vị trí. Vui lòng bật GPS trên thiết bị.";
+        } else if (err && err.code === 3) {
+          msg = "Quá thời gian lấy tín hiệu GPS. Vui lòng bật GPS và thử lại.";
+        }
+        showConnectionError(msg);
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
     });
 
     document.getElementById("open-field-report-btn").addEventListener("click", () => {
@@ -5963,6 +6058,7 @@ async function cancelIncident(record, button = null) {
           createdBy: currentUser.uid
         };
         await maintenanceLogsCollection.doc(mtRecord.id).set(mtRecord);
+        syncMaintenanceFieldReportToGoogleSheet(mtRecord).catch(err => console.warn("Sync MT Sheet:", err));
         form.reset();
         document.getElementById("fr-date").value = localDateISO();
         showToast("Đã lưu Báo cáo Hiện trường.");
@@ -6324,14 +6420,11 @@ async function cancelIncident(record, button = null) {
     (function initDashboardEnv() {
       const clockEl = document.getElementById("dash-live-clock");
       const dateEl = document.getElementById("dash-live-date");
-      const shiftEl = document.getElementById("dash-shift-pill");
       const tempEl = document.getElementById("dash-weather-temp");
       const descEl = document.getElementById("dash-weather-desc");
       const metaEl = document.getElementById("dash-weather-meta");
       const iconEl = document.getElementById("dash-weather-icon");
       const locEl = document.getElementById("dash-weather-loc");
-      const geoBtn = document.getElementById("dash-weather-geo-btn");
-      const refreshBtn = document.getElementById("dash-weather-refresh-btn");
 
       function updateClock() {
         const now = new Date();
@@ -6343,10 +6436,6 @@ async function cancelIncident(record, button = null) {
           const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
           const dStr = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
           dateEl.textContent = `${days[now.getDay()]}, ${dStr}`;
-        }
-        if (shiftEl) {
-          const h = now.getHours();
-          shiftEl.textContent = (h >= 6 && h < 18) ? "Ca ngày (06:00–18:00)" : "Ca đêm (18:00–06:00)";
         }
       }
       updateClock();
@@ -6374,7 +6463,6 @@ async function cancelIncident(record, button = null) {
 
       async function fetchWeather() {
         if (locEl) locEl.textContent = weatherCoords.name || "TMC Vạn Thiện";
-        if (refreshBtn) refreshBtn.disabled = true;
         try {
           const url = `https://api.open-meteo.com/v1/forecast?latitude=${weatherCoords.lat}&longitude=${weatherCoords.lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FBangkok`;
           const res = await fetch(url);
@@ -6394,39 +6482,7 @@ async function cancelIncident(record, button = null) {
         } catch (err) {
           if (descEl) descEl.textContent = "Không tải được thời tiết";
           if (metaEl) metaEl.textContent = "Kiểm tra kết nối mạng để cập nhật";
-        } finally {
-          if (refreshBtn) refreshBtn.disabled = false;
         }
-      }
-
-      if (geoBtn) {
-        geoBtn.addEventListener("click", () => {
-          if (!navigator.geolocation) {
-            showToast("Trình duyệt không hỗ trợ định vị.");
-            return;
-          }
-          geoBtn.disabled = true;
-          navigator.geolocation.getCurrentPosition(
-            pos => {
-              weatherCoords = {
-                lat: Number(pos.coords.latitude.toFixed(4)),
-                lon: Number(pos.coords.longitude.toFixed(4)),
-                name: "Vị trí của bạn"
-              };
-              localStorage.setItem("tmc_weather_coords", JSON.stringify(weatherCoords));
-              geoBtn.disabled = false;
-              fetchWeather();
-            },
-            () => {
-              geoBtn.disabled = false;
-              showToast("Không lấy được vị trí, giữ khu vực mặc định.");
-            },
-            { timeout: 8000 }
-          );
-        });
-      }
-      if (refreshBtn) {
-        refreshBtn.addEventListener("click", fetchWeather);
       }
 
       fetchWeather();
