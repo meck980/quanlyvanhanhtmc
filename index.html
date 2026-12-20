@@ -1070,6 +1070,9 @@
                 <div class="field"><label for="direction">Hướng <span class="required">*</span></label><select class="field-select" id="direction" name="direction" required><option value="">Chọn hướng</option><option>Trái tuyến</option><option>Phải tuyến</option></select></div>
                 <div class="field"><label for="watcher">Nhân viên Phát hiện & theo dõi sự cố</label><select class="field-select" id="watcher" name="watcher"></select></div>
                 <div class="field"><label for="detectedTime">Thời gian phát hiện <span class="required">*</span></label><div class="time24-wrap"><input class="field-input time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM (24h)" id="detectedTime" name="detectedTime" required><button class="time24-now" type="button" data-now-for="detectedTime" title="Điền giờ hiện tại">Hiện tại</button></div></div>
+                <div class="field"><label for="eventCategory">Loại sự kiện / sự cố</label><select class="field-select" id="eventCategory" name="eventCategory"></select></div>
+                <div class="field"><label for="occupiedPosition">Vị trí chiếm dụng</label><select class="field-select" id="occupiedPosition" name="occupiedPosition"></select></div>
+                <div class="field"><label for="casualties">Thiệt hại về người</label><select class="field-select" id="casualties" name="casualties"></select></div>
                 <div class="field full">
                   <label for="photo">Ảnh sự cố</label>
                   <div class="image-field">
@@ -1706,6 +1709,9 @@
     const DEFAULT_SETTINGS = {
       routes:["Tuyến 1","Tuyến 2"],
       types:["Hư hỏng mặt đường","Tai nạn giao thông","Sạt lở","Ngập nước","Hư hỏng thiết bị","Khác"],
+      eventCategories:[],
+      occupiedPositions:[],
+      casualtyOptions:[],
       watchers:[],
       closers:[],
       approachUnits:[],
@@ -1718,8 +1724,10 @@
       maintenanceUnits:[],
       inspectionUnits:[],
       sheetWebhookUrl:"",
+      mainIncidentSheetUrl:"",
       routeIssueSheetUrl:"",
       maintenanceSheetUrl:"",
+      incidentLogSheetUrl:"",
       tempPhotoFolderId:"1MrzcgZv4s6CLjcFuc7olaPXUFoc6bBXY",
       maintenancePhotoFolderId:"1t5R1oIg8RKDPvSU0RaUlXCvPSv7zdSdG",
       maintenanceRoutePhotoFolderId:"",
@@ -1863,6 +1871,9 @@
     function refreshFormOptions() {
       renderSelectOptions(document.getElementById("route"), settings.routes || [], "Chọn tuyến");
       renderSelectOptions(document.getElementById("type"), settings.types || [], "Chọn loại sự cố");
+      renderSelectOptions(document.getElementById("eventCategory"), settings.eventCategories || [], "Chọn loại sự kiện / sự cố");
+      renderSelectOptions(document.getElementById("occupiedPosition"), settings.occupiedPositions || [], "Chọn vị trí chiếm dụng");
+      renderSelectOptions(document.getElementById("casualties"), settings.casualtyOptions || [], "Chọn thiệt hại về người");
       renderSelectOptions(document.getElementById("watcher"), settings.watchers || [], "Chọn nhân viên");
       renderSelectOptions(document.getElementById("tb-route"), settings.routes || [], "Chọn vị trí (tuyến)");
       renderSelectOptions(document.getElementById("bb-name"), settings.vmsNames || [], "Chọn tên biển VMS");
@@ -2140,6 +2151,9 @@
       const groups = [
         ["routes","Tuyến","Các tuyến đường dùng trong bảng tổng hợp."],
         ["types","Loại sự cố","Các loại sự cố có thể chọn."],
+        ["eventCategories","Loại sự kiện / sự cố","Danh sách chọn cho mục Loại sự kiện / sự cố (Nhật ký điện tử)."],
+        ["occupiedPositions","Vị trí chiếm dụng","Danh sách chọn cho mục Vị trí chiếm dụng (Nhật ký điện tử)."],
+        ["casualtyOptions","Thiệt hại về người","Danh sách chọn cho mục Thiệt hại về người (Nhật ký điện tử)."],
         ["watchers","Nhân viên Phát hiện & theo dõi sự cố","Nhân viên phát hiện và theo dõi sự cố."],
         ["approachUnits","Đơn vị phối hợp","Các đơn vị phối hợp xử lý tại hiện trường."],
         ["closers","Nhân viên kết thúc sự cố","Nhân viên xác nhận kết thúc sự cố."],
@@ -2212,6 +2226,12 @@
             <button class="button button-secondary button-small" type="button" id="sheet-test-button">Kiểm tra</button>
             <button class="button button-primary button-small" type="submit">Lưu URL</button>
           </form>
+          <p style="margin-top:14px"><strong>Đường dẫn / ID Google Sheet Sự cố chính</strong> (<code>SUCO</code> / <code>BIENBAO</code> / <code>THIETBI</code> — để trống nếu dùng file mặc định gắn với Apps Script):</p>
+          <form class="setting-add" id="main-incident-sheet-form">
+            <input id="main-incident-sheet-input" type="text" value="${escapeHTML(settings.mainIncidentSheetUrl || "")}"
+              placeholder="https://docs.google.com/spreadsheets/d/.../edit hoặc ID file">
+            <button class="button button-primary button-small" type="submit">Lưu đường dẫn</button>
+          </form>
           <p style="margin-top:14px">Đường dẫn (hoặc ID) file Google Sheet riêng cho <strong>Tồn tại trên tuyến</strong> (có 2 sheet <code>QL45-NS</code> và <code>NS-DC</code>):</p>
           <form class="setting-add" id="route-issue-sheet-form">
             <input id="route-issue-sheet-input" type="text" value="${escapeHTML(settings.routeIssueSheetUrl || "")}"
@@ -2223,6 +2243,13 @@
           <form class="setting-add" id="mt-sheet-form">
             <input id="mt-sheet-input" type="text" value="${escapeHTML(settings.maintenanceSheetUrl || "")}"
               placeholder="https://docs.google.com/spreadsheets/d/.../edit hoặc ID file">
+            <button class="button button-primary button-small" type="submit">Lưu đường dẫn</button>
+          </form>
+
+          <p style="margin-top:16px"><strong>Đường dẫn / ID Google Sheet Nhật ký sự cố điện tử (mẫu mới - các cột màu vàng)</strong>:</p>
+          <form class="setting-add" id="incident-log-sheet-form">
+            <input id="incident-log-sheet-input" type="text" value="${escapeHTML(settings.incidentLogSheetUrl || "")}"
+              placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=... hoặc ID file">
             <button class="button button-primary button-small" type="submit">Lưu đường dẫn</button>
           </form>
 
@@ -2364,6 +2391,36 @@
           settings.maintenanceSheetUrl = previous;
           console.error(err);
           showConnectionError("Không lưu được đường dẫn file Bc hiện trường.");
+        }
+      });
+
+      document.getElementById("incident-log-sheet-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const url = document.getElementById("incident-log-sheet-input").value.trim();
+        const previous = settings.incidentLogSheetUrl || "";
+        settings.incidentLogSheetUrl = url;
+        try {
+          await persistSettings();
+          showToast(url ? "Đã lưu đường dẫn Google Sheet Nhật ký sự cố điện tử." : "Đã xóa đường dẫn Google Sheet Nhật ký sự cố điện tử.");
+        } catch (err) {
+          settings.incidentLogSheetUrl = previous;
+          console.error(err);
+          showConnectionError("Không lưu được đường dẫn file Nhật ký sự cố điện tử.");
+        }
+      });
+
+      document.getElementById("main-incident-sheet-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const url = document.getElementById("main-incident-sheet-input").value.trim();
+        const previous = settings.mainIncidentSheetUrl || "";
+        settings.mainIncidentSheetUrl = url;
+        try {
+          await persistSettings();
+          showToast(url ? "Đã lưu đường dẫn Google Sheet Sự cố chính." : "Đã xóa đường dẫn riêng, dùng file mặc định.");
+        } catch (err) {
+          settings.mainIncidentSheetUrl = previous;
+          console.error(err);
+          showConnectionError("Không lưu được đường dẫn file Sự cố chính.");
         }
       });
 
@@ -3303,13 +3360,17 @@ async function cancelIncident(record, button = null) {
     async function sendToGoogleSheet(payload) {
       const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
       if (!webhookUrl) return false;
+      const mainSheetUrl = String(settings.mainIncidentSheetUrl || "").trim();
+      const bodyPayload = (mainSheetUrl && !payload.sheetUrl)
+        ? { ...payload, sheetUrl: mainSheetUrl }
+        : payload;
 
       try {
         const response = await fetch(webhookUrl, {
           method: "POST",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(bodyPayload)
         });
         const text = await response.text();
         let result = null;
@@ -3325,12 +3386,48 @@ async function cancelIncident(record, button = null) {
             mode: "no-cors",
             redirect: "follow",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(bodyPayload)
           });
           return true;
         }
         throw err;
       }
+    }
+
+    function formatDateTimeForLog(dateVal, timeVal) {
+      const d = formatDateVN(dateVal);
+      const t = String(timeVal || "").trim();
+      if (d && t) return `${d} ${t}`;
+      return d || t || "";
+    }
+
+    async function syncIncidentLogToGoogleSheet(record, endDate = "", endTime = "") {
+      const sheetUrl = String(settings.incidentLogSheetUrl || "").trim();
+      const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
+      if (!sheetUrl || !webhookUrl || !record) return false;
+      const baseDate = record.date || "";
+      await callAppsScriptJson({
+        action: "syncIncidentLog",
+        sheetUrl,
+        id: record.id,
+        date: formatDateVN(baseDate),
+        route: record.route || "",
+        km: formatKmWithDirection(record.km, record.direction),
+        type: record.type || "",
+        eventCategory: record.eventCategory || "",
+        occupiedPosition: record.occupiedPosition || "",
+        casualties: record.casualties || "",
+        source: record.source || "",
+        detectedDateTime: record.detectedTime ? formatDateTimeForLog(baseDate, record.detectedTime) : "",
+        reportedDateTime: record.reportedTime ? formatDateTimeForLog(record.reportedDate || baseDate, record.reportedTime) : "",
+        accessDateTime: record.accessTime ? formatDateTimeForLog(record.accessDate || baseDate, record.accessTime) : "",
+        endDateTime: endTime ? formatDateTimeForLog(endDate || baseDate, endTime) : "",
+        approachUnit: record.approachUnit || "",
+        watcher: record.watcher || "",
+        closer: record.closer || "",
+        status: record.status || ""
+      });
+      return true;
     }
 
     async function pushIncidentToGoogleSheet(record, endDate, endTime) {
@@ -3384,6 +3481,7 @@ async function cancelIncident(record, button = null) {
         renderAll();
 
         let pushedToSheet = false;
+        let pushedToLogSheet = false;
         try {
           pushedToSheet = await pushIncidentToGoogleSheet(record, endDate, endTime);
         } catch (sheetError) {
@@ -3391,13 +3489,23 @@ async function cancelIncident(record, button = null) {
           showConnectionError("Đã kết thúc sự cố trên web, nhưng lỗi đẩy sang Google Sheets: " + (sheetError.message || "Không xác định"));
           return;
         }
+        try {
+          pushedToLogSheet = await syncIncidentLogToGoogleSheet(record, endDate, endTime);
+        } catch (logErr) {
+          console.error("Lỗi đẩy sang Nhật ký sự cố điện tử:", logErr);
+          showConnectionError("Đã đẩy sang sheet sự cố chính, nhưng lỗi đẩy sang Nhật ký sự cố điện tử: " + (logErr.message || "Không xác định"));
+        }
 
         showConnectionError("");
-        showToast(
-          pushedToSheet
-            ? "Đã kết thúc và đẩy dữ liệu sang Google Sheets."
-            : "Đã kết thúc sự cố (chưa lưu URL Google Sheets trong Cài đặt)."
-        );
+        if (pushedToSheet && pushedToLogSheet) {
+          showToast("Đã kết thúc và đẩy dữ liệu sang cả 2 file Google Sheets.");
+        } else if (pushedToSheet) {
+          showToast("Đã kết thúc và đẩy dữ liệu sang Google Sheets.");
+        } else if (pushedToLogSheet) {
+          showToast("Đã kết thúc và đẩy dữ liệu sang Nhật ký sự cố điện tử.");
+        } else {
+          showToast("Đã kết thúc sự cố (chưa lưu URL Google Sheets trong Cài đặt).");
+        }
       } catch (error) {
         console.error(error);
         showConnectionError("Không thể kết thúc sự cố. Kiểm tra kết nối và Firestore Rules.");
@@ -5567,6 +5675,9 @@ async function cancelIncident(record, button = null) {
         settings = {
           routes:Array.isArray(data.routes) ? data.routes : DEFAULT_SETTINGS.routes,
           types:Array.isArray(data.types) ? data.types : DEFAULT_SETTINGS.types,
+          eventCategories:Array.isArray(data.eventCategories) ? data.eventCategories : [],
+          occupiedPositions:Array.isArray(data.occupiedPositions) ? data.occupiedPositions : [],
+          casualtyOptions:Array.isArray(data.casualtyOptions) ? data.casualtyOptions : [],
           watchers:Array.isArray(data.watchers) ? data.watchers : [],
           closers:Array.isArray(data.closers) ? data.closers : [],
           approachUnits:Array.isArray(data.approachUnits) ? data.approachUnits : [],
@@ -5579,8 +5690,10 @@ async function cancelIncident(record, button = null) {
           maintenanceUnits:Array.isArray(data.maintenanceUnits) ? data.maintenanceUnits : [],
           inspectionUnits:Array.isArray(data.inspectionUnits) ? data.inspectionUnits : [],
           sheetWebhookUrl:typeof data.sheetWebhookUrl === "string" ? data.sheetWebhookUrl : "",
+          mainIncidentSheetUrl:typeof data.mainIncidentSheetUrl === "string" ? data.mainIncidentSheetUrl : "",
           routeIssueSheetUrl:typeof data.routeIssueSheetUrl === "string" ? data.routeIssueSheetUrl : "",
           maintenanceSheetUrl:typeof data.maintenanceSheetUrl === "string" ? data.maintenanceSheetUrl : "",
+          incidentLogSheetUrl:typeof data.incidentLogSheetUrl === "string" ? data.incidentLogSheetUrl : "",
           tempPhotoFolderId:typeof data.tempPhotoFolderId === "string" && data.tempPhotoFolderId ? data.tempPhotoFolderId : DEFAULT_SETTINGS.tempPhotoFolderId,
           maintenancePhotoFolderId:typeof data.maintenancePhotoFolderId === "string" && data.maintenancePhotoFolderId ? data.maintenancePhotoFolderId : DEFAULT_SETTINGS.maintenancePhotoFolderId,
           maintenanceRoutePhotoFolderId:typeof data.maintenanceRoutePhotoFolderId === "string" ? data.maintenanceRoutePhotoFolderId : "",
@@ -6658,6 +6771,9 @@ async function cancelIncident(record, button = null) {
         km:String(data.get("km") || "").trim(),
         direction:data.get("direction"),
         type:data.get("type"),
+        eventCategory:String(data.get("eventCategory") || "").trim(),
+        occupiedPosition:String(data.get("occupiedPosition") || "").trim(),
+        casualties:String(data.get("casualties") || "").trim(),
         source:`${String(data.get("sourceCamType") || "").trim()}${String(data.get("sourceKm") || "").trim()}`,
         detectedTime:data.get("detectedTime"),
         reportedDate:"",
@@ -6693,10 +6809,38 @@ async function cancelIncident(record, button = null) {
         }
 
         await incidentsCollection.doc(record.id).set(record);
+        let pushedMain = false;
+        let pushedLog = false;
+        const syncErrors = [];
+        try {
+          pushedMain = await pushIncidentToGoogleSheet(record, "", "");
+        } catch (sheetErr) {
+          console.warn("Lỗi đẩy sự cố mới sang Google Sheet Sự cố chính:", sheetErr);
+          syncErrors.push("Sự cố chính: " + (sheetErr.message || "Không xác định"));
+        }
+        try {
+          pushedLog = await syncIncidentLogToGoogleSheet(record);
+        } catch (logErr) {
+          console.warn("Lỗi đẩy sự cố mới sang Nhật ký sự cố điện tử:", logErr);
+          syncErrors.push("Nhật ký điện tử: " + (logErr.message || "Không xác định"));
+        }
         form.reset();
         document.getElementById("date").value = localDateISO();
         navigate("active");
-        showToast("Đã tạo và đồng bộ sự cố.");
+        if (syncErrors.length) {
+          showConnectionError("Đã tạo sự cố trên web, nhưng lỗi đẩy Google Sheets (" + syncErrors.join(" | ") + ")");
+        } else {
+          showConnectionError("");
+          if (pushedMain && pushedLog) {
+            showToast("Đã tạo sự cố và đẩy về cả 2 file Google Sheets.");
+          } else if (pushedMain) {
+            showToast("Đã tạo sự cố và đẩy về Google Sheet Sự cố chính.");
+          } else if (pushedLog) {
+            showToast("Đã tạo sự cố và đẩy về Nhật ký sự cố điện tử.");
+          } else {
+            showToast("Đã tạo và đồng bộ sự cố.");
+          }
+        }
       } catch (error) {
         console.error(error);
         showConnectionError(error.message || "Không tạo được sự cố. Kiểm tra Firebase và Cloudinary.");
