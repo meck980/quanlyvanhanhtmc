@@ -440,15 +440,107 @@
       color:var(--ink); font-size:12px; font-weight:650; transition:all .2s;
     }
     .theme-toggle:hover { border-color:var(--blue); color:var(--blue); }
+    .user-menu-wrap { position:relative; }
     .user-chip {
-      display:flex; align-items:center; gap:9px; padding:4px 10px 4px 4px;
+      display:flex; align-items:center; gap:9px; padding:4px 12px 4px 4px;
       border-radius:24px; background:var(--surface-alt); border:1px solid var(--line);
-      font-size:12px; font-weight:650;
+      color:var(--ink); font-size:12px; font-weight:650; cursor:pointer;
+      transition:border-color .18s, background .18s, box-shadow .18s;
     }
+    .user-chip:hover, .user-chip[aria-expanded="true"] {
+      border-color:var(--blue); box-shadow:0 0 0 3px color-mix(in srgb, var(--blue) 14%, transparent);
+    }
+    .user-chip-caret {
+      width:14px; height:14px; color:var(--muted); transition:transform .18s; flex:0 0 14px;
+    }
+    .user-chip[aria-expanded="true"] .user-chip-caret { transform:rotate(180deg); color:var(--blue); }
     .avatar {
-      width:30px; height:30px; display:grid; place-items:center;
+      width:30px; height:30px; display:grid; place-items:center; overflow:hidden; flex:0 0 30px;
       border-radius:50%; color:var(--blue); background:var(--blue-soft); font-size:11px; font-weight:750;
     }
+    .avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+    .user-dropdown {
+      position:absolute; top:calc(100% + 8px); right:0; width:260px; z-index:900;
+      background:var(--surface); border:1px solid var(--line); border-radius:14px;
+      box-shadow:0 16px 38px rgba(0,0,0,.22); padding:8px;
+      animation:dropdownPop .16s ease-out;
+    }
+    .user-dropdown[hidden] { display:none; }
+    @keyframes dropdownPop {
+      from { opacity:0; transform:translateY(-6px) scale(.98); }
+      to { opacity:1; transform:translateY(0) scale(1); }
+    }
+    .user-dropdown-head {
+      display:flex; align-items:center; gap:10px; padding:10px 10px 12px;
+      border-bottom:1px solid var(--line); margin-bottom:6px;
+    }
+    .user-dropdown-head .avatar { width:40px; height:40px; flex:0 0 40px; font-size:15px; }
+    .user-dropdown-meta { min-width:0; flex:1; }
+    .user-dropdown-display {
+      font-size:13px; font-weight:700; color:var(--ink);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .user-dropdown-email {
+      font-size:11px; color:var(--muted);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;
+    }
+    .user-menu-item {
+      width:100%; display:flex; align-items:center; gap:10px;
+      padding:9px 10px; border:none; border-radius:9px; background:transparent;
+      color:var(--ink); font-size:12.5px; font-weight:600; text-align:left; cursor:pointer;
+      transition:background .15s, color .15s;
+    }
+    .user-menu-item svg { width:16px; height:16px; color:var(--muted); flex:0 0 16px; transition:color .15s; }
+    .user-menu-item:hover { background:var(--surface-alt); color:var(--blue); }
+    .user-menu-item:hover svg { color:var(--blue); }
+    .user-menu-sep { height:1px; background:var(--line); margin:6px 4px; }
+    .user-menu-item.danger { color:#ef4444; }
+    .user-menu-item.danger svg { color:#ef4444; }
+    .user-menu-item.danger:hover { background:rgba(239,68,68,.12); color:#ef4444; }
+    .account-modal-backdrop {
+      position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,.58); backdrop-filter:blur(3px);
+      display:grid; place-items:center; padding:16px;
+    }
+    .account-modal-backdrop[hidden] { display:none; }
+    .account-modal {
+      width:100%; max-width:420px; background:var(--surface); border:1px solid var(--line);
+      border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.35); padding:20px 22px;
+    }
+    .account-modal-head {
+      display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px;
+    }
+    .account-modal-head h3 { margin:0; font-size:16px; font-weight:750; color:var(--ink); }
+    .account-avatar-editor {
+      display:flex; align-items:center; gap:14px; padding:12px;
+      background:var(--surface-alt); border:1px solid var(--line); border-radius:12px; margin-bottom:14px;
+    }
+    .account-avatar-editor .avatar {
+      width:64px; height:64px; flex:0 0 64px; font-size:24px; border:2px solid var(--line);
+    }
+    .account-avatar-actions { display:flex; flex-direction:column; gap:6px; flex:1; }
+    .account-avatar-btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .role-badge {
+      display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px;
+      font-size:10.5px; font-weight:750; letter-spacing:0.03em; text-transform:uppercase;
+    }
+    .role-badge.admin {
+      background:rgba(245,158,11,.16); color:#f59e0b; border:1px solid rgba(245,158,11,.4);
+    }
+    .role-badge.user {
+      background:color-mix(in srgb, var(--blue) 14%, transparent); color:var(--blue);
+      border:1px solid color-mix(in srgb, var(--blue) 36%, transparent);
+    }
+    .rbac-list { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+    .rbac-row {
+      display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+      padding:10px 14px; border-radius:12px; background:var(--surface-alt); border:1px solid var(--line);
+    }
+    .rbac-user { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+    .rbac-user .avatar { width:34px; height:34px; flex:0 0 34px; font-size:12px; }
+    .rbac-meta { min-width:0; }
+    .rbac-name { font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .rbac-email { font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .rbac-controls { display:flex; align-items:center; gap:8px; }
     .content { max-width:1500px; margin:auto; padding:28px 32px 48px; }
     .page { display:none; }
     .page.active { display:block; }
@@ -676,6 +768,91 @@
     .incident-details[open] > summary { margin-bottom:5px; }
     .incident-card:hover { border-color:rgba(71,118,230,.32); box-shadow:0 12px 28px rgba(15,23,42,.08); }
     .incident-fields { display:grid; grid-template-columns:repeat(4,minmax(120px,1fr)); gap:14px 16px; padding:12px 0 14px; }
+    .incident-split {
+      display:grid;
+      grid-template-columns:1fr 30px 1fr;
+      gap:0;
+      padding:14px 0 16px;
+      align-items:stretch;
+    }
+    .incident-split-pane {
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      min-width:0;
+    }
+    .incident-split-heading {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:12px;
+      font-weight:750;
+      letter-spacing:0.04em;
+      text-transform:uppercase;
+      color:var(--blue);
+      padding:6px 10px;
+      border-radius:8px;
+      background:color-mix(in srgb, var(--blue) 9%, transparent);
+      border-left:3px solid var(--blue);
+    }
+    .incident-split-pane.right .incident-split-heading {
+      color:#22c55e;
+      background:rgba(34,197,94,.09);
+      border-left-color:#22c55e;
+    }
+    .incident-split-divider {
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .incident-split-divider::before {
+      content:"";
+      position:absolute;
+      top:6px; bottom:6px; left:50%;
+      width:2px;
+      transform:translateX(-50%);
+      border-radius:999px;
+      background:linear-gradient(180deg, transparent 0%, var(--blue) 22%, #22c55e 78%, transparent 100%);
+      opacity:0.75;
+    }
+    .incident-split-divider > span {
+      position:relative;
+      width:10px; height:10px;
+      border-radius:50%;
+      background:var(--surface);
+      border:2px solid var(--orange, #f97316);
+      box-shadow:0 0 0 4px var(--surface), 0 0 10px rgba(249,115,22,.45);
+    }
+    .incident-split-grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px 14px;
+    }
+    .incident-photos-row {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px 16px;
+      padding:14px 0 14px;
+      border-top:1px solid var(--line);
+    }
+    @media (max-width: 1100px) {
+      .incident-split { grid-template-columns:1fr; gap:0; }
+      .incident-split-divider {
+        height:30px;
+        margin:8px 0;
+      }
+      .incident-split-divider::before {
+        top:50%; bottom:auto; left:4px; right:4px;
+        width:auto; height:2px;
+        transform:translateY(-50%);
+        background:linear-gradient(90deg, transparent 0%, var(--blue) 22%, #22c55e 78%, transparent 100%);
+      }
+    }
+    @media (max-width: 640px) {
+      .incident-split-grid { grid-template-columns:1fr; gap:10px; }
+      .incident-photos-row { grid-template-columns:1fr; gap:10px; }
+    }
     .detail label { display:block; margin-bottom:6px; color:var(--muted); font-size:11px; font-weight:650; }
     .detail-value { color:var(--ink); font-size:12px; font-weight:600; overflow-wrap:anywhere; padding:6px 0; }
     .detail input,.detail select {
@@ -942,7 +1119,6 @@
       </nav>
       <nav class="nav nav-settings">
         <button data-page="settings"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="nav-text">Cài đặt</span></button>
-        <button id="signout-button"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="nav-text">Đăng xuất</span></button>
       </nav>
       <div class="sidebar-bottom">Quản Lý Vận Hành TMC<br>© 2026 TMC Vạn Thiện</div>
     </aside>
@@ -957,7 +1133,36 @@
         </div>
         <div class="topbar-right">
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Chuyển chế độ sáng tối">🌙 Tối</button>
-          <div class="user-chip"><div class="avatar" id="user-avatar">U</div><span class="user-name" id="user-name">Người dùng</span></div>
+          <div class="user-menu-wrap" id="user-menu-wrap">
+            <button class="user-chip" id="user-menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false">
+              <div class="avatar" id="user-avatar">U</div>
+              <span class="user-name" id="user-name">Người dùng</span>
+              <svg class="user-chip-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="user-dropdown" id="user-dropdown" role="menu" hidden>
+              <div class="user-dropdown-head">
+                <div class="avatar" id="user-dropdown-avatar">U</div>
+                <div class="user-dropdown-meta">
+                  <div class="user-dropdown-display" id="user-dropdown-name">Người dùng</div>
+                  <div class="user-dropdown-email" id="user-dropdown-email"></div>
+                  <div style="margin-top:5px"><span class="role-badge user" id="user-role-badge">User</span></div>
+                </div>
+              </div>
+              <button class="user-menu-item" id="menu-edit-name" type="button" role="menuitem">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>Đặt tên tài khoản</span>
+              </button>
+              <button class="user-menu-item" id="menu-edit-avatar" type="button" role="menuitem">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span>Đổi avatar tài khoản</span>
+              </button>
+              <div class="user-menu-sep"></div>
+              <button class="user-menu-item danger" id="signout-button" type="button" role="menuitem">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -1599,6 +1804,18 @@
 
         <section class="page" id="page-settings">
           <div class="page-heading"><div><h1>Cài đặt</h1><p class="subtitle">Tùy chỉnh giao diện trang web và danh sách đồng bộ cho dự án.</p></div></div>
+          <section class="panel" id="rbac-panel" style="margin-bottom:16px">
+            <div class="panel-heading" style="margin-bottom:6px">
+              <div>
+                <div class="section-title">Phân quyền tài khoản (Admin / User)</div>
+                <div class="section-subtitle">Admin có toàn quyền và cấp quyền cho các tài khoản khác. Tài khoản gốc <strong>admin@tmc.vn</strong> luôn là Admin. Tài khoản User không thể vào Cài đặt và không thể xóa sự cố đã hoàn thành.</div>
+              </div>
+              <button class="button button-secondary button-small" type="button" id="rbac-refresh-btn">Làm mới</button>
+            </div>
+            <div class="rbac-list" id="rbac-users-list">
+              <div style="font-size:12.5px;color:var(--muted)">Đang tải danh sách tài khoản...</div>
+            </div>
+          </section>
           <section class="panel" style="margin-bottom:16px">
             <div class="section-title">Giao diện trang web</div>
             <div class="section-subtitle">Chọn chủ đề trang trí cho toàn bộ trang web. Giao diện sẽ được lưu tự động cho các lần truy cập sau.</div>
@@ -1675,7 +1892,35 @@
   <div class="festival-decor-layer" id="festival-decor-layer" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status"></div>
 
-  <script>
+    <div class="account-modal-backdrop" id="account-profile-modal" hidden>
+    <div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+      <div class="account-modal-head">
+        <h3 id="account-modal-title">Cập nhật tài khoản</h3>
+        <button class="button button-secondary button-small" id="account-modal-close" type="button">Đóng</button>
+      </div>
+      <div class="account-avatar-editor">
+        <div class="avatar" id="account-modal-avatar">U</div>
+        <div class="account-avatar-actions">
+          <div style="font-size:12px;color:var(--muted)">Ảnh đại diện vuông, tự nén để đồng bộ nhanh giữa các thiết bị.</div>
+          <div class="account-avatar-btn-row">
+            <button class="button button-primary button-small" id="account-avatar-pick-btn" type="button">Chọn ảnh mới</button>
+            <button class="button button-secondary button-small" id="account-avatar-reset-btn" type="button">Xóa avatar</button>
+          </div>
+          <input type="file" id="account-avatar-input" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:14px">
+        <label for="account-display-name-input">Tên hiển thị tài khoản</label>
+        <input class="field-input" id="account-display-name-input" type="text" maxlength="50" placeholder="Ví dụ: Nguyễn Văn A">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="button button-secondary" id="account-modal-cancel" type="button">Hủy</button>
+        <button class="button button-primary" id="account-modal-save" type="button">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+<script>
     const firebaseConfig = {
       apiKey: "AIzaSyCtbRVfhhLiAHHZVIR_KnKiWdQBfFB8H6k",
       authDomain: "websuco.firebaseapp.com",
@@ -2745,10 +2990,10 @@
             ${statusBadge(item.status)}
             ${completed ? `
               ${imgs.length ? `<button class="button button-primary button-small" type="button" data-save-incident-photos="${escapeHTML(item.id)}">Lưu ảnh (${imgs.length})</button>` : ""}
-              <button class="button button-danger button-small" type="button"
+              ${isCurrentUserAdmin() ? `<button class="button button-danger button-small" type="button"
                 data-cancel-id="${escapeHTML(item.id)}">
                 Xóa sự cố
-              </button>
+              </button>` : ""}
             ` : `
               <button class="button button-success button-small" type="button"
                 data-finish-id="${escapeHTML(item.id)}">
@@ -2765,39 +3010,53 @@
         <details class="incident-details" data-record-details="${escapeHTML(item.id)}" ${isOpen}>
           <summary>${isReadOnly ? "Thông tin sự cố (chỉ xem)" : "Thông tin và chỉnh sửa sự cố"}</summary>
 
-          <div class="incident-fields">
-            ${editableSelect("Tuyến","route",item.route,item.id,settings.routes || [],"Chọn tuyến",isReadOnly)}
-            ${editableField("Ngày","date",item.date,item.id,"date",isReadOnly)}
-            ${editableSelect("Loại sự cố","type",item.type,item.id,settings.types || [],"Chọn loại sự cố",isReadOnly)}
-            <div class="detail">
-              <label>Nguồn phát hiện</label>
-              <div style="display:flex;gap:6px;align-items:center">
-                <select data-source-cam-id="${escapeHTML(item.id)}" aria-label="Loại camera" style="width:82px;flex:0 0 82px"${disAttr}>
-                  <option value="" ${sourceCamType === "" ? "selected" : ""}>Loại</option>
-                  <option value="FIX" ${sourceCamType === "FIX" ? "selected" : ""}>FIX</option>
-                  <option value="PTZ" ${sourceCamType === "PTZ" ? "selected" : ""}>PTZ</option>
-                  <option value="VDS" ${sourceCamType === "VDS" ? "selected" : ""}>VDS</option>
-                </select>
-                <input type="text" value="${escapeHTML(sourceKmVal)}" placeholder="Ví dụ: KM414+900"
-                  data-source-km-id="${escapeHTML(item.id)}" aria-label="Lý trình nguồn phát hiện" style="flex:1;min-width:0"${disAttr}>
+          <div class="incident-split">
+            <div class="incident-split-pane left">
+              <div class="incident-split-heading">Thông tin nhập sự cố</div>
+              <div class="incident-split-grid">
+                ${editableSelect("Tuyến","route",item.route,item.id,settings.routes || [],"Chọn tuyến",isReadOnly)}
+                ${editableField("Ngày","date",item.date,item.id,"date",isReadOnly)}
+                <div class="detail">
+                  <label>Nguồn phát hiện</label>
+                  <div style="display:flex;gap:6px;align-items:center">
+                    <select data-source-cam-id="${escapeHTML(item.id)}" aria-label="Loại camera" style="width:82px;flex:0 0 82px"${disAttr}>
+                      <option value="" ${sourceCamType === "" ? "selected" : ""}>Loại</option>
+                      <option value="FIX" ${sourceCamType === "FIX" ? "selected" : ""}>FIX</option>
+                      <option value="PTZ" ${sourceCamType === "PTZ" ? "selected" : ""}>PTZ</option>
+                      <option value="VDS" ${sourceCamType === "VDS" ? "selected" : ""}>VDS</option>
+                    </select>
+                    <input type="text" value="${escapeHTML(sourceKmVal)}" placeholder="Ví dụ: KM414+900"
+                      data-source-km-id="${escapeHTML(item.id)}" aria-label="Lý trình nguồn phát hiện" style="flex:1;min-width:0"${disAttr}>
+                  </div>
+                </div>
+                <div class="detail">
+                  <label>Lý trình sự cố</label>
+                  <input type="text" value="${escapeHTML(item.km || "")}" data-edit-id="${escapeHTML(item.id)}" data-edit-key="km"
+                    aria-label="Lý trình sự cố" readonly tabindex="-1" style="background:var(--surface-alt);cursor:default;font-weight:600"${disAttr}>
+                </div>
+                ${editableSelect("Hướng","direction",item.direction,item.id,["Trái tuyến","Phải tuyến"],"Chọn hướng",isReadOnly)}
+                ${editableSelect("Loại sự cố","type",item.type,item.id,settings.types || [],"Chọn loại sự cố",isReadOnly)}
+                ${editableSelect("Nhân viên Phát hiện & theo dõi sự cố","watcher",item.watcher,item.id,settings.watchers || [],"Chọn nhân viên",isReadOnly)}
+                ${editableField("Thời gian phát hiện","detectedTime",item.detectedTime,item.id,"time",isReadOnly)}
               </div>
             </div>
-            <div class="detail">
-              <label>Lý trình sự cố</label>
-              <input type="text" value="${escapeHTML(item.km || "")}" data-edit-id="${escapeHTML(item.id)}" data-edit-key="km"
-                aria-label="Lý trình sự cố" readonly tabindex="-1" style="background:var(--surface-alt);cursor:default;font-weight:600"${disAttr}>
+            <div class="incident-split-divider" aria-hidden="true"><span></span></div>
+            <div class="incident-split-pane right">
+              <div class="incident-split-heading">Theo dõi &amp; bổ sung thông tin</div>
+              <div class="incident-split-grid">
+                ${editableSelect("Đơn vị phối hợp","approachUnit",item.approachUnit,item.id,settings.approachUnits || [],"Chọn đơn vị",isReadOnly)}
+                ${editableField("TG TMC phát TB","reportedTime",item.reportedTime,item.id,"time",isReadOnly)}
+                ${editableField("TG đơn vị tiếp nhận/ phản hồi","acceptedTime",item.acceptedTime,item.id,"time",isReadOnly)}
+                ${editableField("TG Tiếp cận","accessTime",item.accessTime,item.id,"time",isReadOnly)}
+                ${editableField("Ngày tiếp cận","accessDate",item.accessDate,item.id,"date",isReadOnly)}
+                ${editableField("Thời gian kết thúc","endTime",item.endTime,item.id,"time",isReadOnly)}
+                ${editableField("Ngày Kết thúc","endDate",item.endDate,item.id,"date",isReadOnly)}
+                ${editableSelect("Nhân viên kết thúc sự cố","closer",item.closer,item.id,settings.closers || [],"Chọn nhân viên",isReadOnly)}
+              </div>
             </div>
-            ${editableSelect("Hướng","direction",item.direction,item.id,["Trái tuyến","Phải tuyến"],"Chọn hướng",isReadOnly)}
-            ${editableSelect("Nhân viên Phát hiện & theo dõi sự cố","watcher",item.watcher,item.id,settings.watchers || [],"Chọn nhân viên",isReadOnly)}
-            ${editableField("Thời gian phát hiện","detectedTime",item.detectedTime,item.id,"time",isReadOnly)}
-            ${editableSelect("Đơn vị phối hợp","approachUnit",item.approachUnit,item.id,settings.approachUnits || [],"Chọn đơn vị",isReadOnly)}
-            ${editableField("TG TMC phát TB","reportedTime",item.reportedTime,item.id,"time",isReadOnly)}
-            ${editableField("TG đơn vị tiếp nhận/ phản hồi","acceptedTime",item.acceptedTime,item.id,"time",isReadOnly)}
-            ${editableField("TG Tiếp cận","accessTime",item.accessTime,item.id,"time",isReadOnly)}
-            ${editableField("Ngày tiếp cận","accessDate",item.accessDate,item.id,"date",isReadOnly)}
-            ${editableField("Thời gian kết thúc","endTime",item.endTime,item.id,"time",isReadOnly)}
-            ${editableField("Ngày Kết thúc","endDate",item.endDate,item.id,"date",isReadOnly)}
-            ${editableSelect("Nhân viên kết thúc sự cố","closer",item.closer,item.id,settings.closers || [],"Chọn nhân viên",isReadOnly)}
+          </div>
+
+          <div class="incident-photos-row">
             <div class="detail"><label>Ảnh sự cố</label><div class="image-preview">${photoHTML}</div>${completed && imgs.length ? `<div style="margin-top:8px"><button class="button button-primary button-small" type="button" data-save-incident-photos="${escapeHTML(item.id)}">Lưu ảnh về máy (${imgs.length})</button></div>` : ""}</div>
             ${isReadOnly ? "" : `<div class="detail">
               <label>Thêm ảnh sự cố (chọn nhiều ảnh)</label>
@@ -2818,6 +3077,10 @@
       </article>`;
     }
 async function cancelIncident(record, button = null) {
+  if (record && record.status === "done" && !isCurrentUserAdmin()) {
+    showToast("Chỉ tài khoản Admin mới có quyền xóa sự cố đã hoàn thành.");
+    return;
+  }
   if (button && button.dataset.confirming !== "true") {
     button.dataset.confirming = "true";
     button.dataset.originalText = button.textContent.trim();
@@ -5574,6 +5837,10 @@ async function cancelIncident(record, button = null) {
     }
 
     function navigate(page) {
+      if (page === "settings" && currentUser && !isCurrentUserAdmin()) {
+        showToast("Chỉ tài khoản Admin mới được phép truy cập mục Cài đặt.");
+        page = "dashboard";
+      }
       document.querySelectorAll(".page").forEach(section => {
         section.classList.toggle("active",section.id === `page-${page}`);
       });
@@ -5592,7 +5859,7 @@ async function cancelIncident(record, button = null) {
         settings:"Cài đặt"
       };
       document.getElementById("breadcrumb").textContent = titles[page] || titles.dashboard;
-      if (page === "settings") renderSettings();
+      if (page === "settings") { renderSettings(); if (typeof loadRbacUsers === "function") loadRbacUsers(); }
       if (page === "handover") renderHandover();
       if (page === "maintenance") {
         document.getElementById("mt-main-view").hidden = false;
@@ -7371,10 +7638,12 @@ async function cancelIncident(record, button = null) {
         if (unsubscribeSettings) unsubscribeSettings();
         if (unsubscribeSignLogs) unsubscribeSignLogs();
         if (unsubscribeDeviceLogs) unsubscribeDeviceLogs();
+        if (unsubscribeUserProfile) unsubscribeUserProfile();
         unsubscribeIncidents = null;
         unsubscribeSignLogs = null;
         unsubscribeDeviceLogs = null;
         unsubscribeSettings = null;
+        unsubscribeUserProfile = null;
         incidents = [];
         signLogs = [];
         deviceLogs = [];
@@ -7383,11 +7652,344 @@ async function cancelIncident(record, button = null) {
       }
 
       const email = user.email || "Người dùng";
-      document.getElementById("user-name").textContent = email;
-      document.getElementById("user-avatar").textContent = email.slice(0,1).toUpperCase();
+      currentUserProfile = loadCachedUserProfile(user.uid);
+      if (isPrimaryAdminEmail(email)) currentUserProfile.role = "admin";
+      else if (!currentUserProfile.role) currentUserProfile.role = "user";
+      renderUserProfileUI(email, currentUserProfile);
+      applyRolePermissionsUI();
+
+      if (unsubscribeUserProfile) { unsubscribeUserProfile(); unsubscribeUserProfile = null; }
+      const profileRef = db.collection("userProfiles").doc(user.uid);
+      profileRef.get().then(snap => {
+        if (!currentUser || currentUser.uid !== user.uid) return;
+        if (!snap.exists) {
+          const initRole = isPrimaryAdminEmail(email) ? "admin" : "user";
+          profileRef.set({
+            email,
+            displayName: currentUserProfile.displayName || "",
+            avatarDataUrl: currentUserProfile.avatarDataUrl || "",
+            role: initRole,
+            updatedAt: new Date().toISOString()
+          }, { merge: true }).catch(() => {});
+        } else {
+          const d = snap.data() || {};
+          const updates = {};
+          if (!d.email) updates.email = email;
+          if (isPrimaryAdminEmail(email) && d.role !== "admin") updates.role = "admin";
+          else if (!d.role) updates.role = "user";
+          if (Object.keys(updates).length) profileRef.set(updates, { merge: true }).catch(() => {});
+        }
+      }).catch(() => {});
+
+      unsubscribeUserProfile = profileRef.onSnapshot(snap => {
+        if (!currentUser || currentUser.uid !== user.uid) return;
+        const data = snap.exists ? (snap.data() || {}) : {};
+        const role = isPrimaryAdminEmail(email)
+          ? "admin"
+          : (data.role === "admin" ? "admin" : "user");
+        const prevRole = currentUserProfile.role;
+        currentUserProfile = {
+          displayName: String(data.displayName || currentUserProfile.displayName || "").trim(),
+          avatarDataUrl: data.avatarDataUrl !== undefined ? String(data.avatarDataUrl || "") : (currentUserProfile.avatarDataUrl || ""),
+          role
+        };
+        saveCachedUserProfile(user.uid, currentUserProfile);
+        renderUserProfileUI(email, currentUserProfile);
+        applyRolePermissionsUI();
+        if (prevRole !== role) renderAll();
+      }, () => {});
+
       document.getElementById("date").value = localDateISO();
       subscribeToFirestore();
     });
+
+    const PRIMARY_ADMIN_EMAIL = "admin@tmc.vn";
+    let unsubscribeUserProfile = null;
+    let currentUserProfile = { displayName: "", avatarDataUrl: "", role: "user" };
+    let pendingAvatarDataUrl = "";
+
+    function isPrimaryAdminEmail(email) {
+      return String(email || "").trim().toLowerCase() === PRIMARY_ADMIN_EMAIL;
+    }
+    function isCurrentUserAdmin() {
+      if (!currentUser) return false;
+      if (isPrimaryAdminEmail(currentUser.email)) return true;
+      return currentUserProfile && currentUserProfile.role === "admin";
+    }
+    function applyRolePermissionsUI() {
+      const admin = isCurrentUserAdmin();
+      const settingsBtn = document.querySelector('.nav button[data-page="settings"]');
+      if (settingsBtn) settingsBtn.hidden = !admin;
+      const roleBadge = document.getElementById("user-role-badge");
+      if (roleBadge) {
+        roleBadge.textContent = admin ? "Admin" : "User";
+        roleBadge.className = "role-badge " + (admin ? "admin" : "user");
+      }
+      if (!admin) {
+        const settingsPage = document.getElementById("page-settings");
+        if (settingsPage && settingsPage.classList.contains("active")) {
+          navigate("dashboard");
+        }
+      }
+    }
+    async function loadRbacUsers() {
+      const listEl = document.getElementById("rbac-users-list");
+      if (!listEl) return;
+      if (!isCurrentUserAdmin()) {
+        listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted)">Chỉ Admin mới xem được danh sách phân quyền.</div>`;
+        return;
+      }
+      try {
+        const snap = await db.collection("userProfiles").get();
+        const rows = [];
+        snap.forEach(doc => {
+          const d = doc.data() || {};
+          rows.push({
+            uid: doc.id,
+            email: String(d.email || "").trim(),
+            displayName: String(d.displayName || "").trim(),
+            avatarDataUrl: String(d.avatarDataUrl || ""),
+            role: isPrimaryAdminEmail(d.email) ? "admin" : (d.role === "admin" ? "admin" : "user")
+          });
+        });
+        rows.sort((a, b) => {
+          if (isPrimaryAdminEmail(a.email)) return -1;
+          if (isPrimaryAdminEmail(b.email)) return 1;
+          if (a.role !== b.role) return a.role === "admin" ? -1 : 1;
+          return (a.email || a.displayName).localeCompare(b.email || b.displayName);
+        });
+        if (!rows.length) {
+          listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted)">Chưa có tài khoản nào đăng nhập. Khi tài khoản mới đăng nhập, họ sẽ tự hiện ở đây để bạn cấp quyền.</div>`;
+          return;
+        }
+        listEl.innerHTML = rows.map(u => {
+          const isPrimary = isPrimaryAdminEmail(u.email);
+          const name = u.displayName || u.email || "Người dùng";
+          const initial = name.slice(0, 1).toUpperCase();
+          const avatarInner = u.avatarDataUrl
+            ? `<img src="${escapeHTML(u.avatarDataUrl)}" alt="Avatar">`
+            : escapeHTML(initial);
+          return `<div class="rbac-row">
+            <div class="rbac-user">
+              <div class="avatar">${avatarInner}</div>
+              <div class="rbac-meta">
+                <div class="rbac-name">${escapeHTML(name)} ${isPrimary ? `<span class="role-badge admin" style="margin-left:4px">Admin gốc</span>` : ""}</div>
+                <div class="rbac-email">${escapeHTML(u.email || u.uid)}</div>
+              </div>
+            </div>
+            <div class="rbac-controls">
+              ${isPrimary
+                ? `<span class="role-badge admin">Full quyền</span>`
+                : `<select class="filter-select" data-rbac-uid="${escapeHTML(u.uid)}" aria-label="Quyền tài khoản">
+                    <option value="user" ${u.role === "user" ? "selected" : ""}>User</option>
+                    <option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option>
+                  </select>`}
+            </div>
+          </div>`;
+        }).join("");
+        listEl.querySelectorAll("select[data-rbac-uid]").forEach(sel => {
+          sel.addEventListener("change", async () => {
+            const targetUid = sel.dataset.rbacUid;
+            const nextRole = sel.value === "admin" ? "admin" : "user";
+            sel.disabled = true;
+            try {
+              await db.collection("userProfiles").doc(targetUid).set({
+                role: nextRole,
+                updatedAt: new Date().toISOString()
+              }, { merge: true });
+              showToast(`Đã chuyển quyền tài khoản sang ${nextRole === "admin" ? "Admin" : "User"}.`);
+            } catch (err) {
+              showToast("Không cập nhật được quyền (kiểm tra Firestore Rules cho userProfiles).");
+              loadRbacUsers();
+            } finally {
+              sel.disabled = false;
+            }
+          });
+        });
+      } catch (err) {
+        listEl.innerHTML = `<div style="font-size:12.5px;color:#ef4444">Không tải được danh sách tài khoản. Hãy kiểm tra Firestore Rules cho collection <code>userProfiles</code>.</div>`;
+      }
+    }
+
+    function profileCacheKey(uid) { return "tmc_user_profile_" + String(uid || ""); }
+    function loadCachedUserProfile(uid) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(profileCacheKey(uid)) || "null");
+        if (raw && typeof raw === "object") {
+          return {
+            displayName: String(raw.displayName || "").trim(),
+            avatarDataUrl: String(raw.avatarDataUrl || ""),
+            role: raw.role === "admin" ? "admin" : "user"
+          };
+        }
+      } catch (_) {}
+      return { displayName: "", avatarDataUrl: "", role: "user" };
+    }
+    function saveCachedUserProfile(uid, profile) {
+      try { localStorage.setItem(profileCacheKey(uid), JSON.stringify(profile)); } catch (_) {}
+    }
+    function applyAvatarToEl(el, initialChar, avatarUrl) {
+      if (!el) return;
+      if (avatarUrl) {
+        el.innerHTML = `<img src="${escapeHTML(avatarUrl)}" alt="Avatar">`;
+      } else {
+        el.textContent = initialChar;
+      }
+    }
+    function renderUserProfileUI(email, profile) {
+      const display = (profile && profile.displayName) ? profile.displayName : email;
+      const initial = String(display || email || "U").trim().slice(0, 1).toUpperCase() || "U";
+      const avatarUrl = (profile && profile.avatarDataUrl) ? profile.avatarDataUrl : "";
+      const nameEl = document.getElementById("user-name");
+      const ddNameEl = document.getElementById("user-dropdown-name");
+      const ddEmailEl = document.getElementById("user-dropdown-email");
+      if (nameEl) nameEl.textContent = display;
+      if (ddNameEl) ddNameEl.textContent = display;
+      if (ddEmailEl) ddEmailEl.textContent = email;
+      applyAvatarToEl(document.getElementById("user-avatar"), initial, avatarUrl);
+      applyAvatarToEl(document.getElementById("user-dropdown-avatar"), initial, avatarUrl);
+    }
+
+    (function initAccountMenu() {
+      const wrap = document.getElementById("user-menu-wrap");
+      const trigger = document.getElementById("user-menu-trigger");
+      const dropdown = document.getElementById("user-dropdown");
+      const modal = document.getElementById("account-profile-modal");
+      const modalTitle = document.getElementById("account-modal-title");
+      const nameInput = document.getElementById("account-display-name-input");
+      const avatarPreview = document.getElementById("account-modal-avatar");
+      const avatarInput = document.getElementById("account-avatar-input");
+      const pickBtn = document.getElementById("account-avatar-pick-btn");
+      const resetBtn = document.getElementById("account-avatar-reset-btn");
+      const saveBtn = document.getElementById("account-modal-save");
+
+      function closeDropdown() {
+        if (dropdown) dropdown.hidden = true;
+        if (trigger) trigger.setAttribute("aria-expanded", "false");
+      }
+      function toggleDropdown() {
+        const nextOpen = dropdown.hidden;
+        dropdown.hidden = !nextOpen;
+        trigger.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+      }
+      function openProfileModal(focusMode) {
+        closeDropdown();
+        if (!currentUser) return;
+        const email = currentUser.email || "Người dùng";
+        pendingAvatarDataUrl = currentUserProfile.avatarDataUrl || "";
+        nameInput.value = currentUserProfile.displayName || "";
+        const initial = String(nameInput.value || email || "U").trim().slice(0, 1).toUpperCase() || "U";
+        applyAvatarToEl(avatarPreview, initial, pendingAvatarDataUrl);
+        modalTitle.textContent = focusMode === "avatar" ? "Đổi avatar tài khoản" : "Đặt tên tài khoản";
+        modal.hidden = false;
+        if (focusMode === "name") {
+          setTimeout(() => { nameInput.focus(); nameInput.select(); }, 30);
+        }
+      }
+      function closeProfileModal() {
+        modal.hidden = true;
+      }
+      function resizeAvatarToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Không đọc được file ảnh."));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("File ảnh không hợp lệ."));
+            img.onload = () => {
+              const size = 160;
+              const canvas = document.createElement("canvas");
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext("2d");
+              const minSide = Math.min(img.width, img.height);
+              const sx = (img.width - minSide) / 2;
+              const sy = (img.height - minSide) / 2;
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              resolve(canvas.toDataURL("image/jpeg", 0.84));
+            };
+            img.src = String(reader.result || "");
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (trigger) {
+        trigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleDropdown();
+        });
+      }
+      document.addEventListener("click", (e) => {
+        if (wrap && !wrap.contains(e.target)) closeDropdown();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDropdown();
+          if (modal && !modal.hidden) closeProfileModal();
+        }
+      });
+      document.getElementById("menu-edit-name").addEventListener("click", () => openProfileModal("name"));
+      document.getElementById("menu-edit-avatar").addEventListener("click", () => openProfileModal("avatar"));
+      document.getElementById("account-modal-close").addEventListener("click", closeProfileModal);
+      document.getElementById("account-modal-cancel").addEventListener("click", closeProfileModal);
+      const rbacRefreshBtn = document.getElementById("rbac-refresh-btn");
+      if (rbacRefreshBtn) rbacRefreshBtn.addEventListener("click", () => loadRbacUsers());
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeProfileModal(); });
+
+      pickBtn.addEventListener("click", () => avatarInput.click());
+      avatarInput.addEventListener("change", async () => {
+        const file = avatarInput.files && avatarInput.files[0];
+        if (!file) return;
+        try {
+          pendingAvatarDataUrl = await resizeAvatarToDataUrl(file);
+          const initial = String(nameInput.value || (currentUser && currentUser.email) || "U").trim().slice(0, 1).toUpperCase() || "U";
+          applyAvatarToEl(avatarPreview, initial, pendingAvatarDataUrl);
+        } catch (err) {
+          showToast(err.message || "Không xử lý được ảnh avatar.");
+        } finally {
+          avatarInput.value = "";
+        }
+      });
+      resetBtn.addEventListener("click", () => {
+        pendingAvatarDataUrl = "";
+        const initial = String(nameInput.value || (currentUser && currentUser.email) || "U").trim().slice(0, 1).toUpperCase() || "U";
+        applyAvatarToEl(avatarPreview, initial, "");
+      });
+      nameInput.addEventListener("input", () => {
+        if (!pendingAvatarDataUrl) {
+          const email = (currentUser && currentUser.email) || "U";
+          const initial = String(nameInput.value || email).trim().slice(0, 1).toUpperCase() || "U";
+          applyAvatarToEl(avatarPreview, initial, "");
+        }
+      });
+      saveBtn.addEventListener("click", async () => {
+        if (!currentUser) return;
+        const email = currentUser.email || "Người dùng";
+        const newProfile = {
+          displayName: String(nameInput.value || "").trim(),
+          avatarDataUrl: pendingAvatarDataUrl || "",
+          email,
+          updatedAt: new Date().toISOString()
+        };
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Đang lưu...";
+        try {
+          currentUserProfile = { displayName: newProfile.displayName, avatarDataUrl: newProfile.avatarDataUrl, role: currentUserProfile.role || "user" };
+          saveCachedUserProfile(currentUser.uid, currentUserProfile);
+          renderUserProfileUI(email, currentUserProfile);
+          await db.collection("userProfiles").doc(currentUser.uid).set(newProfile, { merge: true });
+          closeProfileModal();
+          showToast("Đã lưu thông tin tài khoản.");
+        } catch (err) {
+          closeProfileModal();
+          showToast("Đã lưu cục bộ (Firestore chưa cấp quyền userProfiles).");
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Lưu thay đổi";
+        }
+      });
+    })();
 
     (function initDashboardEnv() {
       const clockEl = document.getElementById("dash-live-clock");
@@ -7461,5 +8063,6 @@ async function cancelIncident(record, button = null) {
       setInterval(fetchWeather, 15 * 60 * 1000);
     })();
   </script>
+
 </body>
 </html>
