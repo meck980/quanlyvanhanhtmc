@@ -1053,7 +1053,6 @@
               <div class="form-grid">
                 <div class="field"><label for="route">Tuyến <span class="required">*</span></label><select class="field-select" id="route" name="route" required></select></div>
                 <div class="field"><label for="date">Ngày <span class="required">*</span></label><input class="field-input" type="date" id="date" name="date" required></div>
-                <div class="field"><label for="type">Loại sự cố <span class="required">*</span></label><select class="field-select" id="type" name="type" required></select></div>
                 <div class="field">
                   <label for="source-km">Nguồn phát hiện</label>
                   <div style="display:flex;gap:8px;align-items:center">
@@ -1068,11 +1067,12 @@
                 </div>
                 <div class="field"><label for="km">Lý trình sự cố <span class="required">*</span></label><input class="field-input" id="km" name="km" maxlength="80" placeholder="Tự động nhận diện từ nguồn phát hiện & hướng" readonly tabindex="-1" style="background:var(--surface-alt);cursor:default;font-weight:600"></div>
                 <div class="field"><label for="direction">Hướng <span class="required">*</span></label><select class="field-select" id="direction" name="direction" required><option value="">Chọn hướng</option><option>Trái tuyến</option><option>Phải tuyến</option></select></div>
-                <div class="field"><label for="watcher">Nhân viên Phát hiện & theo dõi sự cố</label><select class="field-select" id="watcher" name="watcher"></select></div>
-                <div class="field"><label for="detectedTime">Thời gian phát hiện <span class="required">*</span></label><div class="time24-wrap"><input class="field-input time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM (24h)" id="detectedTime" name="detectedTime" required><button class="time24-now" type="button" data-now-for="detectedTime" title="Điền giờ hiện tại">Hiện tại</button></div></div>
+                <div class="field"><label for="type">Loại sự cố <span class="required">*</span></label><select class="field-select" id="type" name="type" required></select></div>
                 <div class="field"><label for="eventCategory">Loại sự kiện / sự cố</label><select class="field-select" id="eventCategory" name="eventCategory"></select></div>
                 <div class="field"><label for="occupiedPosition">Vị trí chiếm dụng</label><select class="field-select" id="occupiedPosition" name="occupiedPosition"></select></div>
                 <div class="field"><label for="casualties">Thiệt hại về người</label><select class="field-select" id="casualties" name="casualties"></select></div>
+                <div class="field"><label for="watcher">Nhân viên Phát hiện & theo dõi sự cố</label><select class="field-select" id="watcher" name="watcher"></select></div>
+                <div class="field"><label for="detectedTime">Thời gian phát hiện <span class="required">*</span></label><div class="time24-wrap"><input class="field-input time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM (24h)" id="detectedTime" name="detectedTime" required><button class="time24-now" type="button" data-now-for="detectedTime" title="Điền giờ hiện tại">Hiện tại</button></div></div>
                 <div class="field full">
                   <label for="photo">Ảnh sự cố</label>
                   <div class="image-field">
