@@ -552,6 +552,61 @@
       background:var(--blue); border-color:var(--blue); color:#fff;
       box-shadow:0 4px 12px rgba(71,118,230,.28);
     }
+    .rd-list { display:flex; flex-direction:column; gap:10px; }
+    .rd-card {
+      display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+      padding:13px 16px; border-radius:12px; background:var(--surface); border:1px solid var(--line);
+      transition:border-color .15s, box-shadow .15s;
+    }
+    .rd-card:hover { border-color:color-mix(in srgb, var(--blue) 45%, var(--line)); }
+    .rd-card.is-online { border-left:4px solid #16a34a; }
+    .rd-card.is-offline { border-left:4px solid #ef4444; background:rgba(239,68,68,.04); }
+    .rd-card.is-unknown { border-left:4px solid var(--line); }
+    .rd-main { min-width:220px; flex:1; }
+    .rd-title-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .rd-name { font-size:14px; font-weight:750; color:var(--ink); }
+    .rd-type-badge {
+      display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px;
+      font-size:10.5px; font-weight:700; background:var(--surface-alt);
+      border:1px solid var(--line); color:var(--muted);
+    }
+    .rd-meta { margin-top:4px; font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 12px; }
+    .rd-meta a { color:var(--blue); text-decoration:none; word-break:break-all; }
+    .rd-meta a:hover { text-decoration:underline; }
+    .rd-status-badge {
+      display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px;
+      font-size:12px; font-weight:700; white-space:nowrap;
+    }
+    .rd-status-badge .rd-dot { width:8px; height:8px; border-radius:50%; }
+    .rd-status-badge.online { background:rgba(22,163,74,.14); color:#15803d; border:1px solid rgba(22,163,74,.32); }
+    .rd-status-badge.online .rd-dot { background:#16a34a; box-shadow:0 0 6px #16a34a; }
+    [data-theme="dark"] .rd-status-badge.online { color:#4ade80; }
+    .rd-status-badge.offline { background:rgba(239,68,68,.14); color:#dc2626; border:1px solid rgba(239,68,68,.35); }
+    .rd-status-badge.offline .rd-dot { background:#ef4444; box-shadow:0 0 6px #ef4444; }
+    [data-theme="dark"] .rd-status-badge.offline { color:#f87171; }
+    .rd-status-badge.checking { background:rgba(245,158,11,.14); color:#b45309; border:1px solid rgba(245,158,11,.35); }
+    .rd-status-badge.checking .rd-dot { background:#f59e0b; }
+    [data-theme="dark"] .rd-status-badge.checking { color:#fbbf24; }
+    .rd-status-badge.unknown { background:var(--surface-alt); color:var(--muted); border:1px solid var(--line); }
+    .rd-status-badge.unknown .rd-dot { background:var(--muted); }
+    .rd-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .rd-history {
+      width:100%; margin-top:6px; padding-top:8px; border-top:1px dashed var(--line);
+      font-size:12px; color:var(--muted);
+    }
+    .rd-history > summary {
+      cursor:pointer; font-weight:650; color:var(--ink); user-select:none;
+    }
+    .rd-history-list {
+      margin-top:8px; display:flex; flex-direction:column; gap:5px; max-height:180px; overflow-y:auto;
+    }
+    .rd-history-item {
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      padding:5px 9px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--line);
+      font-size:11.5px;
+    }
+    .rd-history-item.offline { border-left:3px solid #ef4444; }
+    .rd-history-item.online { border-left:3px solid #16a34a; }
     .dash-kpi-toolbar {
       display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
       margin:0 0 10px;
@@ -1256,6 +1311,7 @@
         <button data-page="handover"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg></span><span class="nav-text">Báo cáo giao ca</span></button>
         <button data-page="equipment"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="nav-text">Biển Báo &amp; Thiết bị</span></button>
         <button data-page="maintenance"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="nav-text">Duy Tu &amp; Bảo Dưỡng</span></button>
+        <button data-page="route-devices"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></span><span class="nav-text">Thiết bị trên tuyến</span></button>
       </nav>
       <nav class="nav nav-settings">
         <button data-page="settings"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="nav-text">Cài đặt</span></button>
@@ -1968,6 +2024,66 @@
           </div>
         </section>
 
+        <section class="page" id="page-route-devices">
+          <div class="page-heading">
+            <div>
+              <h1>Thiết bị trên tuyến</h1>
+              <p class="subtitle">Quản lý và kiểm tra trạng thái kết nối các Camera (FIX / PTZ / VDS) và Biển báo VMS trên tuyến.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="button button-secondary" type="button" id="rd-check-all-btn">Kiểm tra tất cả</button>
+              <button class="button button-primary" type="button" id="rd-toggle-form-btn">＋ &nbsp; Thêm thiết bị</button>
+            </div>
+          </div>
+
+          <div class="subtabs" id="rd-subtabs" style="margin-bottom:14px">
+            <button class="subtab-btn active" type="button" data-rd-tab="camera">Camera <span id="rd-tab-count-camera" style="opacity:.75">(0)</span></button>
+            <button class="subtab-btn" type="button" data-rd-tab="sign">Biển báo <span id="rd-tab-count-sign" style="opacity:.75">(0)</span></button>
+            <button class="subtab-btn" type="button" data-rd-tab="switch">Switch <span id="rd-tab-count-switch" style="opacity:.75">(0)</span></button>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span class="stat-label">Tổng thiết bị</span><span class="stat-icon">▦</span></div><div class="stat-value" id="rd-stat-total">0</div><div class="stat-note" id="rd-stat-note">Camera đã khai báo</div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-label">Đang kết nối</span><span class="stat-icon green">✓</span></div><div class="stat-value" id="rd-stat-online">0</div><div class="stat-note">Hoạt động bình thường</div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-label">Mất kết nối</span><span class="stat-icon red">!</span></div><div class="stat-value" id="rd-stat-offline">0</div><div class="stat-note">Cần kiểm tra / xử lý</div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-label">Chưa kiểm tra</span><span class="stat-icon yellow">◷</span></div><div class="stat-value" id="rd-stat-unknown">0</div><div class="stat-note">Chưa có trạng thái mới</div></article>
+          </div>
+
+          <section class="panel" id="rd-form-panel" style="margin-bottom:14px" hidden>
+            <div class="section-title" id="rd-form-title" style="margin-bottom:10px">Thêm Camera / Biển báo / Switch trên tuyến</div>
+            <form id="rd-form">
+              <div class="form-grid">
+                <div class="field"><label for="rd-name">Tên thiết bị <span class="required">*</span></label><input class="field-input" id="rd-name" type="text" placeholder="Ví dụ: PTZ KM414+900" required></div>
+                <div class="field"><label for="rd-type">Loại thiết bị <span class="required">*</span></label><select class="field-select" id="rd-type" required><option value="Camera FIX">Camera FIX</option><option value="Camera PTZ">Camera PTZ</option><option value="Camera VDS">Camera VDS</option><option value="Biển báo VMS">Biển báo VMS</option><option value="Switch">Switch</option><option value="Khác">Khác</option></select></div>
+                <div class="field"><label for="rd-route">Tuyến</label><select class="field-select" id="rd-route"></select></div>
+                <div class="field"><label for="rd-km">Lý trình</label><input class="field-input" id="rd-km" type="text" placeholder="Ví dụ: KM414+900 PT"></div>
+                <div class="field full"><label for="rd-endpoint">Địa chỉ IP / URL kiểm tra kết nối</label><input class="field-input" id="rd-endpoint" type="text" placeholder="Ví dụ: http://192.168.1.50 hoặc https://camera.example.com/status"></div>
+                <div class="field full"><label for="rd-note">Ghi chú</label><input class="field-input" id="rd-note" type="text" placeholder="Vị trí lắp đặt, lưu ý kỹ thuật..."></div>
+              </div>
+              <div class="form-actions">
+                <button class="button button-secondary" type="button" id="rd-cancel-btn">Đóng</button>
+                <button class="button button-primary" type="submit" id="rd-submit-btn">Lưu thiết bị</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel" style="margin-bottom:13px">
+            <div class="panel-heading" style="margin:0">
+              <div><div class="section-title">Danh sách thiết bị</div><div class="section-subtitle" id="rd-count">0 thiết bị</div></div>
+              <div class="toolbar">
+                <input class="search-input" id="rd-search" type="search" placeholder="Tìm tên, lý trình, IP...">
+                <select class="filter-select" id="rd-filter-route"><option value="all">Tất cả tuyến</option></select>
+                <select class="filter-select" id="rd-filter-type"><option value="all">Tất cả loại</option><option value="Camera FIX">Camera FIX</option><option value="Camera PTZ">Camera PTZ</option><option value="Camera VDS">Camera VDS</option><option value="Biển báo VMS">Biển báo VMS</option><option value="Switch">Switch</option><option value="Khác">Khác</option></select>
+                <select class="filter-select" id="rd-filter-status"><option value="all">Tất cả trạng thái</option><option value="online">Đang kết nối</option><option value="offline">Mất kết nối</option><option value="unknown">Chưa kiểm tra</option></select>
+              </div>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Lưu ý: Kiểm tra tự động qua trình duyệt hoạt động tốt với đường dẫn HTTP/HTTPS trong cùng mạng. Với IP nội bộ hoặc luồng RTSP bị chặn CORS, bạn có thể bấm trực tiếp <strong>Đặt Online / Báo mất KN</strong> để cập nhật đồng bộ cho cả ca trực.</div>
+          </section>
+
+          <div class="rd-list" id="rd-list"></div>
+          <div class="empty-state" id="rd-empty" hidden>Chưa có thiết bị phù hợp. Bấm <strong>＋ Thêm thiết bị</strong> để khai báo Camera hoặc Biển báo trên tuyến.</div>
+        </section>
+
         <section class="page" id="page-settings">
           <div class="page-heading"><div><h1>Cài đặt</h1><p class="subtitle">Tùy chỉnh giao diện trang web và danh sách đồng bộ cho dự án.</p></div></div>
           <section class="panel" id="rbac-panel" style="margin-bottom:16px">
@@ -2209,6 +2325,7 @@
     }
     let unsubscribeSettings = null;
     const openRecordIds = new Set();
+const editingDoneIds = new Set();
 
     function createdTimeMillis(item) {
   const value = item.createdAt;
@@ -3182,8 +3299,9 @@
         ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${imgs.map((u, idx) => `<a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(thumbs[idx] || u)}" alt="Ảnh sự cố" style="max-height:105px;max-width:150px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"></a>`).join("")}</div>`
         : `<span class="image-hint">Chưa có ảnh</span>`;
 
-      const isOpen = openRecordIds.has(item.id) ? "open" : "";
-      const isReadOnly = Boolean(completed || item.status === "done");
+      const isEditingDone = Boolean(completed && editingDoneIds.has(item.id));
+      const isOpen = (openRecordIds.has(item.id) || isEditingDone) ? "open" : "";
+      const isReadOnly = Boolean(completed && !isEditingDone);
       const rawSource = String(item.source || "").trim();
       const sourceCamMatch = rawSource.match(/^(FIX|PTZ|VDS)[\s:-]*(.*)$/i);
       const sourceCamType = sourceCamMatch ? sourceCamMatch[1].toUpperCase() : "";
@@ -3198,11 +3316,18 @@
             <div class="incident-account-meta">
               <span>Tài khoản tạo: <strong>${escapeHTML(resolveAccountLabel(item.createdBy, item.createdByName, item.createdByEmail))}</strong></span>
               ${completed ? `<span>Tài khoản kết thúc: <strong>${escapeHTML(resolveAccountLabel(item.finishedBy, item.finishedByName, item.finishedByEmail))}</strong></span>` : ""}
+              ${(completed && (item.updatedByName || item.updatedByEmail)) ? `<span>Sửa gần nhất: <strong>${escapeHTML(resolveAccountLabel(item.updatedBy, item.updatedByName, item.updatedByEmail))}</strong></span>` : ""}
             </div>
           </div>
           <div class="incident-actions">
             ${statusBadge(item.status)}
             ${completed ? `
+              ${isEditingDone ? `
+                <button class="button button-success button-small" type="button" data-save-done-id="${escapeHTML(item.id)}">✓ Lưu &amp; cập nhật Drive</button>
+                <button class="button button-secondary button-small" type="button" data-cancel-edit-done-id="${escapeHTML(item.id)}">Hủy sửa</button>
+              ` : `
+                <button class="button button-secondary button-small" type="button" data-edit-done-id="${escapeHTML(item.id)}">Sửa sự cố</button>
+              `}
               ${imgs.length ? `<button class="button button-primary button-small" type="button" data-save-incident-photos="${escapeHTML(item.id)}">Lưu ảnh (${imgs.length})</button>` : ""}
               ${isCurrentUserAdmin() ? `<button class="button button-danger button-small" type="button"
                 data-cancel-id="${escapeHTML(item.id)}">
@@ -3222,7 +3347,7 @@
         </div>
 
         <details class="incident-details" data-record-details="${escapeHTML(item.id)}" ${isOpen}>
-          <summary>${isReadOnly ? "Thông tin sự cố (chỉ xem)" : "Thông tin và chỉnh sửa sự cố"}</summary>
+          <summary>${isEditingDone ? "Đang chỉnh sửa sự cố (bấm Lưu &amp; cập nhật Drive để đồng bộ)" : (isReadOnly ? "Thông tin sự cố (chỉ xem)" : "Thông tin và chỉnh sửa sự cố")}</summary>
 
           <div class="incident-split">
             <div class="incident-split-pane left">
@@ -3287,6 +3412,10 @@
             <div class="detail"><label>TG xử lý (phút)</label><div class="detail-value">${calcDiffMinutes(item.detectedTime, item.endTime)}</div></div>
             <div class="detail"><label>${completed ? "Ngày & giờ kết thúc" : "Thời gian kết thúc"}</label><div class="detail-value">${formatDateTime(item.endDate,item.endTime)}</div></div>
           </div>
+          ${isEditingDone ? `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">
+            <button class="button button-secondary button-small" type="button" data-cancel-edit-done-id="${escapeHTML(item.id)}">Hủy sửa</button>
+            <button class="button button-success button-small" type="button" data-save-done-id="${escapeHTML(item.id)}">✓ Lưu &amp; cập nhật Drive</button>
+          </div>` : ""}
         </details>
       </article>`;
     }
@@ -3337,6 +3466,7 @@ async function cancelIncident(record, button = null) {
     }
 
     openRecordIds.delete(record.id);
+        editingDoneIds.delete(record.id);
     incidents = incidents.filter(item => item.id !== record.id);
     renderAll();
     showToast(record.status === "done" ? "Đã xóa sự cố." : "Đã hủy sự cố.");
@@ -3415,7 +3545,14 @@ async function cancelIncident(record, button = null) {
       container.querySelectorAll("[data-edit-id]").forEach(input => {
         input.addEventListener("change", async () => {
           const targetRec = incidents.find(x => x.id === input.dataset.editId);
-          if (targetRec && targetRec.status === "done") return;
+          if (targetRec && targetRec.status === "done") {
+            if (input.dataset.editKey === "direction") {
+              const card = input.closest(".incident-card");
+              const kmEl = card?.querySelector('[data-edit-key="km"]');
+              if (kmEl) kmEl.value = computeCardKm(card, kmEl.value || targetRec?.km || "");
+            }
+            return;
+          }
           if (input.dataset.editKey === "km") return;
           const patch = { [input.dataset.editKey]: input.value };
           if (input.dataset.editKey === "direction") {
@@ -3453,6 +3590,33 @@ async function cancelIncident(record, button = null) {
         button.addEventListener("click", async () => {
           const record = incidents.find(item => item.id === button.dataset.finishId);
           if (record) await finishIncident(record, button);
+        });
+      });
+
+      container.querySelectorAll("[data-edit-done-id]").forEach(button => {
+        button.addEventListener("click", () => {
+          const id = button.dataset.editDoneId;
+          if (!id) return;
+          editingDoneIds.add(id);
+          openRecordIds.add(id);
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll("[data-cancel-edit-done-id]").forEach(button => {
+        button.addEventListener("click", () => {
+          const id = button.dataset.cancelEditDoneId;
+          if (!id) return;
+          editingDoneIds.delete(id);
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll("[data-save-done-id]").forEach(button => {
+        button.addEventListener("click", async () => {
+          const record = incidents.find(item => item.id === button.dataset.saveDoneId);
+          const card = button.closest(".incident-card");
+          if (record && card) await saveEditedDoneIncident(record, card, button);
         });
       });
 
@@ -3878,7 +4042,7 @@ async function cancelIncident(record, button = null) {
       return d || t || "";
     }
 
-    async function syncIncidentLogToGoogleSheet(record, endDate = "", endTime = "") {
+    async function syncIncidentLogToGoogleSheet(record, endDate = "", endTime = "", isEdit = false) {
       const sheetUrl = String(settings.incidentLogSheetUrl || "").trim();
       const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
       if (!sheetUrl || !webhookUrl || !record) return false;
@@ -3886,6 +4050,7 @@ async function cancelIncident(record, button = null) {
       await callAppsScriptJson({
         action: "syncIncidentLog",
         sheetUrl,
+        isEdit: Boolean(isEdit),
         id: record.id,
         date: formatDateVN(baseDate),
         route: record.route || "",
@@ -3907,9 +4072,10 @@ async function cancelIncident(record, button = null) {
       return true;
     }
 
-    async function pushIncidentToGoogleSheet(record, endDate, endTime) {
+    async function pushIncidentToGoogleSheet(record, endDate, endTime, isEdit = false) {
       const payload = {
         targetSheet: "SUCO",
+        isEdit: Boolean(isEdit),
         id: record.id,
         route: record.route || "",
         date: formatDateVN(record.date),
@@ -3931,6 +4097,98 @@ async function cancelIncident(record, button = null) {
       };
 
       return await sendToGoogleSheet(payload);
+    }
+
+    async function saveEditedDoneIncident(record, card, button = null) {
+      const getVal = (key) => {
+        const el = card.querySelector(`[data-edit-id="${CSS.escape(record.id)}"][data-edit-key="${key}"]`);
+        return el ? el.value : (record[key] || "");
+      };
+      const camEl = card.querySelector(`[data-source-cam-id="${CSS.escape(record.id)}"]`);
+      const srcKmEl = card.querySelector(`[data-source-km-id="${CSS.escape(record.id)}"]`);
+      const noteEl = card.querySelector(`[data-note-id="${CSS.escape(record.id)}"]`);
+
+      const newSource = `${(camEl?.value || "").trim()}${(srcKmEl?.value || "").trim()}`;
+      const newDir = getVal("direction");
+      const rawSrcKm = (srcKmEl?.value || "").trim().replace(/^(FIX|PTZ|VDS)[\s:-]*/i, "").trim();
+      const baseKm = rawSrcKm || String(record.km || "").replace(/\s*(?:\((TT|PT)\)|(TT|PT))\s*$/i, "").trim();
+      const dirSuffix = newDir === "Trái tuyến" ? " TT" : newDir === "Phải tuyến" ? " PT" : "";
+      const newKm = baseKm ? `${baseKm}${dirSuffix}` : "";
+
+      const now = new Date();
+      const edUid = currentUser ? currentUser.uid : "";
+      const edEmail = currentUser ? (currentUser.email || "") : "";
+      const edName = (currentUserProfile && currentUserProfile.displayName) || edEmail;
+
+      const patch = {
+        route: getVal("route"),
+        date: getVal("date"),
+        source: newSource,
+        km: newKm,
+        direction: newDir,
+        type: getVal("type"),
+        watcher: getVal("watcher"),
+        detectedTime: getVal("detectedTime"),
+        approachUnit: getVal("approachUnit"),
+        reportedTime: getVal("reportedTime"),
+        acceptedTime: getVal("acceptedTime"),
+        accessTime: getVal("accessTime"),
+        accessDate: getVal("accessDate"),
+        endTime: getVal("endTime"),
+        endDate: getVal("endDate"),
+        closer: getVal("closer"),
+        note: noteEl ? noteEl.value : (record.note || ""),
+        updatedAt: now.toISOString(),
+        updatedBy: edUid,
+        updatedByEmail: edEmail,
+        updatedByName: edName
+      };
+
+      const allBtns = card.querySelectorAll(`[data-save-done-id="${CSS.escape(record.id)}"], [data-cancel-edit-done-id="${CSS.escape(record.id)}"]`);
+      allBtns.forEach(b => { b.disabled = true; });
+      if (button) button.textContent = "Đang lưu...";
+
+      try {
+        await updateIncident(record.id, patch);
+        const updatedRecord = { ...record, ...patch };
+        Object.assign(record, patch);
+        editingDoneIds.delete(record.id);
+        renderAll();
+
+        let pushedToSheet = false;
+        let pushedToLogSheet = false;
+        try {
+          pushedToSheet = await pushIncidentToGoogleSheet(updatedRecord, updatedRecord.endDate, updatedRecord.endTime, true);
+        } catch (sheetError) {
+          console.error("Lỗi cập nhật Google Sheets:", sheetError);
+          showConnectionError("Đã lưu sửa đổi trên web, nhưng lỗi cập nhật Google Sheets: " + (sheetError.message || "Không xác định"));
+          return;
+        }
+        try {
+          pushedToLogSheet = await syncIncidentLogToGoogleSheet(updatedRecord, updatedRecord.endDate, updatedRecord.endTime, true);
+        } catch (logErr) {
+          console.error("Lỗi cập nhật Nhật ký sự cố điện tử:", logErr);
+          showConnectionError("Đã cập nhật sheet sự cố chính, nhưng lỗi cập nhật Nhật ký sự cố điện tử: " + (logErr.message || "Không xác định"));
+          return;
+        }
+
+        showConnectionError("");
+        if (pushedToSheet && pushedToLogSheet) {
+          showToast("Đã lưu sửa đổi và cập nhật lên cả 2 file Google Sheets / Drive.");
+        } else if (pushedToSheet) {
+          showToast("Đã lưu sửa đổi và cập nhật lên Google Sheets / Drive.");
+        } else if (pushedToLogSheet) {
+          showToast("Đã lưu sửa đổi và cập nhật lên Nhật ký sự cố điện tử.");
+        } else {
+          showToast("Đã lưu sửa đổi trên web (chưa lưu URL Google Sheets trong Cài đặt).");
+        }
+      } catch (error) {
+        console.error(error);
+        showConnectionError("Không thể lưu chỉnh sửa sự cố. Kiểm tra kết nối và Firestore Rules.");
+      } finally {
+        allBtns.forEach(b => { if (b.isConnected) b.disabled = false; });
+        if (button && button.isConnected) button.textContent = "✓ Lưu & cập nhật Drive";
+      }
     }
 
     async function finishIncident(record, button = null) {
@@ -6091,9 +6349,11 @@ async function cancelIncident(record, button = null) {
         handover:"Báo cáo giao ca",
         equipment:"Biển Báo & Thiết bị",
         maintenance:"Duy Tu & Bảo Dưỡng",
+        "route-devices":"Thiết bị trên tuyến",
         settings:"Cài đặt"
       };
       document.getElementById("breadcrumb").textContent = titles[page] || titles.dashboard;
+      if (page === "route-devices" && typeof renderRouteDevices === "function") renderRouteDevices();
       if (page === "settings") { renderSettings(); if (typeof loadRbacUsers === "function") loadRbacUsers(); }
       if (page === "handover") renderHandover();
       if (page === "maintenance") {
@@ -6107,7 +6367,26 @@ async function cancelIncident(record, button = null) {
       window.scrollTo({ top:0, behavior:"smooth" });
     }
 
+    let routeDevices = [];
+    let unsubscribeRouteDevices = null;
+    let rdCheckingIds = new Set();
+    let activeRdTab = "camera";
+
+    function subscribeRouteDevices() {
+      if (!currentUser || unsubscribeRouteDevices) return;
+      unsubscribeRouteDevices = db.collection("routeDevices").onSnapshot(snap => {
+        const list = [];
+        snap.forEach(doc => list.push({ id: doc.id, ...(doc.data() || {}) }));
+        list.sort((a, b) => String(a.route || "").localeCompare(String(b.route || "")) || String(a.km || a.name || "").localeCompare(String(b.km || b.name || "")));
+        routeDevices = list;
+        if (typeof renderRouteDevices === "function") renderRouteDevices();
+      }, err => {
+        console.warn("Không đọc được routeDevices:", err);
+      });
+    }
+
     function subscribeToFirestore() {
+      subscribeRouteDevices();
       if (unsubscribeIncidents) unsubscribeIncidents();
       if (unsubscribeSignLogs) unsubscribeSignLogs();
       if (unsubscribeDeviceLogs) unsubscribeDeviceLogs();
@@ -7892,6 +8171,9 @@ async function cancelIncident(record, button = null) {
         if (unsubscribeRbacProfiles) unsubscribeRbacProfiles();
         if (unsubscribeRbacAssigned) unsubscribeRbacAssigned();
         if (unsubscribeAllProfilesLookup) unsubscribeAllProfilesLookup();
+        if (unsubscribeRouteDevices) unsubscribeRouteDevices();
+        unsubscribeRouteDevices = null;
+        routeDevices = [];
         unsubscribeAllProfilesLookup = null;
         allUserProfilesByUid = {};
         unsubscribeIncidents = null;
@@ -8778,6 +9060,361 @@ async function cancelIncident(record, button = null) {
         }
       });
       mo.observe(document.body, { childList: true, subtree: true });
+    })();
+
+    // === Thiết bị trên tuyến (Kiểm tra kết nối Camera / Biển báo VMS) ===
+    function formatOutageDuration(sec) {
+      if (sec === null || sec === undefined || Number.isNaN(Number(sec))) return "";
+      const s = Math.max(0, Math.round(Number(sec)));
+      if (s < 60) return `${s} giây`;
+      const m = Math.floor(s / 60);
+      const remS = s % 60;
+      if (m < 60) return remS ? `${m} phút ${remS} giây` : `${m} phút`;
+      const h = Math.floor(m / 60);
+      const remM = m % 60;
+      return remM ? `${h} giờ ${remM} phút` : `${h} giờ`;
+    }
+
+    function formatRdTime(iso) {
+      if (!iso) return "Chưa kiểm tra";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mo = String(d.getMonth() + 1).padStart(2, "0");
+      return `${hh}:${mm}:${ss} · ${dd}/${mo}/${d.getFullYear()}`;
+    }
+
+    function renderRouteDevices() {
+      const routeSel = document.getElementById("rd-route");
+      const filterRouteSel = document.getElementById("rd-filter-route");
+      const routes = (settings && Array.isArray(settings.routes)) ? settings.routes : [];
+      if (routeSel) {
+        const prev = routeSel.value;
+        routeSel.innerHTML = `<option value="">Chọn tuyến</option>` + routes.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join("");
+        if (prev && routes.includes(prev)) routeSel.value = prev;
+      }
+      if (filterRouteSel) {
+        const prev = filterRouteSel.value || "all";
+        const allRoutes = Array.from(new Set([...routes, ...routeDevices.map(d => d.route).filter(Boolean)]));
+        filterRouteSel.innerHTML = `<option value="all">Tất cả tuyến</option>` + allRoutes.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join("");
+        filterRouteSel.value = allRoutes.includes(prev) ? prev : "all";
+      }
+
+      const getDeviceTab = (dev) => {
+        const t = String((dev && dev.type) || "").toLowerCase();
+        if (t.includes("switch")) return "switch";
+        if (t.includes("biển báo") || t.includes("vms")) return "sign";
+        return "camera";
+      };
+      const camCount = routeDevices.filter(d => getDeviceTab(d) === "camera").length;
+      const signCount = routeDevices.filter(d => getDeviceTab(d) === "sign").length;
+      const switchCount = routeDevices.filter(d => getDeviceTab(d) === "switch").length;
+      const cCam = document.getElementById("rd-tab-count-camera");
+      const cSign = document.getElementById("rd-tab-count-sign");
+      const cSw = document.getElementById("rd-tab-count-switch");
+      if (cCam) cCam.textContent = `(${camCount})`;
+      if (cSign) cSign.textContent = `(${signCount})`;
+      if (cSw) cSw.textContent = `(${switchCount})`;
+
+      const tabDevices = routeDevices.filter(d => getDeviceTab(d) === activeRdTab);
+      const total = tabDevices.length;
+      const onlineCount = tabDevices.filter(d => d.connStatus === "online").length;
+      const offlineCount = tabDevices.filter(d => d.connStatus === "offline").length;
+      const unknownCount = total - onlineCount - offlineCount;
+      const stTotal = document.getElementById("rd-stat-total");
+      const stOnline = document.getElementById("rd-stat-online");
+      const stOffline = document.getElementById("rd-stat-offline");
+      const stUnknown = document.getElementById("rd-stat-unknown");
+      const stNote = document.getElementById("rd-stat-note");
+      if (stTotal) stTotal.textContent = total;
+      if (stOnline) stOnline.textContent = onlineCount;
+      if (stOffline) stOffline.textContent = offlineCount;
+      if (stUnknown) stUnknown.textContent = unknownCount;
+      if (stNote) {
+        stNote.textContent = activeRdTab === "camera"
+          ? "Camera đã khai báo"
+          : (activeRdTab === "sign" ? "Biển báo VMS đã khai báo" : "Switch đã khai báo");
+      }
+
+      const q = String((document.getElementById("rd-search") || {}).value || "").trim().toLowerCase();
+      const fRoute = (filterRouteSel || {}).value || "all";
+      const fType = ((document.getElementById("rd-filter-type") || {}).value) || "all";
+      const fStatus = ((document.getElementById("rd-filter-status") || {}).value) || "all";
+
+      const filtered = tabDevices.filter(d => {
+        if (fRoute !== "all" && d.route !== fRoute) return false;
+        if (fType !== "all" && d.type !== fType) return false;
+        const st = d.connStatus === "online" ? "online" : (d.connStatus === "offline" ? "offline" : "unknown");
+        if (fStatus !== "all" && st !== fStatus) return false;
+        if (q) {
+          const hay = [d.name, d.type, d.route, d.km, d.endpoint, d.note].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const countEl = document.getElementById("rd-count");
+      const listEl = document.getElementById("rd-list");
+      const emptyEl = document.getElementById("rd-empty");
+      if (countEl) countEl.textContent = `${filtered.length} thiết bị`;
+      if (!listEl) return;
+
+      listEl.innerHTML = filtered.map(d => {
+        const isChecking = rdCheckingIds.has(d.id);
+        const st = isChecking ? "checking" : (d.connStatus === "online" ? "online" : (d.connStatus === "offline" ? "offline" : "unknown"));
+        const cardCls = st === "online" ? "is-online" : (st === "offline" ? "is-offline" : "is-unknown");
+        const stLabel = isChecking
+          ? "Đang kiểm tra..."
+          : (st === "online"
+            ? `Đang kết nối${typeof d.latencyMs === "number" ? ` (${d.latencyMs} ms)` : ""}`
+            : (st === "offline" ? "Mất kết nối" : "Chưa kiểm tra"));
+        const ep = String(d.endpoint || "").trim();
+        const epHref = ep ? (/^https?:\/\//i.test(ep) ? ep : `http://${ep}`) : "";
+        return `<article class="rd-card ${cardCls}">
+          <div class="rd-main">
+            <div class="rd-title-row">
+              <span class="rd-name">${escapeHTML(d.name || "Thiết bị")}</span>
+              <span class="rd-type-badge">${escapeHTML(d.type || "Khác")}</span>
+              <span class="rd-status-badge ${st}"><span class="rd-dot"></span>${escapeHTML(stLabel)}</span>
+            </div>
+            <div class="rd-meta">
+              ${d.route ? `<span>Tuyến: <strong>${escapeHTML(d.route)}</strong></span>` : ""}
+              ${d.km ? `<span>Lý trình: <strong>${escapeHTML(d.km)}</strong></span>` : ""}
+              ${epHref ? `<span>Địa chỉ: <a href="${escapeHTML(epHref)}" target="_blank" rel="noopener noreferrer">${escapeHTML(ep)}</a></span>` : `<span>Chưa nhập IP/URL</span>`}
+              <span>Cập nhật: ${escapeHTML(formatRdTime(d.lastCheckedAt))}</span>
+            </div>
+            <div class="rd-meta" style="margin-top:5px">
+              ${d.lastOfflineAt ? `<span style="color:#ef4444">Mất KN gần nhất: <strong>${escapeHTML(formatRdTime(d.lastOfflineAt))}</strong></span>` : ""}
+              ${d.lastOnlineAt ? `<span style="color:#16a34a">Có lại gần nhất: <strong>${escapeHTML(formatRdTime(d.lastOnlineAt))}</strong>${d.lastOutageSec !== null && d.lastOutageSec !== undefined ? ` (gián đoạn ${escapeHTML(formatOutageDuration(d.lastOutageSec))})` : ""}</span>` : ""}
+            </div>
+            ${d.note ? `<div style="margin-top:4px;font-size:12px;color:var(--muted)">Ghi chú: ${escapeHTML(d.note)}</div>` : ""}
+          </div>
+          <div class="rd-actions">
+            ${epHref ? `<button class="button button-primary button-small" type="button" data-rd-check="${escapeHTML(d.id)}" ${isChecking ? "disabled" : ""}>Kiểm tra</button>` : ""}
+            <button class="button button-secondary button-small" type="button" data-rd-toggle="${escapeHTML(d.id)}" data-next-status="${st === "online" ? "offline" : "online"}">${st === "online" ? "Báo mất KN" : "Đặt Online"}</button>
+            <button class="button button-danger button-small" type="button" data-rd-delete="${escapeHTML(d.id)}">Xóa</button>
+          </div>
+          ${Array.isArray(d.connEvents) && d.connEvents.length ? `
+          <details class="rd-history">
+            <summary>Lịch sử mất / có kết nối (${d.connEvents.length})</summary>
+            <div class="rd-history-list">
+              ${d.connEvents.slice(0, 20).map(ev => {
+                const isOff = ev.status === "offline";
+                const src = ev.source === "manual" ? "Thủ công" : "Tự động";
+                const dur = (!isOff && ev.durationSec !== null && ev.durationSec !== undefined)
+                  ? ` · gián đoạn ${formatOutageDuration(ev.durationSec)}`
+                  : "";
+                return `<div class="rd-history-item ${isOff ? "offline" : "online"}">
+                  <span><strong>${isOff ? "Mất kết nối" : "Có kết nối lại"}</strong>${escapeHTML(dur)}</span>
+                  <span>${escapeHTML(formatRdTime(ev.at))} · ${src}</span>
+                </div>`;
+              }).join("")}
+            </div>
+          </details>` : ""}
+        </article>`;
+      }).join("");
+      if (emptyEl) emptyEl.hidden = filtered.length > 0;
+
+      listEl.querySelectorAll("[data-rd-check]").forEach(btn => {
+        btn.addEventListener("click", () => checkSingleRouteDevice(btn.dataset.rdCheck));
+      });
+      listEl.querySelectorAll("[data-rd-toggle]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.rdToggle;
+          const next = btn.dataset.nextStatus;
+          try {
+            const dev = routeDevices.find(x => x.id === id) || {};
+            const nowIso = new Date().toISOString();
+            const updates = {
+              connStatus: next,
+              latencyMs: null,
+              lastCheckedAt: nowIso,
+              lastChangedAt: nowIso,
+              lastCheckedBy: (currentUserProfile && currentUserProfile.displayName) || (currentUser && currentUser.email) || ""
+            };
+            const events = Array.isArray(dev.connEvents) ? dev.connEvents.slice() : [];
+            if (next === "offline") {
+              updates.lastOfflineAt = nowIso;
+              events.unshift({ status: "offline", at: nowIso, durationSec: null, source: "manual" });
+            } else {
+              updates.lastOnlineAt = nowIso;
+              let dur = null;
+              if (dev.connStatus === "offline" && dev.lastOfflineAt) {
+                const tOff = new Date(dev.lastOfflineAt).getTime();
+                if (!Number.isNaN(tOff)) {
+                  dur = Math.max(0, Math.round((new Date(nowIso).getTime() - tOff) / 1000));
+                  updates.lastOutageSec = dur;
+                }
+              }
+              events.unshift({ status: "online", at: nowIso, durationSec: dur, source: "manual" });
+            }
+            updates.connEvents = events.slice(0, 20);
+            await db.collection("routeDevices").doc(id).set(updates, { merge: true });
+            showToast(next === "online" ? "Đã cập nhật: Đang kết nối." : "Đã cập nhật: Mất kết nối.");
+          } catch (err) {
+            showToast("Không cập nhật được trạng thái (kiểm tra Firestore Rules cho routeDevices).");
+          }
+        });
+      });
+      listEl.querySelectorAll("[data-rd-delete]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.rdDelete;
+          if (btn.dataset.confirming !== "true") {
+            btn.dataset.confirming = "true";
+            btn.textContent = "Xác nhận?";
+            clearTimeout(Number(btn.dataset.confirmTimer || 0));
+            btn.dataset.confirmTimer = String(setTimeout(() => {
+              if (btn.isConnected && btn.dataset.confirming === "true") {
+                btn.dataset.confirming = "";
+                btn.textContent = "Xóa";
+              }
+            }, 4000));
+            return;
+          }
+          try {
+            await db.collection("routeDevices").doc(id).delete();
+            showToast("Đã xóa thiết bị khỏi danh sách.");
+          } catch (err) {
+            showToast("Không xóa được thiết bị.");
+          }
+        });
+      });
+    }
+
+    async function checkSingleRouteDevice(id) {
+      const dev = routeDevices.find(d => d.id === id);
+      if (!dev || !dev.endpoint) return;
+      const raw = String(dev.endpoint).trim();
+      const url = /^https?:\/\//i.test(raw) ? raw : `http://${raw}`;
+      rdCheckingIds.add(id);
+      renderRouteDevices();
+      const t0 = performance.now();
+      let status = "offline";
+      let latencyMs = null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      try {
+        await fetch(url, { mode: "no-cors", cache: "no-store", signal: controller.signal });
+        status = "online";
+        latencyMs = Math.max(1, Math.round(performance.now() - t0));
+      } catch (_) {
+        status = "offline";
+      } finally {
+        clearTimeout(timer);
+        rdCheckingIds.delete(id);
+      }
+      try {
+        await db.collection("routeDevices").doc(id).set({
+          connStatus: status,
+          latencyMs,
+          lastCheckedAt: new Date().toISOString(),
+          lastCheckedBy: (currentUserProfile && currentUserProfile.displayName) || (currentUser && currentUser.email) || ""
+        }, { merge: true });
+      } catch (_) {}
+      renderRouteDevices();
+    }
+
+    (function initRouteDevicesUI() {
+      const formPanel = document.getElementById("rd-form-panel");
+      const toggleBtn = document.getElementById("rd-toggle-form-btn");
+      const cancelBtn = document.getElementById("rd-cancel-btn");
+      const form = document.getElementById("rd-form");
+      const checkAllBtn = document.getElementById("rd-check-all-btn");
+
+      if (toggleBtn && formPanel) {
+        toggleBtn.addEventListener("click", () => {
+          formPanel.hidden = !formPanel.hidden;
+          if (!formPanel.hidden) {
+            const typeSel = document.getElementById("rd-type");
+            if (typeSel) {
+              typeSel.value = activeRdTab === "switch" ? "Switch" : (activeRdTab === "sign" ? "Biển báo VMS" : "Camera FIX");
+            }
+            renderRouteDevices();
+            const nameEl = document.getElementById("rd-name");
+            if (nameEl) nameEl.focus();
+          }
+        });
+      }
+      if (cancelBtn && formPanel) {
+        cancelBtn.addEventListener("click", () => { formPanel.hidden = true; });
+      }
+      if (form) {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!currentUser) return;
+          const name = String(document.getElementById("rd-name").value || "").trim();
+          if (!name) return;
+          const payload = {
+            name,
+            type: String(document.getElementById("rd-type").value || "Camera FIX"),
+            route: String(document.getElementById("rd-route").value || ""),
+            km: String(document.getElementById("rd-km").value || "").trim(),
+            endpoint: String(document.getElementById("rd-endpoint").value || "").trim(),
+            note: String(document.getElementById("rd-note").value || "").trim(),
+            connStatus: "unknown",
+            latencyMs: null,
+            lastCheckedAt: "",
+            createdAt: new Date().toISOString(),
+            createdBy: currentUser.uid
+          };
+          const btn = document.getElementById("rd-submit-btn");
+          if (btn) { btn.disabled = true; btn.textContent = "Đang lưu..."; }
+          try {
+            await db.collection("routeDevices").add(payload);
+            form.reset();
+            if (formPanel) formPanel.hidden = true;
+            showToast("Đã thêm thiết bị trên tuyến.");
+          } catch (err) {
+            showToast("Không lưu được thiết bị (kiểm tra Firestore Rules cho routeDevices).");
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = "Lưu thiết bị"; }
+          }
+        });
+      }
+      if (checkAllBtn) {
+        checkAllBtn.addEventListener("click", async () => {
+          const targets = routeDevices.filter(d => {
+            const t = String(d.type || "").toLowerCase();
+            const tab = t.includes("switch") ? "switch" : ((t.includes("biển báo") || t.includes("vms")) ? "sign" : "camera");
+            return tab === activeRdTab && String(d.endpoint || "").trim() !== "";
+          });
+          if (!targets.length) {
+            showToast("Chưa có thiết bị nào có địa chỉ IP/URL để kiểm tra.");
+            return;
+          }
+          checkAllBtn.disabled = true;
+          checkAllBtn.textContent = `Đang kiểm tra (${targets.length})...`;
+          try {
+            await Promise.all(targets.map(d => checkSingleRouteDevice(d.id)));
+            showToast(`Đã kiểm tra xong ${targets.length} thiết bị.`);
+          } finally {
+            checkAllBtn.disabled = false;
+            checkAllBtn.textContent = "Kiểm tra tất cả";
+          }
+        });
+      }
+      document.querySelectorAll("#rd-subtabs [data-rd-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeRdTab = btn.dataset.rdTab || "camera";
+          document.querySelectorAll("#rd-subtabs [data-rd-tab]").forEach(b => b.classList.toggle("active", b === btn));
+          const typeFilter = document.getElementById("rd-filter-type");
+          if (typeFilter) typeFilter.value = "all";
+          const typeSel = document.getElementById("rd-type");
+          if (typeSel) {
+            typeSel.value = activeRdTab === "switch" ? "Switch" : (activeRdTab === "sign" ? "Biển báo VMS" : "Camera FIX");
+          }
+          renderRouteDevices();
+        });
+      });
+      ["rd-search", "rd-filter-route", "rd-filter-type", "rd-filter-status"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener(id === "rd-search" ? "input" : "change", renderRouteDevices);
+        }
+      });
     })();
   </script>
 
