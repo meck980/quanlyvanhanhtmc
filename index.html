@@ -795,6 +795,43 @@
       flex-direction:column;
       gap:12px;
       min-width:0;
+      padding:14px;
+      border-radius:12px;
+      border:1px solid var(--line);
+    }
+    .incident-split-pane.left {
+      background:rgba(71,118,230,.045);
+      border-color:rgba(71,118,230,.22);
+    }
+    .incident-split-pane.right {
+      background:rgba(22,163,74,.085);
+      border-color:rgba(22,163,74,.32);
+    }
+    [data-theme="dark"] .incident-split-pane.left {
+      background:rgba(59,130,246,.08);
+      border-color:rgba(96,165,250,.26);
+    }
+    [data-theme="dark"] .incident-split-pane.right {
+      background:rgba(34,197,94,.12);
+      border-color:rgba(74,222,128,.34);
+    }
+    .incident-split-pane.right .detail label {
+      color:#166534;
+      font-weight:650;
+    }
+    [data-theme="dark"] .incident-split-pane.right .detail label {
+      color:#bbf7d0;
+    }
+    .incident-split-pane.right .detail input,
+    .incident-split-pane.right .detail select {
+      background:var(--surface);
+      border-color:rgba(22,163,74,.30);
+    }
+    [data-theme="dark"] .incident-split-pane.right .detail input,
+    [data-theme="dark"] .incident-split-pane.right .detail select {
+      background:rgba(15,23,42,.55);
+      border-color:rgba(74,222,128,.32);
+      color:#f8fafc;
     }
     .incident-split-heading {
       display:flex;
@@ -807,13 +844,30 @@
       color:var(--blue);
       padding:6px 10px;
       border-radius:8px;
-      background:color-mix(in srgb, var(--blue) 9%, transparent);
+      background:color-mix(in srgb, var(--blue) 11%, transparent);
       border-left:3px solid var(--blue);
     }
     .incident-split-pane.right .incident-split-heading {
-      color:#22c55e;
-      background:rgba(34,197,94,.09);
-      border-left-color:#22c55e;
+      color:#15803d;
+      background:rgba(22,163,74,.14);
+      border-left-color:#16a34a;
+    }
+    [data-theme="dark"] .incident-split-pane.right .incident-split-heading {
+      color:#4ade80;
+      background:rgba(34,197,94,.18);
+      border-left-color:#4ade80;
+    }
+    .incident-account-meta {
+      margin-top:4px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px 12px;
+      font-size:11.5px;
+      color:var(--muted);
+    }
+    .incident-account-meta strong {
+      color:var(--ink);
+      font-weight:650;
     }
     .incident-split-divider {
       position:relative;
@@ -3141,6 +3195,10 @@
           <div>
             <div class="incident-title">${escapeHTML(item.route)} · ${escapeHTML(item.km)} · ${escapeHTML(item.type)}</div>
             <div class="incident-id">${escapeHTML(item.id)} · ${formatDate(item.date)} · ${escapeHTML(item.direction)}</div>
+            <div class="incident-account-meta">
+              <span>Tài khoản tạo: <strong>${escapeHTML(resolveAccountLabel(item.createdBy, item.createdByName, item.createdByEmail))}</strong></span>
+              ${completed ? `<span>Tài khoản kết thúc: <strong>${escapeHTML(resolveAccountLabel(item.finishedBy, item.finishedByName, item.finishedByEmail))}</strong></span>` : ""}
+            </div>
           </div>
           <div class="incident-actions">
             ${statusBadge(item.status)}
@@ -3887,16 +3945,25 @@ async function cancelIncident(record, button = null) {
 
       try {
         const finishedAt = now.toISOString();
+        const finUid = currentUser ? currentUser.uid : "";
+        const finEmail = currentUser ? (currentUser.email || "") : "";
+        const finName = (currentUserProfile && currentUserProfile.displayName) || finEmail;
         await updateIncident(record.id, {
           status:"done",
           endDate,
           endTime,
-          finishedAt
+          finishedAt,
+          finishedBy: finUid,
+          finishedByEmail: finEmail,
+          finishedByName: finName
         });
         record.status = "done";
         record.endDate = endDate;
         record.endTime = endTime;
         record.finishedAt = finishedAt;
+        record.finishedBy = finUid;
+        record.finishedByEmail = finEmail;
+        record.finishedByName = finName;
         renderAll();
 
         let pushedToSheet = false;
@@ -7239,7 +7306,9 @@ async function cancelIncident(record, button = null) {
         photoPublicId:"",
         status:"open",
         createdAt:new Date().toISOString(),
-        createdBy:currentUser.uid
+        createdBy:currentUser.uid,
+        createdByEmail:currentUser.email || "",
+        createdByName:(currentUserProfile && currentUserProfile.displayName) || currentUser.email || "" 
       };
 
       button.disabled = true;
@@ -7822,6 +7891,9 @@ async function cancelIncident(record, button = null) {
         if (unsubscribeUserProfile) unsubscribeUserProfile();
         if (unsubscribeRbacProfiles) unsubscribeRbacProfiles();
         if (unsubscribeRbacAssigned) unsubscribeRbacAssigned();
+        if (unsubscribeAllProfilesLookup) unsubscribeAllProfilesLookup();
+        unsubscribeAllProfilesLookup = null;
+        allUserProfilesByUid = {};
         unsubscribeIncidents = null;
         unsubscribeSignLogs = null;
         unsubscribeDeviceLogs = null;
@@ -7876,6 +7948,13 @@ async function cancelIncident(record, button = null) {
         }
       }).catch(() => {});
 
+      if (unsubscribeAllProfilesLookup) { unsubscribeAllProfilesLookup(); unsubscribeAllProfilesLookup = null; }
+      unsubscribeAllProfilesLookup = db.collection("userProfiles").onSnapshot(snap => {
+        const map = {};
+        snap.forEach(doc => { map[doc.id] = doc.data() || {}; });
+        allUserProfilesByUid = map;
+        renderAll();
+      }, () => {});
       unsubscribeUserProfile = profileRef.onSnapshot(snap => {
         if (!currentUser || currentUser.uid !== user.uid) return;
         const data = snap.exists ? (snap.data() || {}) : {};
@@ -7899,6 +7978,25 @@ async function cancelIncident(record, button = null) {
     });
 
     const PRIMARY_ADMIN_EMAIL = "admin@tmc.vn";
+    let allUserProfilesByUid = {};
+    let unsubscribeAllProfilesLookup = null;
+
+    function resolveAccountLabel(uid, savedName, savedEmail) {
+      if (uid && allUserProfilesByUid[uid]) {
+        const pn = String(allUserProfilesByUid[uid].displayName || "").trim();
+        if (pn) return pn;
+      }
+      const n = String(savedName || "").trim();
+      const e = String(savedEmail || "").trim();
+      if (n && n.toLowerCase() !== e.toLowerCase()) return n;
+      if (n) return n;
+      if (e) return e;
+      if (uid && allUserProfilesByUid[uid]) {
+        const pe = String(allUserProfilesByUid[uid].email || "").trim();
+        if (pe) return pe;
+      }
+      return "Chưa rõ";
+    }
     let unsubscribeUserProfile = null;
     let currentUserProfile = { displayName: "", avatarDataUrl: "", role: "user" };
     let pendingAvatarDataUrl = "";
