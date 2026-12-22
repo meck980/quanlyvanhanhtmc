@@ -541,6 +541,21 @@
     .rbac-name { font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .rbac-email { font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .rbac-controls { display:flex; align-items:center; gap:8px; }
+    .mine-toggle-btn {
+      height:36px; padding:0 12px; display:inline-flex; align-items:center; gap:6px;
+      border:1px solid var(--line); border-radius:10px; background:var(--surface-alt);
+      color:var(--ink); font-size:12.5px; font-weight:650; cursor:pointer; white-space:nowrap;
+      transition:all .16s ease;
+    }
+    .mine-toggle-btn:hover { border-color:var(--blue); color:var(--blue); }
+    .mine-toggle-btn.active {
+      background:var(--blue); border-color:var(--blue); color:#fff;
+      box-shadow:0 4px 12px rgba(71,118,230,.28);
+    }
+    .dash-kpi-toolbar {
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      margin:0 0 10px;
+    }
     .content { max-width:1500px; margin:auto; padding:28px 32px 48px; }
     .page { display:none; }
     .page.active { display:block; }
@@ -1083,6 +1098,77 @@
       .breadcrumb { font-size:11px; }
       .toast { left:12px; right:12px; bottom:12px; text-align:center; }
     }
+    /* Vietnamese custom date picker */
+    .vn-date-wrap {
+      position:relative; display:flex; align-items:center; width:100%; min-width:0;
+    }
+    .vn-date-wrap > input[type="date"] {
+      width:100%; color:transparent !important; caret-color:transparent; cursor:pointer;
+    }
+    .vn-date-wrap > input[type="date"]::-webkit-datetime-edit,
+    .vn-date-wrap > input[type="date"]::-webkit-calendar-picker-indicator {
+      opacity:0; pointer-events:none;
+    }
+    .vn-date-wrap > input[type="date"]:disabled { cursor:not-allowed; }
+    .vn-date-display {
+      position:absolute; left:12px; right:32px; top:50%; transform:translateY(-50%);
+      pointer-events:none; font-size:13px; color:var(--ink); white-space:nowrap;
+      overflow:hidden; text-overflow:ellipsis;
+    }
+    .vn-date-display.empty { color:var(--muted); }
+    .vn-date-wrap > input[type="date"]:disabled + .vn-date-display { opacity:.65; }
+    .vn-date-icon {
+      position:absolute; right:10px; top:50%; transform:translateY(-50%);
+      pointer-events:none; width:16px; height:16px; color:var(--muted);
+    }
+    .vn-cal-popup {
+      position:fixed; z-index:1500; width:276px; padding:12px;
+      background:var(--surface); color:var(--ink);
+      border:1px solid var(--line); border-radius:14px;
+      box-shadow:0 18px 42px rgba(0,0,0,.28); font-family:inherit;
+      user-select:none;
+    }
+    .vn-cal-popup[hidden] { display:none; }
+    .vn-cal-head {
+      display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px;
+    }
+    .vn-cal-selectors { display:flex; align-items:center; gap:4px; }
+    .vn-cal-selectors select {
+      height:28px; padding:0 6px; border-radius:7px; border:1px solid var(--line);
+      background:var(--surface-alt); color:var(--ink); font-size:12px; font-weight:700; cursor:pointer;
+    }
+    .vn-cal-nav { display:flex; gap:4px; }
+    .vn-cal-nav button {
+      width:28px; height:28px; border-radius:7px; border:1px solid var(--line);
+      background:var(--surface-alt); color:var(--ink); font-size:14px; font-weight:700;
+      cursor:pointer; display:grid; place-items:center; line-height:1;
+    }
+    .vn-cal-nav button:hover { border-color:var(--blue); color:var(--blue); }
+    .vn-cal-weekdays, .vn-cal-days {
+      display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; text-align:center;
+    }
+    .vn-cal-weekdays span {
+      font-size:11px; font-weight:700; color:var(--muted); padding:4px 0 6px;
+    }
+    .vn-cal-day {
+      height:32px; border:none; border-radius:8px; background:transparent;
+      color:var(--ink); font-size:12.5px; font-weight:600; cursor:pointer;
+      transition:background .12s, color .12s;
+    }
+    .vn-cal-day:hover { background:var(--surface-alt); color:var(--blue); }
+    .vn-cal-day.other { color:var(--muted); opacity:.48; }
+    .vn-cal-day.today { border:1.5px solid var(--blue); color:var(--blue); font-weight:750; }
+    .vn-cal-day.selected { background:var(--blue) !important; color:#fff !important; font-weight:750; }
+    .vn-cal-foot {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-top:8px; padding-top:8px; border-top:1px solid var(--line);
+    }
+    .vn-cal-foot button {
+      border:none; background:transparent; color:var(--blue); font-size:12.5px;
+      font-weight:700; padding:4px 8px; border-radius:7px; cursor:pointer;
+    }
+    .vn-cal-foot button:hover { background:var(--surface-alt); }
+    .vn-cal-foot button.clear { color:#ef4444; }
   </style>
 </head>
 <body>
@@ -1202,6 +1288,31 @@
             </div>
           </div>
 
+          <div class="dash-kpi-toolbar">
+            <div id="dash-kpi-label" style="font-size:12.5px;font-weight:650;color:var(--muted)">Thống kê sự cố: Tất cả thời gian</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <label for="dash-kpi-m" style="font-size:12px;font-weight:600;color:var(--muted)">Tháng:</label>
+              <select class="filter-select" id="dash-kpi-m" style="min-width:130px;height:36px">
+                <option value="all">Tất cả tháng</option>
+                <option value="01">Tháng 01</option>
+                <option value="02">Tháng 02</option>
+                <option value="03">Tháng 03</option>
+                <option value="04">Tháng 04</option>
+                <option value="05">Tháng 05</option>
+                <option value="06">Tháng 06</option>
+                <option value="07">Tháng 07</option>
+                <option value="08">Tháng 08</option>
+                <option value="09">Tháng 09</option>
+                <option value="10">Tháng 10</option>
+                <option value="11">Tháng 11</option>
+                <option value="12">Tháng 12</option>
+              </select>
+              <label for="dash-kpi-y" style="font-size:12px;font-weight:600;color:var(--muted)">Năm:</label>
+              <select class="filter-select" id="dash-kpi-y" style="min-width:120px;height:36px">
+                <option value="all">Tất cả năm</option>
+              </select>
+            </div>
+          </div>
           <div class="stats-grid">
             <article class="stat-card"><div class="stat-top"><span class="stat-label">Tổng sự cố</span><span class="stat-icon">▦</span></div><div class="stat-value" id="stat-total">0</div><div class="stat-note">Tất cả sự cố đã ghi nhận</div></article>
             <article class="stat-card"><div class="stat-top"><span class="stat-label">Chưa xử lý</span><span class="stat-icon red">◷</span></div><div class="stat-value" id="stat-open">0</div><div class="stat-note">Ưu tiên tiếp nhận</div></article>
@@ -1308,6 +1419,7 @@
                 <input class="search-input" id="active-search" type="search" placeholder="Tìm sự cố...">
                 <select class="filter-select" id="active-filter"><option value="all">Tất cả trạng thái</option><option value="open">Chưa xử lý</option><option value="progress">Đang xử lý</option></select>
                 <select class="filter-select" id="active-month"><option value="all">Tất cả các tháng</option></select>
+                <button class="mine-toggle-btn" id="active-mine-btn" type="button" aria-pressed="false">Sự cố của bản thân</button>
               </div>
             </div>
           </section>
@@ -1812,6 +1924,15 @@
               </div>
               <button class="button button-secondary button-small" type="button" id="rbac-refresh-btn">Làm mới</button>
             </div>
+            <form id="rbac-add-form" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px;align-items:center">
+              <input class="field-input" id="rbac-add-email" type="email" placeholder="Nhập email tài khoản mới (vd: nv1@tmc.vn)" style="flex:1;min-width:220px;height:36px" required>
+              <select class="filter-select" id="rbac-add-role" style="height:36px">
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+              </select>
+              <button class="button button-primary button-small" type="submit" style="height:36px">+ Thêm / Cấp quyền</button>
+            </form>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">Lưu ý: Tài khoản tạo ở <strong>Firebase Auth</strong> chưa tự có trong Firestore cho tới khi đăng nhập lần đầu. Bạn có thể nhập email ở trên để <strong>cấp quyền trước</strong>, hoặc thêm document trực tiếp vào <code>userProfiles</code> — danh sách tự cập nhật thời gian thực.</div>
             <div class="rbac-list" id="rbac-users-list">
               <div style="font-size:12.5px;color:var(--muted)">Đang tải danh sách tài khoản...</div>
             </div>
@@ -2749,7 +2870,42 @@
     }
 
     function renderDashboard() {
-      const visibleIncidents = incidents.filter(item => item.status !== "cancelled");
+      const allVisible = incidents.filter(item => item.status !== "cancelled");
+      const kpiM = document.getElementById("dash-kpi-m");
+      const kpiY = document.getElementById("dash-kpi-y");
+      if (kpiY) {
+        const prevY = kpiY.value || "all";
+        const yearSet = new Set([String(new Date().getFullYear())]);
+        allVisible.forEach(item => {
+          const ym = getIncidentMonth(item);
+          if (ym && ym.length >= 4) yearSet.add(ym.slice(0, 4));
+        });
+        const sortedYears = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+        kpiY.innerHTML = `<option value="all">Tất cả năm</option>` +
+          sortedYears.map(y => `<option value="${y}">Năm ${y}</option>`).join("");
+        kpiY.value = sortedYears.includes(prevY) ? prevY : "all";
+      }
+      const selM = kpiM ? (kpiM.value || "all") : "all";
+      const selY = kpiY ? (kpiY.value || "all") : "all";
+      const visibleIncidents = allVisible.filter(item => {
+        const ym = getIncidentMonth(item);
+        if (selY !== "all" && (!ym || ym.slice(0, 4) !== selY)) return false;
+        if (selM !== "all" && (!ym || ym.slice(5, 7) !== selM)) return false;
+        return true;
+      });
+      const kpiLabelEl = document.getElementById("dash-kpi-label");
+      if (kpiLabelEl) {
+        if (selM === "all" && selY === "all") {
+          kpiLabelEl.textContent = "Thống kê sự cố: Tất cả thời gian";
+        } else if (selM !== "all" && selY !== "all") {
+          kpiLabelEl.textContent = `Thống kê sự cố: Tháng ${selM}/${selY}`;
+        } else if (selM !== "all") {
+          kpiLabelEl.textContent = `Thống kê sự cố: Tháng ${selM} (tất cả năm)`;
+        } else {
+          kpiLabelEl.textContent = `Thống kê sự cố: Năm ${selY}`;
+        }
+      }
+
       const openCount = visibleIncidents.filter(item => item.status === "open").length;
       const progressCount = visibleIncidents.filter(item => item.status === "progress").length;
       const doneCount = visibleIncidents.filter(item => item.status === "done").length;
@@ -3803,6 +3959,13 @@ async function cancelIncident(record, button = null) {
       select.value = months.includes(previous) ? previous : "all";
     }
 
+    let activeMineOnly = false;
+
+    function getIncidentCreatedSortKey(item) {
+      if (item && item.createdAt) return String(item.createdAt);
+      return `${item && item.date ? item.date : ""}T${item && item.detectedTime ? item.detectedTime : "00:00"}`;
+    }
+
     function renderActive() {
       const activeItems = getActiveRecords();
       const monthSelect = document.getElementById("active-month");
@@ -3811,13 +3974,18 @@ async function cancelIncident(record, button = null) {
       const query = document.getElementById("active-search").value.trim();
       const status = document.getElementById("active-filter").value;
       const month = monthSelect.value;
+      const myUid = currentUser ? currentUser.uid : "";
       const records = activeItems
+        .filter(item => !activeMineOnly || (myUid && item.createdBy === myUid))
         .filter(item => status === "all" || item.status === status)
         .filter(item => month === "all" || getIncidentMonth(item) === month)
         .filter(item => searchMatches(item,query))
         .sort((a,b) => {
+          if (activeMineOnly) {
+            return getIncidentCreatedSortKey(b).localeCompare(getIncidentCreatedSortKey(a));
+          }
           if (a.status !== b.status) return a.status === "open" ? -1 : 1;
-          return String(b.date || "").localeCompare(String(a.date || ""));
+          return getIncidentCreatedSortKey(b).localeCompare(getIncidentCreatedSortKey(a));
         });
 
       document.getElementById("active-count").textContent = `${records.length} sự cố`;
@@ -6001,6 +6169,19 @@ async function cancelIncident(record, button = null) {
 
     document.getElementById("active-search").addEventListener("input",renderActive);
     document.getElementById("active-filter").addEventListener("change",renderActive);
+    const activeMineBtn = document.getElementById("active-mine-btn");
+    if (activeMineBtn) {
+      activeMineBtn.addEventListener("click", () => {
+        activeMineOnly = !activeMineOnly;
+        activeMineBtn.classList.toggle("active", activeMineOnly);
+        activeMineBtn.setAttribute("aria-pressed", activeMineOnly ? "true" : "false");
+        renderActive();
+      });
+    }
+    const dashKpiMSel = document.getElementById("dash-kpi-m");
+    const dashKpiYSel = document.getElementById("dash-kpi-y");
+    if (dashKpiMSel) dashKpiMSel.addEventListener("change", renderDashboard);
+    if (dashKpiYSel) dashKpiYSel.addEventListener("change", renderDashboard);
     document.getElementById("active-month").addEventListener("change",renderActive);
     document.getElementById("completed-search").addEventListener("input",renderCompleted);
     document.getElementById("completed-month").addEventListener("change",renderCompleted);
@@ -7639,11 +7820,15 @@ async function cancelIncident(record, button = null) {
         if (unsubscribeSignLogs) unsubscribeSignLogs();
         if (unsubscribeDeviceLogs) unsubscribeDeviceLogs();
         if (unsubscribeUserProfile) unsubscribeUserProfile();
+        if (unsubscribeRbacProfiles) unsubscribeRbacProfiles();
+        if (unsubscribeRbacAssigned) unsubscribeRbacAssigned();
         unsubscribeIncidents = null;
         unsubscribeSignLogs = null;
         unsubscribeDeviceLogs = null;
         unsubscribeSettings = null;
         unsubscribeUserProfile = null;
+        unsubscribeRbacProfiles = null;
+        unsubscribeRbacAssigned = null;
         incidents = [];
         signLogs = [];
         deviceLogs = [];
@@ -7663,14 +7848,24 @@ async function cancelIncident(record, button = null) {
       profileRef.get().then(snap => {
         if (!currentUser || currentUser.uid !== user.uid) return;
         if (!snap.exists) {
-          const initRole = isPrimaryAdminEmail(email) ? "admin" : "user";
-          profileRef.set({
-            email,
-            displayName: currentUserProfile.displayName || "",
-            avatarDataUrl: currentUserProfile.avatarDataUrl || "",
-            role: initRole,
-            updatedAt: new Date().toISOString()
-          }, { merge: true }).catch(() => {});
+          const emailKey = String(email || "").trim().toLowerCase();
+          const finalizeCreate = (assignedRole) => {
+            const initRole = isPrimaryAdminEmail(email) ? "admin" : (assignedRole === "admin" ? "admin" : "user");
+            profileRef.set({
+              email,
+              displayName: currentUserProfile.displayName || "",
+              avatarDataUrl: currentUserProfile.avatarDataUrl || "",
+              role: initRole,
+              updatedAt: new Date().toISOString()
+            }, { merge: true }).catch(() => {});
+          };
+          if (emailKey && !isPrimaryAdminEmail(email)) {
+            db.collection("roleAssignments").doc(emailKey).get()
+              .then(rSnap => finalizeCreate(rSnap.exists ? (rSnap.data() || {}).role : "user"))
+              .catch(() => finalizeCreate("user"));
+          } else {
+            finalizeCreate("admin");
+          }
         } else {
           const d = snap.data() || {};
           const updates = {};
@@ -7732,83 +7927,197 @@ async function cancelIncident(record, button = null) {
         }
       }
     }
-    async function loadRbacUsers() {
+    let unsubscribeRbacProfiles = null;
+    let unsubscribeRbacAssigned = null;
+    let rbacProfilesCache = [];
+    let rbacAssignedCache = [];
+
+    function renderRbacUsersList() {
       const listEl = document.getElementById("rbac-users-list");
       if (!listEl) return;
       if (!isCurrentUserAdmin()) {
         listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted)">Chỉ Admin mới xem được danh sách phân quyền.</div>`;
         return;
       }
-      try {
-        const snap = await db.collection("userProfiles").get();
-        const rows = [];
-        snap.forEach(doc => {
-          const d = doc.data() || {};
-          rows.push({
-            uid: doc.id,
-            email: String(d.email || "").trim(),
-            displayName: String(d.displayName || "").trim(),
-            avatarDataUrl: String(d.avatarDataUrl || ""),
-            role: isPrimaryAdminEmail(d.email) ? "admin" : (d.role === "admin" ? "admin" : "user")
-          });
+
+      const merged = new Map();
+      rbacProfilesCache.forEach(u => {
+        const key = String(u.email || u.uid).trim().toLowerCase();
+        merged.set(key, { ...u, pending: false });
+      });
+      rbacAssignedCache.forEach(a => {
+        const key = String(a.email || "").trim().toLowerCase();
+        if (!key || merged.has(key)) return;
+        merged.set(key, {
+          uid: "",
+          email: a.email,
+          displayName: "",
+          avatarDataUrl: "",
+          role: isPrimaryAdminEmail(a.email) ? "admin" : (a.role === "admin" ? "admin" : "user"),
+          pending: true
         });
-        rows.sort((a, b) => {
-          if (isPrimaryAdminEmail(a.email)) return -1;
-          if (isPrimaryAdminEmail(b.email)) return 1;
-          if (a.role !== b.role) return a.role === "admin" ? -1 : 1;
-          return (a.email || a.displayName).localeCompare(b.email || b.displayName);
-        });
-        if (!rows.length) {
-          listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted)">Chưa có tài khoản nào đăng nhập. Khi tài khoản mới đăng nhập, họ sẽ tự hiện ở đây để bạn cấp quyền.</div>`;
-          return;
-        }
-        listEl.innerHTML = rows.map(u => {
-          const isPrimary = isPrimaryAdminEmail(u.email);
-          const name = u.displayName || u.email || "Người dùng";
-          const initial = name.slice(0, 1).toUpperCase();
-          const avatarInner = u.avatarDataUrl
-            ? `<img src="${escapeHTML(u.avatarDataUrl)}" alt="Avatar">`
-            : escapeHTML(initial);
-          return `<div class="rbac-row">
-            <div class="rbac-user">
-              <div class="avatar">${avatarInner}</div>
-              <div class="rbac-meta">
-                <div class="rbac-name">${escapeHTML(name)} ${isPrimary ? `<span class="role-badge admin" style="margin-left:4px">Admin gốc</span>` : ""}</div>
-                <div class="rbac-email">${escapeHTML(u.email || u.uid)}</div>
-              </div>
+      });
+
+      const rows = Array.from(merged.values());
+      rows.sort((a, b) => {
+        if (isPrimaryAdminEmail(a.email)) return -1;
+        if (isPrimaryAdminEmail(b.email)) return 1;
+        if (a.pending !== b.pending) return a.pending ? 1 : -1;
+        if (a.role !== b.role) return a.role === "admin" ? -1 : 1;
+        return (a.email || a.displayName).localeCompare(b.email || b.displayName);
+      });
+
+      if (!rows.length) {
+        listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted)">Chưa có tài khoản nào. Bạn có thể nhập email ở ô phía trên để cấp quyền trước.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = rows.map(u => {
+        const isPrimary = isPrimaryAdminEmail(u.email);
+        const name = u.displayName || u.email || "Người dùng";
+        const initial = name.slice(0, 1).toUpperCase();
+        const avatarInner = u.avatarDataUrl
+          ? `<img src="${escapeHTML(u.avatarDataUrl)}" alt="Avatar">`
+          : escapeHTML(initial);
+        const emailLower = String(u.email || "").trim().toLowerCase();
+        return `<div class="rbac-row">
+          <div class="rbac-user">
+            <div class="avatar">${avatarInner}</div>
+            <div class="rbac-meta">
+              <div class="rbac-name">${escapeHTML(name)} ${isPrimary ? `<span class="role-badge admin" style="margin-left:4px">Admin gốc</span>` : ""} ${u.pending ? `<span class="role-badge user" style="margin-left:4px;opacity:.85">Chưa đăng nhập</span>` : ""}</div>
+              <div class="rbac-email">${escapeHTML(u.email || u.uid)}</div>
             </div>
-            <div class="rbac-controls">
-              ${isPrimary
-                ? `<span class="role-badge admin">Full quyền</span>`
-                : `<select class="filter-select" data-rbac-uid="${escapeHTML(u.uid)}" aria-label="Quyền tài khoản">
-                    <option value="user" ${u.role === "user" ? "selected" : ""}>User</option>
-                    <option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option>
-                  </select>`}
-            </div>
-          </div>`;
-        }).join("");
-        listEl.querySelectorAll("select[data-rbac-uid]").forEach(sel => {
-          sel.addEventListener("change", async () => {
-            const targetUid = sel.dataset.rbacUid;
-            const nextRole = sel.value === "admin" ? "admin" : "user";
-            sel.disabled = true;
-            try {
-              await db.collection("userProfiles").doc(targetUid).set({
+          </div>
+          <div class="rbac-controls">
+            ${isPrimary
+              ? `<span class="role-badge admin">Full quyền</span>`
+              : `<select class="filter-select" data-rbac-uid="${escapeHTML(u.uid)}" data-rbac-email="${escapeHTML(emailLower)}" aria-label="Quyền tài khoản">
+                  <option value="user" ${u.role === "user" ? "selected" : ""}>User</option>
+                  <option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option>
+                </select>
+                <button class="button button-danger button-small" type="button" data-rbac-delete-uid="${escapeHTML(u.uid)}" data-rbac-delete-email="${escapeHTML(emailLower)}" title="Xóa tài khoản khỏi danh sách">Xóa</button>`}
+          </div>
+        </div>`;
+      }).join("");
+
+      listEl.querySelectorAll("select[data-rbac-email]").forEach(sel => {
+        sel.addEventListener("change", async () => {
+          const targetUid = sel.dataset.rbacUid;
+          const targetEmail = sel.dataset.rbacEmail;
+          const nextRole = sel.value === "admin" ? "admin" : "user";
+          sel.disabled = true;
+          try {
+            const ops = [];
+            if (targetUid) {
+              ops.push(db.collection("userProfiles").doc(targetUid).set({
                 role: nextRole,
                 updatedAt: new Date().toISOString()
-              }, { merge: true });
-              showToast(`Đã chuyển quyền tài khoản sang ${nextRole === "admin" ? "Admin" : "User"}.`);
-            } catch (err) {
-              showToast("Không cập nhật được quyền (kiểm tra Firestore Rules cho userProfiles).");
-              loadRbacUsers();
-            } finally {
-              sel.disabled = false;
+              }, { merge: true }));
             }
-          });
+            if (targetEmail) {
+              ops.push(db.collection("roleAssignments").doc(targetEmail).set({
+                email: targetEmail,
+                role: nextRole,
+                updatedAt: new Date().toISOString()
+              }, { merge: true }));
+            }
+            await Promise.all(ops);
+            showToast(`Đã chuyển quyền tài khoản sang ${nextRole === "admin" ? "Admin" : "User"}.`);
+          } catch (err) {
+            showToast("Không cập nhật được quyền (kiểm tra Firestore Rules).");
+            renderRbacUsersList();
+          } finally {
+            sel.disabled = false;
+          }
         });
-      } catch (err) {
-        listEl.innerHTML = `<div style="font-size:12.5px;color:#ef4444">Không tải được danh sách tài khoản. Hãy kiểm tra Firestore Rules cho collection <code>userProfiles</code>.</div>`;
+      });
+
+      listEl.querySelectorAll("button[data-rbac-delete-email]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const targetUid = btn.dataset.rbacDeleteUid || "";
+          const targetEmail = btn.dataset.rbacDeleteEmail || "";
+          if (!targetUid && !targetEmail) return;
+          if (btn.dataset.confirming !== "true") {
+            btn.dataset.confirming = "true";
+            btn.textContent = "Xác nhận?";
+            clearTimeout(Number(btn.dataset.confirmTimer || 0));
+            btn.dataset.confirmTimer = String(setTimeout(() => {
+              if (btn.isConnected && btn.dataset.confirming === "true") {
+                btn.dataset.confirming = "";
+                btn.textContent = "Xóa";
+              }
+            }, 4000));
+            return;
+          }
+          clearTimeout(Number(btn.dataset.confirmTimer || 0));
+          btn.dataset.confirming = "";
+          btn.disabled = true;
+          btn.textContent = "Đang xóa...";
+          try {
+            const ops = [];
+            if (targetUid) ops.push(db.collection("userProfiles").doc(targetUid).delete());
+            if (targetEmail) ops.push(db.collection("roleAssignments").doc(targetEmail).delete());
+            await Promise.all(ops);
+            showToast(`Đã xóa tài khoản ${targetEmail || targetUid} khỏi danh sách.`);
+          } catch (err) {
+            showToast("Không xóa được tài khoản (kiểm tra Firestore Rules).");
+            if (btn.isConnected) {
+              btn.disabled = false;
+              btn.textContent = "Xóa";
+            }
+          }
+        });
+      });
+    }
+
+    function loadRbacUsers(forceRestart = false) {
+      const listEl = document.getElementById("rbac-users-list");
+      if (!listEl) return;
+      if (!isCurrentUserAdmin()) {
+        listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted)">Chỉ Admin mới xem được danh sách phân quyền.</div>`;
+        return;
       }
+      if (forceRestart) {
+        if (unsubscribeRbacProfiles) { unsubscribeRbacProfiles(); unsubscribeRbacProfiles = null; }
+        if (unsubscribeRbacAssigned) { unsubscribeRbacAssigned(); unsubscribeRbacAssigned = null; }
+      }
+      if (!unsubscribeRbacProfiles) {
+        unsubscribeRbacProfiles = db.collection("userProfiles").onSnapshot(snap => {
+          const rows = [];
+          snap.forEach(doc => {
+            const d = doc.data() || {};
+            rows.push({
+              uid: doc.id,
+              email: String(d.email || "").trim(),
+              displayName: String(d.displayName || "").trim(),
+              avatarDataUrl: String(d.avatarDataUrl || ""),
+              role: isPrimaryAdminEmail(d.email) ? "admin" : (d.role === "admin" ? "admin" : "user")
+            });
+          });
+          rbacProfilesCache = rows;
+          renderRbacUsersList();
+        }, () => {
+          listEl.innerHTML = `<div style="font-size:12.5px;color:#ef4444">Không tải được danh sách tài khoản. Kiểm tra Firestore Rules cho <code>userProfiles</code>.</div>`;
+        });
+      }
+      if (!unsubscribeRbacAssigned) {
+        unsubscribeRbacAssigned = db.collection("roleAssignments").onSnapshot(snap => {
+          const rows = [];
+          snap.forEach(doc => {
+            const d = doc.data() || {};
+            rows.push({
+              email: String(d.email || doc.id || "").trim().toLowerCase(),
+              role: isPrimaryAdminEmail(d.email || doc.id) ? "admin" : (d.role === "admin" ? "admin" : "user")
+            });
+          });
+          rbacAssignedCache = rows;
+          renderRbacUsersList();
+        }, () => {
+          rbacAssignedCache = [];
+          renderRbacUsersList();
+        });
+      }
+      renderRbacUsersList();
     }
 
     function profileCacheKey(uid) { return "tmc_user_profile_" + String(uid || ""); }
@@ -7934,7 +8243,40 @@ async function cancelIncident(record, button = null) {
       document.getElementById("account-modal-close").addEventListener("click", closeProfileModal);
       document.getElementById("account-modal-cancel").addEventListener("click", closeProfileModal);
       const rbacRefreshBtn = document.getElementById("rbac-refresh-btn");
-      if (rbacRefreshBtn) rbacRefreshBtn.addEventListener("click", () => loadRbacUsers());
+      if (rbacRefreshBtn) rbacRefreshBtn.addEventListener("click", () => loadRbacUsers(true));
+      const rbacAddForm = document.getElementById("rbac-add-form");
+      if (rbacAddForm) {
+        rbacAddForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const emailInput = document.getElementById("rbac-add-email");
+          const roleSel = document.getElementById("rbac-add-role");
+          const emailRaw = String(emailInput.value || "").trim().toLowerCase();
+          const nextRole = roleSel.value === "admin" ? "admin" : "user";
+          if (!emailRaw) return;
+          if (isPrimaryAdminEmail(emailRaw)) {
+            showToast("admin@tmc.vn luôn là Admin gốc.");
+            return;
+          }
+          try {
+            await db.collection("roleAssignments").doc(emailRaw).set({
+              email: emailRaw,
+              role: nextRole,
+              updatedAt: new Date().toISOString()
+            }, { merge: true });
+            const matched = rbacProfilesCache.find(u => String(u.email || "").trim().toLowerCase() === emailRaw);
+            if (matched && matched.uid) {
+              await db.collection("userProfiles").doc(matched.uid).set({
+                role: nextRole,
+                updatedAt: new Date().toISOString()
+              }, { merge: true });
+            }
+            emailInput.value = "";
+            showToast(`Đã cấp quyền ${nextRole === "admin" ? "Admin" : "User"} cho ${emailRaw}.`);
+          } catch (err) {
+            showToast("Không lưu được quyền (kiểm tra Firestore Rules cho roleAssignments).");
+          }
+        });
+      }
       modal.addEventListener("click", (e) => { if (e.target === modal) closeProfileModal(); });
 
       pickBtn.addEventListener("click", () => avatarInput.click());
@@ -8061,6 +8403,283 @@ async function cancelIncident(record, button = null) {
 
       fetchWeather();
       setInterval(fetchWeather, 15 * 60 * 1000);
+    })();
+
+    // === Vietnamese Date Picker (dd/mm/yyyy, Tháng 1-12, T2-CN, Xóa / Hôm nay) ===
+    (function initVietnameseDatePickers() {
+      const MONTHS_VI = [
+        "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6",
+        "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"
+      ];
+      const WEEKDAYS_VI = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+
+      const popup = document.createElement("div");
+      popup.className = "vn-cal-popup";
+      popup.id = "vn-cal-popup";
+      popup.hidden = true;
+      popup.innerHTML = `
+        <div class="vn-cal-head">
+          <div class="vn-cal-selectors">
+            <select id="vn-cal-month" aria-label="Chọn tháng">${MONTHS_VI.map((m, i) => `<option value="${i}">${m}</option>`).join("")}</select>
+            <select id="vn-cal-year" aria-label="Chọn năm"></select>
+          </div>
+          <div class="vn-cal-nav">
+            <button type="button" id="vn-cal-prev" title="Tháng trước">‹</button>
+            <button type="button" id="vn-cal-next" title="Tháng sau">›</button>
+          </div>
+        </div>
+        <div class="vn-cal-weekdays">${WEEKDAYS_VI.map(d => `<span>${d}</span>`).join("")}</div>
+        <div class="vn-cal-days" id="vn-cal-days"></div>
+        <div class="vn-cal-foot">
+          <button type="button" class="clear" id="vn-cal-clear">Xóa</button>
+          <button type="button" id="vn-cal-today">Hôm nay</button>
+        </div>`;
+      document.body.appendChild(popup);
+
+      const mSel = popup.querySelector("#vn-cal-month");
+      const ySel = popup.querySelector("#vn-cal-year");
+      const daysGrid = popup.querySelector("#vn-cal-days");
+      const prevBtn = popup.querySelector("#vn-cal-prev");
+      const nextBtn = popup.querySelector("#vn-cal-next");
+      const clearBtn = popup.querySelector("#vn-cal-clear");
+      const todayBtn = popup.querySelector("#vn-cal-today");
+
+      const curYear = new Date().getFullYear();
+      const yearOpts = [];
+      for (let y = curYear - 10; y <= curYear + 10; y++) yearOpts.push(`<option value="${y}">${y}</option>`);
+      ySel.innerHTML = yearOpts.join("");
+
+      let activeInput = null;
+      let viewYear = curYear;
+      let viewMonth = new Date().getMonth();
+
+      function pad2(n) { return String(n).padStart(2, "0"); }
+      function toISO(y, m0, d) { return `${y}-${pad2(m0 + 1)}-${pad2(d)}`; }
+      function formatDisplay(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+        const [y, m, d] = iso.split("-");
+        return `${d}/${m}/${y}`;
+      }
+      function syncDisplay(input) {
+        if (!input || !input._vnDisplay) return;
+        const txt = formatDisplay(input.value);
+        input._vnDisplay.textContent = txt || "dd/mm/yyyy";
+        input._vnDisplay.classList.toggle("empty", !txt);
+      }
+      function commitValue(input, isoVal) {
+        if (!input) return;
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+        setter.call(input, isoVal);
+        syncDisplay(input);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      function renderCalendar() {
+        mSel.value = String(viewMonth);
+        if (!ySel.querySelector(`option[value="${viewYear}"]`)) {
+          const opt = document.createElement("option");
+          opt.value = String(viewYear);
+          opt.textContent = String(viewYear);
+          ySel.appendChild(opt);
+        }
+        ySel.value = String(viewYear);
+
+        const now = new Date();
+        const todayISO = toISO(now.getFullYear(), now.getMonth(), now.getDate());
+        const selISO = activeInput ? activeInput.value : "";
+
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+        const cells = [];
+        for (let i = startOffset - 1; i >= 0; i--) {
+          const d = prevMonthDays - i;
+          const pm = viewMonth === 0 ? 11 : viewMonth - 1;
+          const py = viewMonth === 0 ? viewYear - 1 : viewYear;
+          cells.push({ y: py, m: pm, d, other: true });
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          cells.push({ y: viewYear, m: viewMonth, d, other: false });
+        }
+        while (cells.length % 7 !== 0 || cells.length < 42) {
+          const idx = cells.length - (startOffset + daysInMonth) + 1;
+          const nm = viewMonth === 11 ? 0 : viewMonth + 1;
+          const ny = viewMonth === 11 ? viewYear + 1 : viewYear;
+          cells.push({ y: ny, m: nm, d: idx, other: true });
+        }
+
+        daysGrid.innerHTML = cells.map(c => {
+          const iso = toISO(c.y, c.m, c.d);
+          const cls = ["vn-cal-day"];
+          if (c.other) cls.push("other");
+          if (iso === todayISO) cls.push("today");
+          if (iso === selISO) cls.push("selected");
+          return `<button type="button" class="${cls.join(" ")}" data-iso="${iso}">${c.d}</button>`;
+        }).join("");
+
+        daysGrid.querySelectorAll("button[data-iso]").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            commitValue(activeInput, btn.dataset.iso);
+            closePopup();
+          });
+        });
+      }
+
+      function positionPopup(input) {
+        const rect = input.getBoundingClientRect();
+        const popW = 276;
+        const popH = 310;
+        let left = rect.left;
+        let top = rect.bottom + 6;
+        if (left + popW > window.innerWidth - 10) left = Math.max(10, window.innerWidth - popW - 10);
+        if (top + popH > window.innerHeight - 10 && rect.top > popH + 10) {
+          top = rect.top - popH - 6;
+        }
+        popup.style.left = `${Math.max(10, left)}px`;
+        popup.style.top = `${Math.max(10, top)}px`;
+      }
+
+      function openPopup(input) {
+        if (!input || input.disabled || input.readOnly) return;
+        activeInput = input;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(input.value)) {
+          const [y, m] = input.value.split("-").map(Number);
+          viewYear = y;
+          viewMonth = m - 1;
+        } else {
+          const now = new Date();
+          viewYear = now.getFullYear();
+          viewMonth = now.getMonth();
+        }
+        renderCalendar();
+        popup.hidden = false;
+        positionPopup(input);
+      }
+
+      function closePopup() {
+        popup.hidden = true;
+        activeInput = null;
+      }
+
+      mSel.addEventListener("change", () => { viewMonth = Number(mSel.value); renderCalendar(); });
+      ySel.addEventListener("change", () => { viewYear = Number(ySel.value); renderCalendar(); });
+      prevBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (viewMonth === 0) { viewMonth = 11; viewYear -= 1; } else viewMonth -= 1;
+        renderCalendar();
+      });
+      nextBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (viewMonth === 11) { viewMonth = 0; viewYear += 1; } else viewMonth += 1;
+        renderCalendar();
+      });
+      clearBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        commitValue(activeInput, "");
+        closePopup();
+      });
+      todayBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const now = new Date();
+        commitValue(activeInput, toISO(now.getFullYear(), now.getMonth(), now.getDate()));
+        closePopup();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (popup.hidden) return;
+        if (popup.contains(e.target)) return;
+        if (activeInput && (e.target === activeInput || (activeInput.parentElement && activeInput.parentElement.contains(e.target)))) return;
+        closePopup();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !popup.hidden) closePopup();
+      });
+      window.addEventListener("resize", () => { if (!popup.hidden && activeInput) positionPopup(activeInput); });
+      window.addEventListener("scroll", () => { if (!popup.hidden && activeInput) positionPopup(activeInput); }, true);
+
+      function enhanceDateInput(input) {
+        if (!input || input.dataset.vnDateInit === "1") return;
+        input.dataset.vnDateInit = "1";
+        input.setAttribute("lang", "vi-VN");
+        const wrap = document.createElement("div");
+        wrap.className = "vn-date-wrap";
+        if (input.style && input.style.width) wrap.style.width = input.style.width;
+        if (input.parentNode) input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+
+        const disp = document.createElement("span");
+        disp.className = "vn-date-display";
+        wrap.appendChild(disp);
+
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("class", "vn-date-icon");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("fill", "none");
+        icon.setAttribute("stroke", "currentColor");
+        icon.setAttribute("stroke-width", "2");
+        icon.setAttribute("stroke-linecap", "round");
+        icon.setAttribute("stroke-linejoin", "round");
+        icon.innerHTML = `<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>`;
+        wrap.appendChild(icon);
+
+        input._vnDisplay = disp;
+        syncDisplay(input);
+
+        const openHandler = (e) => {
+          if (input.disabled || input.readOnly) return;
+          e.preventDefault();
+          e.stopPropagation();
+          openPopup(input);
+        };
+        input.addEventListener("mousedown", openHandler);
+        input.addEventListener("click", openHandler);
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            openHandler(e);
+          } else if (e.key === "Backspace" || e.key === "Delete") {
+            e.preventDefault();
+            commitValue(input, "");
+          }
+        });
+        input.addEventListener("input", () => syncDisplay(input));
+        input.addEventListener("change", () => syncDisplay(input));
+
+        const protoDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+        Object.defineProperty(input, "value", {
+          configurable: true,
+          get() { return protoDesc.get.call(this); },
+          set(v) {
+            protoDesc.set.call(this, v);
+            syncDisplay(this);
+          }
+        });
+      }
+
+      function scanAllDates(root = document) {
+        root.querySelectorAll('input[type="date"]').forEach(enhanceDateInput);
+      }
+
+      scanAllDates(document);
+      document.addEventListener("reset", () => {
+        setTimeout(() => {
+          document.querySelectorAll('input[type="date"]').forEach(syncDisplay);
+        }, 0);
+      });
+
+      const mo = new MutationObserver(muts => {
+        for (const m of muts) {
+          m.addedNodes.forEach(node => {
+            if (node.nodeType !== 1) return;
+            if (node.matches && node.matches('input[type="date"]')) enhanceDateInput(node);
+            if (node.querySelectorAll) scanAllDates(node);
+          });
+        }
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
     })();
   </script>
 
