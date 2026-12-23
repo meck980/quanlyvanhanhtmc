@@ -1032,9 +1032,10 @@
     #login-error { min-height:16px; color:var(--red); font-size:11px; }
     .auth-help { color:#8993a3; font-size:10px; line-height:1.5; }
     .toast {
-      position:fixed; right:20px; bottom:20px; z-index:20; padding:12px 15px;
-      border-radius:9px; color:#fff; background:#1d8b68; box-shadow:var(--shadow);
-      font-size:12px; opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s;
+      position:fixed; right:22px; bottom:88px; z-index:1300; padding:12px 16px;
+      max-width:min(440px, calc(100vw - 44px)); line-height:1.45;
+      border-radius:10px; color:#fff; background:#1d8b68; box-shadow:0 12px 30px rgba(0,0,0,0.28);
+      font-size:12.5px; opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s;
     }
     .toast.show { opacity:1; transform:translateY(0); }
     .error-banner { margin-bottom:14px; padding:11px 13px; border-radius:8px; color:#9c3030; background:var(--red-soft); font-size:12px; }
@@ -1509,7 +1510,7 @@
       .stats-grid { gap:8px; }
       .incident-fields { grid-template-columns:1fr; }
       .breadcrumb { font-size:11px; }
-      .toast { left:12px; right:12px; bottom:12px; text-align:center; }
+      .toast { left:12px; right:12px; bottom:86px; text-align:center; max-width:none; }
     }
     /* Vietnamese custom date picker */
     .vn-date-wrap {
@@ -1815,12 +1816,12 @@
                   <label for="photo">Ảnh sự cố</label>
                   <div class="image-field" style="flex-wrap:wrap;align-items:center;gap:10px">
                     <input class="field-input" style="max-width:300px" type="file" id="photo" accept="image/*" multiple>
-                    <span class="image-paste-hint">hoặc dán ảnh chụp màn hình: <kbd>Ctrl</kbd>+<kbd>V</kbd></span>
+                    <button class="button button-primary button-small" id="paste-photo-btn" type="button">Paste ảnh</button>
                     <button class="button button-secondary button-small" id="remove-photo" type="button" hidden>Xóa tất cả ảnh</button>
                     <img id="photo-preview" alt="Ảnh xem trước" hidden>
                     <div class="photo-multi-preview" id="photo-multi-preview" hidden></div>
                   </div>
-                  <span class="field-hint">Có thể chọn nhiều ảnh từ máy hoặc nhấn Ctrl+V để dán trực tiếp ảnh chụp màn hình. Tối đa 8 MB mỗi ảnh.</span>
+                  <span class="field-hint">Chọn nhiều ảnh từ máy hoặc bấm nút Paste ảnh để dán trực tiếp ảnh chụp màn hình. Tối đa 8 MB mỗi ảnh.</span>
                 </div>
               </div>
               <div class="form-actions">
@@ -3769,8 +3770,11 @@ const editingDoneIds = new Set();
           <div class="incident-photos-row">
             <div class="detail"><label>Ảnh sự cố</label><div class="image-preview">${photoHTML}</div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${completed && imgs.length ? `<button class="button button-primary button-small" type="button" data-save-incident-photos="${escapeHTML(item.id)}">Lưu ảnh về máy (${imgs.length})</button>` : ""}${(!isReadOnly && imgs.length > 0) ? `<button class="button button-secondary button-small" type="button" data-del-all-incident-photos="${escapeHTML(item.id)}">Xóa tất cả ảnh</button>` : ""}</div></div>
             ${isReadOnly ? "" : `<div class="detail">
-              <label>Thêm ảnh sự cố (chọn nhiều ảnh hoặc dán Ctrl+V)</label>
-              <input type="file" accept="image/*" multiple data-photo-id="${escapeHTML(item.id)}">
+              <label>Thêm ảnh sự cố</label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <input type="file" accept="image/*" multiple data-photo-id="${escapeHTML(item.id)}" style="flex:1;min-width:190px">
+                <button class="button button-primary button-small" type="button" data-paste-photo-id="${escapeHTML(item.id)}">Paste ảnh</button>
+              </div>
             </div>`}
           </div>
 
@@ -4018,6 +4022,31 @@ async function cancelIncident(record, button = null) {
         button.addEventListener("click", async () => {
           const record = incidents.find(item => item.id === button.dataset.cancelId);
           if (record) await cancelIncident(record, button);
+        });
+      });
+
+      container.querySelectorAll("[data-paste-photo-id]").forEach(button => {
+        button.addEventListener("click", async () => {
+          const id = button.dataset.pastePhotoId;
+          const card = button.closest(".incident-card");
+          const fileInput = card?.querySelector(`input[type="file"][data-photo-id="${CSS.escape(id)}"]`);
+          if (!fileInput) return;
+          button.disabled = true;
+          const prevTxt = button.textContent;
+          button.textContent = "Đang dán...";
+          try {
+            await pasteScreenshotIntoInput(fileInput, {
+              onAdded: (added) => {
+                fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+                showToast(`Đã dán ${added} ảnh chụp màn hình và đang tải lên...`);
+              }
+            });
+          } finally {
+            if (button.isConnected) {
+              button.disabled = false;
+              button.textContent = prevTxt;
+            }
+          }
         });
       });
 
@@ -8094,66 +8123,55 @@ async function cancelIncident(record, button = null) {
       renderIncidentPhotoPreviews();
     });
 
-    // Hỗ trợ nhấn Ctrl+V để dán trực tiếp ảnh chụp màn hình vào web
-    document.addEventListener("paste", event => {
-      const cd = event.clipboardData || window.clipboardData;
-      if (!cd || !cd.items) return;
-      const pastedImages = [];
-      const ts = new Date();
-      const pad = n => String(n).padStart(2, "0");
-      const stamp = `${ts.getFullYear()}${pad(ts.getMonth()+1)}${pad(ts.getDate())}_${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`;
-      for (let i = 0; i < cd.items.length; i++) {
-        const item = cd.items[i];
-        if (item.kind === "file" && item.type && item.type.startsWith("image/")) {
-          const blob = item.getAsFile();
+    async function pasteScreenshotIntoInput(targetInput, options = {}) {
+      if (!targetInput) return;
+      if (!navigator.clipboard || typeof navigator.clipboard.read !== "function") {
+        showToast("Trình duyệt chưa hỗ trợ nút Paste ảnh (hãy dùng Chrome/Cốc Cốc/Edge bản mới trên HTTPS).");
+        return;
+      }
+      try {
+        const items = await navigator.clipboard.read();
+        const ts = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        const stamp = `${ts.getFullYear()}${pad(ts.getMonth()+1)}${pad(ts.getDate())}_${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`;
+        const pastedImages = [];
+        let idx = 0;
+        for (const item of items) {
+          const imgType = (item.types || []).find(t => t.startsWith("image/"));
+          if (!imgType) continue;
+          const blob = await item.getType(imgType);
           if (blob) {
-            const ext = (blob.type.split("/")[1] || "png").replace("jpeg", "jpg");
-            const fileName = blob.name && blob.name !== "image.png" ? blob.name : `screenshot_${stamp}_${i + 1}.${ext}`;
-            pastedImages.push(new File([blob], fileName, { type: blob.type || "image/png" }));
+            idx++;
+            const ext = (imgType.split("/")[1] || "png").replace("jpeg", "jpg");
+            pastedImages.push(new File([blob], `screenshot_${stamp}_${idx}.${ext}`, { type: imgType }));
           }
         }
-      }
-      if (!pastedImages.length) return;
-
-      // 1. Nếu đang ở trang Nhập sự cố -> gắn vào #photo
-      const pageAdd = document.getElementById("page-add");
-      if (pageAdd && pageAdd.classList.contains("active")) {
-        event.preventDefault();
-        const added = appendFilesToInput(incidentPhotoInput, pastedImages);
+        if (!pastedImages.length) {
+          showToast("Clipboard chưa có ảnh nào. Hãy chụp màn hình hoặc sao chép ảnh trước.");
+          return;
+        }
+        const added = appendFilesToInput(targetInput, pastedImages);
         if (added > 0) {
+          if (typeof options.onAdded === "function") options.onAdded(added);
+          else targetInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      } catch (err) {
+        if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
+          showToast("Chưa cấp quyền đọc Clipboard. Bấm biểu tượng khóa/cài đặt cạnh thanh địa chỉ → bật Cho phép Clipboard rồi bấm lại Paste ảnh.");
+        } else {
+          console.error("Paste ảnh lỗi:", err);
+          showToast("Không đọc được ảnh từ Clipboard.");
+        }
+      }
+    }
+
+    document.getElementById("paste-photo-btn")?.addEventListener("click", () => {
+      pasteScreenshotIntoInput(incidentPhotoInput, {
+        onAdded: (added) => {
           renderIncidentPhotoPreviews();
           showToast(`Đã dán ${added} ảnh chụp màn hình vào Ảnh sự cố.`);
         }
-        return;
-      }
-
-      // 2. Nếu đang mở/focus trong một thẻ sự cố đang diễn ra (hoặc đang sửa sự cố hoàn thành)
-      const activeEl = document.activeElement;
-      const card = activeEl?.closest?.(".incident-card") || document.querySelector("#page-active .incident-details[open]")?.closest?.(".incident-card");
-      if (card) {
-        const cardFileInput = card.querySelector('input[type="file"][data-photo-id]:not([disabled])');
-        if (cardFileInput) {
-          event.preventDefault();
-          const added = appendFilesToInput(cardFileInput, pastedImages);
-          if (added > 0) {
-            cardFileInput.dispatchEvent(new Event("change", { bubbles: true }));
-            showToast(`Đã dán ${added} ảnh chụp màn hình và đang tải lên...`);
-          }
-          return;
-        }
-      }
-
-      // 3. Nếu đang ở trang Tồn tại trên tuyến -> gắn vào #ri-photos
-      const pageRi = document.getElementById("page-route-issues");
-      const riPhotos = document.getElementById("ri-photos");
-      if (pageRi && pageRi.classList.contains("active") && riPhotos) {
-        event.preventDefault();
-        const added = appendFilesToInput(riPhotos, pastedImages);
-        if (added > 0) {
-          riPhotos.dispatchEvent(new Event("change", { bubbles: true }));
-          showToast(`Đã dán ${added} ảnh chụp màn hình.`);
-        }
-      }
+      });
     });
 
     const sourceKmInput = document.getElementById("source-km");
