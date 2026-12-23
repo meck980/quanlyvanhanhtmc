@@ -4036,6 +4036,7 @@ async function cancelIncident(record, button = null) {
           button.textContent = "Đang dán...";
           try {
             await pasteScreenshotIntoInput(fileInput, {
+              replace: true,
               onAdded: (added) => {
                 fileInput.dispatchEvent(new Event("change", { bubbles: true }));
                 showToast(`Đã dán ${added} ảnh chụp màn hình và đang tải lên...`);
@@ -4059,25 +4060,28 @@ async function cancelIncident(record, button = null) {
           const item = incidents.find(x => x.id === id);
           if (!item || Number.isNaN(idx)) return;
           const urls = [...getItemPhotoUrls(item)];
-          const thumbs = [...getItemThumbUrls(item)];
-          const driveIds = Array.isArray(item.photoDriveIds) ? [...item.photoDriveIds] : [];
-          const removedDriveId = driveIds[idx] || "";
+          const thumbs = Array.isArray(item.photoThumbs) ? [...item.photoThumbs] : [];
+          const pubIds = Array.isArray(item.photoPublicIds) ? [...item.photoPublicIds] : (item.photoPublicId ? [item.photoPublicId] : []);
+          const delTokens = Array.isArray(item.photoDeleteTokens) ? [...item.photoDeleteTokens] : [];
+          const removedPubId = pubIds[idx] || "";
           urls.splice(idx, 1);
           if (thumbs.length > idx) thumbs.splice(idx, 1);
-          if (driveIds.length > idx) driveIds.splice(idx, 1);
+          if (pubIds.length > idx) pubIds.splice(idx, 1);
+          if (delTokens.length > idx) delTokens.splice(idx, 1);
           const patch = {
             photoUrls: urls,
-            thumbUrls: thumbs,
-            photoDriveIds: driveIds,
+            photoThumbs: thumbs,
+            photoPublicIds: pubIds,
+            photoDeleteTokens: delTokens,
             photoUrl: urls[0] || "",
-            thumbUrl: thumbs[0] || urls[0] || ""
+            photoPublicId: pubIds[0] || ""
           };
           button.disabled = true;
           try {
             await updateIncident(id, patch);
             Object.assign(item, patch);
-            if (removedDriveId && String(settings.sheetWebhookUrl || "").trim()) {
-              callAppsScriptJson({ action: "deleteDriveFiles", fileIds: [removedDriveId] }).catch(() => {});
+            if (removedPubId && String(settings.sheetWebhookUrl || "").trim()) {
+              callAppsScriptJson({ action: "deleteDriveFiles", fileIds: [removedPubId] }).catch(() => {});
             }
             renderAll();
             showToast("Đã xóa ảnh khỏi sự cố.");
@@ -4104,14 +4108,14 @@ async function cancelIncident(record, button = null) {
             }, 4000);
             return;
           }
-          const oldDriveIds = Array.isArray(item.photoDriveIds) ? [...item.photoDriveIds].filter(Boolean) : [];
-          const patch = { photoUrls: [], thumbUrls: [], photoDriveIds: [], photoUrl: "", thumbUrl: "" };
+          const oldPubIds = Array.isArray(item.photoPublicIds) ? [...item.photoPublicIds].filter(Boolean) : (item.photoPublicId ? [item.photoPublicId] : []);
+          const patch = { photoUrls: [], photoThumbs: [], photoPublicIds: [], photoDeleteTokens: [], photoUrl: "", photoPublicId: "" };
           button.disabled = true;
           try {
             await updateIncident(id, patch);
             Object.assign(item, patch);
-            if (oldDriveIds.length && String(settings.sheetWebhookUrl || "").trim()) {
-              callAppsScriptJson({ action: "deleteDriveFiles", fileIds: oldDriveIds }).catch(() => {});
+            if (oldPubIds.length && String(settings.sheetWebhookUrl || "").trim()) {
+              callAppsScriptJson({ action: "deleteDriveFiles", fileIds: oldPubIds }).catch(() => {});
             }
             renderAll();
             showToast("Đã xóa tất cả ảnh của sự cố.");
@@ -4183,6 +4187,7 @@ async function cancelIncident(record, button = null) {
                 renderAll();
               }
             });
+            input.value = "";
             showToast(`Đã thêm ${uploadedCount} ảnh và đồng bộ tức thì cho các máy.`);
           } catch (error) {
             console.error(error);
@@ -8150,7 +8155,16 @@ async function cancelIncident(record, button = null) {
           showToast("Clipboard chưa có ảnh nào. Hãy chụp màn hình hoặc sao chép ảnh trước.");
           return;
         }
-        const added = appendFilesToInput(targetInput, pastedImages);
+        let added = 0;
+        if (options.replace) {
+          const dt = new DataTransfer();
+          pastedImages.forEach(f => {
+            if (f && isImageFile(f)) { dt.items.add(f); added++; }
+          });
+          targetInput.files = dt.files;
+        } else {
+          added = appendFilesToInput(targetInput, pastedImages);
+        }
         if (added > 0) {
           if (typeof options.onAdded === "function") options.onAdded(added);
           else targetInput.dispatchEvent(new Event("change", { bubbles: true }));
