@@ -8138,17 +8138,20 @@ async function cancelIncident(record, button = null) {
         const items = await navigator.clipboard.read();
         const ts = new Date();
         const pad = n => String(n).padStart(2, "0");
-        const stamp = `${ts.getFullYear()}${pad(ts.getMonth()+1)}${pad(ts.getDate())}_${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`;
+        const stamp = `${ts.getFullYear()}${pad(ts.getMonth()+1)}${pad(ts.getDate())}_${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}_${Date.now()}`;
         const pastedImages = [];
-        let idx = 0;
-        for (const item of items) {
-          const imgType = (item.types || []).find(t => t.startsWith("image/"));
+        const preferredTypes = ["image/png", "image/jpeg", "image/webp"];
+        // Chỉ lấy đúng 1 ảnh hiện hành (mới nhất) đang ở trên cùng của Clipboard hệ thống
+        for (let i = items.length - 1; i >= 0; i--) {
+          const item = items[i];
+          const types = item.types || [];
+          const imgType = preferredTypes.find(t => types.includes(t)) || types.find(t => t.startsWith("image/"));
           if (!imgType) continue;
           const blob = await item.getType(imgType);
-          if (blob) {
-            idx++;
+          if (blob && blob.size > 0) {
             const ext = (imgType.split("/")[1] || "png").replace("jpeg", "jpg");
-            pastedImages.push(new File([blob], `screenshot_${stamp}_${idx}.${ext}`, { type: imgType }));
+            pastedImages.push(new File([blob], `screenshot_${stamp}.${ext}`, { type: imgType }));
+            break;
           }
         }
         if (!pastedImages.length) {
@@ -8157,6 +8160,7 @@ async function cancelIncident(record, button = null) {
         }
         let added = 0;
         if (options.replace) {
+          targetInput.value = "";
           const dt = new DataTransfer();
           pastedImages.forEach(f => {
             if (f && isImageFile(f)) { dt.items.add(f); added++; }
