@@ -1039,6 +1039,310 @@
     .toast.show { opacity:1; transform:translateY(0); }
     .error-banner { margin-bottom:14px; padding:11px 13px; border-radius:8px; color:#9c3030; background:var(--red-soft); font-size:12px; }
 
+    .image-paste-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+    .image-paste-hint kbd {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .photo-multi-preview {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .photo-thumb-item {
+      position: relative;
+      display: inline-block;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .photo-thumb-item img {
+      display: block;
+      width: 96px;
+      height: 72px;
+      object-fit: cover;
+    }
+    .photo-thumb-del {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .photo-thumb-del:hover {
+      background: #dc2626;
+    }
+    .zalo-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 0;
+      background: linear-gradient(135deg, #0078ff 0%, #0057d9 100%);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(0, 104, 255, 0.38), 0 0 0 3px rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .zalo-fab:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 14px 28px rgba(0, 104, 255, 0.48), 0 0 0 4px rgba(255, 255, 255, 0.22);
+    }
+    .zalo-fab-label {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.2px;
+      line-height: 1;
+      font-family: inherit;
+    }
+    .zalo-dock-panel {
+      position: fixed;
+      right: 22px;
+      bottom: 86px;
+      width: 360px;
+      max-width: calc(100vw - 28px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.34);
+      overflow: hidden;
+      z-index: 1201;
+      display: flex;
+      flex-direction: column;
+    }
+    .zalo-dock-panel[hidden] {
+      display: none !important;
+    }
+    .zalo-dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #0078ff 0%, #0057d9 100%);
+      color: #fff;
+    }
+    .zalo-dock-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .zalo-dock-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 10px;
+    }
+    .zalo-dock-close {
+      border: 0;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zalo-dock-close:hover { background: rgba(255,255,255,0.3); }
+    .zalo-dock-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .zalo-dock-note {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .zalo-quick-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .zalo-quick-preview {
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      max-height: 120px;
+      overflow: auto;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .zalo-dock-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .zalo-btn-primary {
+      grid-column: 1 / -1;
+      background: #0068ff;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .zalo-btn-primary:hover { background: #0055d4; }
+    .zalo-btn-sub {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .zalo-btn-sub:hover { border-color: #0068ff; color: #0068ff; }
+    .km-prefix-wrap {
+      display: flex;
+      align-items: stretch;
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .km-prefix-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16);
+    }
+    .km-prefix-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      color: var(--primary);
+      background: var(--surface-alt);
+      border-right: 1px solid var(--border);
+      user-select: none;
+      flex: 0 0 auto;
+    }
+    .km-prefix-wrap > input,
+    .km-prefix-wrap > input.field-input {
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      flex: 1;
+      min-width: 0;
+      padding-left: 10px;
+    }
+    .km-split-fields {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+      padding: 0 10px;
+      gap: 0;
+      cursor: text;
+    }
+    .km-split-fields input.km-part-a,
+    .km-split-fields input.km-part-b {
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      outline: none !important;
+      padding: 8px 0 !important;
+      margin: 0 !important;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      min-width: 0;
+    }
+    .km-split-fields input.km-part-a {
+      width: 3ch;
+      flex: 0 0 3ch;
+      text-align: left;
+    }
+    .km-split-fields input.km-part-b {
+      flex: 1;
+      min-width: 3ch;
+      text-align: left;
+    }
+    .km-plus-sep {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--primary);
+      padding: 0 1px;
+      user-select: none;
+      flex: 0 0 auto;
+    }
+    .km-plus-sep[hidden] {
+      display: none !important;
+    }
+    .km-prefix-wrap.is-disabled {
+      opacity: 0.72;
+      background: var(--surface-alt);
+    }
     .time24-wrap { position:relative; display:flex; align-items:center; width:100%; }
     .time24-wrap input { width:100%; padding-right:68px !important; font-variant-numeric:tabular-nums; }
     .time24-now {
@@ -1488,7 +1792,15 @@
                       <option value="PTZ">PTZ</option>
                       <option value="VDS">VDS</option>
                     </select>
-                    <input class="field-input" id="source-km" name="sourceKm" maxlength="80" placeholder="Ví dụ: KM414+900" style="flex:1;min-width:0">
+                    <div class="km-prefix-wrap" data-km-split-wrap>
+                      <span class="km-prefix-badge">KM</span>
+                      <div class="km-split-fields">
+                        <input class="km-part-a" id="source-km-a" type="text" inputmode="numeric" maxlength="3" placeholder="414" autocomplete="off" aria-label="3 số đầu lý trình">
+                        <span class="km-plus-sep" id="source-km-plus" hidden>+</span>
+                        <input class="km-part-b" id="source-km-b" type="text" inputmode="numeric" maxlength="3" placeholder="" autocomplete="off" aria-label="3 số sau lý trình">
+                      </div>
+                      <input id="source-km" name="sourceKm" type="hidden" value="">
+                    </div>
                   </div>
                 </div>
                 <div class="field"><label for="km">Lý trình sự cố <span class="required">*</span></label><input class="field-input" id="km" name="km" maxlength="80" placeholder="Tự động nhận diện từ nguồn phát hiện & hướng" readonly tabindex="-1" style="background:var(--surface-alt);cursor:default;font-weight:600"></div>
@@ -1501,12 +1813,14 @@
                 <div class="field"><label for="detectedTime">Thời gian phát hiện <span class="required">*</span></label><div class="time24-wrap"><input class="field-input time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM (24h)" id="detectedTime" name="detectedTime" required><button class="time24-now" type="button" data-now-for="detectedTime" title="Điền giờ hiện tại">Hiện tại</button></div></div>
                 <div class="field full">
                   <label for="photo">Ảnh sự cố</label>
-                  <div class="image-field">
+                  <div class="image-field" style="flex-wrap:wrap;align-items:center;gap:10px">
                     <input class="field-input" style="max-width:300px" type="file" id="photo" accept="image/*" multiple>
+                    <span class="image-paste-hint">hoặc dán ảnh chụp màn hình: <kbd>Ctrl</kbd>+<kbd>V</kbd></span>
+                    <button class="button button-secondary button-small" id="remove-photo" type="button" hidden>Xóa tất cả ảnh</button>
                     <img id="photo-preview" alt="Ảnh xem trước" hidden>
-                    <button class="button button-secondary button-small" id="remove-photo" type="button" hidden>Xóa ảnh</button>
+                    <div class="photo-multi-preview" id="photo-multi-preview" hidden></div>
                   </div>
-                  <span class="field-hint">Ảnh được tải lên Cloudinary để những máy khác cũng xem được. Tối đa 8 MB mỗi ảnh.</span>
+                  <span class="field-hint">Có thể chọn nhiều ảnh từ máy hoặc nhấn Ctrl+V để dán trực tiếp ảnh chụp màn hình. Tối đa 8 MB mỗi ảnh.</span>
                 </div>
               </div>
               <div class="form-actions">
@@ -1740,7 +2054,14 @@
             <section class="panel" style="margin-bottom:13px">
               <div class="panel-heading" style="margin:0">
                 <div><div class="section-title">Danh sách Biển báo</div><div class="section-subtitle" id="bb-count">0 mục</div></div>
-                <input class="search-input" id="bb-search" type="search" placeholder="Tìm biển báo...">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <select class="field-select" id="bb-state-filter" style="width:auto;min-width:145px" aria-label="Lọc trạng thái biển báo">
+                    <option value="all">Tất cả trạng thái</option>
+                    <option value="open">Chưa kết thúc</option>
+                    <option value="done">Đã kết thúc</option>
+                  </select>
+                  <input class="search-input" id="bb-search" type="search" placeholder="Tìm biển báo...">
+                </div>
               </div>
             </section>
             <div class="incident-list" id="bb-list"></div>
@@ -1774,7 +2095,14 @@
             <section class="panel" style="margin-bottom:13px">
               <div class="panel-heading" style="margin:0">
                 <div><div class="section-title">Danh sách Thiết bị</div><div class="section-subtitle" id="tb-count">0 thiết bị</div></div>
-                <input class="search-input" id="tb-search" type="search" placeholder="Tìm thiết bị...">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <select class="field-select" id="tb-state-filter" style="width:auto;min-width:145px" aria-label="Lọc trạng thái thiết bị">
+                    <option value="all">Tất cả trạng thái</option>
+                    <option value="open">Chưa kết thúc</option>
+                    <option value="done">Đã kết thúc</option>
+                  </select>
+                  <input class="search-input" id="tb-search" type="search" placeholder="Tìm thiết bị...">
+                </div>
               </div>
             </section>
             <div class="incident-list" id="tb-list"></div>
@@ -2210,6 +2538,37 @@
       </div>
     </div>
   </div>
+
+  <button type="button" class="zalo-fab" id="zalo-fab" title="Mở Zalo Web">
+    <span class="zalo-fab-label">Zalo</span>
+  </button>
+
+  <section class="zalo-dock-panel" id="zalo-dock-panel" hidden aria-label="Tiện ích Zalo">
+    <div class="zalo-dock-head">
+      <div class="zalo-dock-title">
+        <span class="zalo-dock-badge">Zalo</span>
+        <span>Zalo Web · Nhắn nhanh TMC</span>
+      </div>
+      <button type="button" class="zalo-dock-close" id="zalo-dock-close" title="Thu gọn">×</button>
+    </div>
+    <div class="zalo-dock-body">
+      <div class="zalo-dock-actions">
+        <button type="button" class="zalo-btn-primary" id="zalo-open-popup">Mở cửa sổ Zalo Web (gọn bên cạnh)</button>
+        <a class="zalo-btn-sub" href="zalo://" title="Mở ứng dụng Zalo cài trên máy">Mở app Zalo</a>
+        <a class="zalo-btn-sub" href="https://chat.zalo.me" target="_blank" rel="noopener">Mở tab mới</a>
+      </div>
+      <div class="zalo-quick-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <strong style="font-size:12.5px">Sao chép nhanh báo cáo sự cố</strong>
+          <button type="button" class="button button-secondary button-small" id="zalo-copy-latest" style="padding:4px 8px;font-size:11.5px">Copy mẫu</button>
+        </div>
+        <div class="zalo-quick-preview" id="zalo-quick-preview">Chưa có sự cố đang diễn ra.</div>
+      </div>
+      <div class="zalo-dock-note">
+        Do chính sách bảo mật của Zalo chặn nhúng trực tiếp (<code>iframe</code>), bấm <strong>Mở cửa sổ Zalo Web</strong> sẽ mở một khung nổi gọn ở cạnh phải màn hình để đăng nhập và giữ phiên làm việc ngay cạnh trang TMC.
+      </div>
+    </div>
+  </section>
 
 <script>
     const firebaseConfig = {
@@ -3295,17 +3654,20 @@ const editingDoneIds = new Set();
     function recordCard(item,completed=false) {
       const imgs = getItemPhotoUrls(item);
       const thumbs = getItemThumbUrls(item);
-      const photoHTML = imgs.length
-        ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${imgs.map((u, idx) => `<a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(thumbs[idx] || u)}" alt="Ảnh sự cố" style="max-height:105px;max-width:150px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"></a>`).join("")}</div>`
-        : `<span class="image-hint">Chưa có ảnh</span>`;
-
       const isEditingDone = Boolean(completed && editingDoneIds.has(item.id));
       const isOpen = (openRecordIds.has(item.id) || isEditingDone) ? "open" : "";
       const isReadOnly = Boolean(completed && !isEditingDone);
+      const photoHTML = imgs.length
+        ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${imgs.map((u, idx) => `<div class="photo-thumb-item"><a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(thumbs[idx] || u)}" alt="Ảnh sự cố" style="width:120px;height:90px;object-fit:cover"></a>${isReadOnly ? "" : `<button type="button" class="photo-thumb-del" data-del-incident-photo="${escapeHTML(item.id)}" data-photo-idx="${idx}" title="Xóa ảnh này">×</button>`}</div>`).join("")}</div>`
+        : `<span class="image-hint">Chưa có ảnh</span>`;
       const rawSource = String(item.source || "").trim();
       const sourceCamMatch = rawSource.match(/^(FIX|PTZ|VDS)[\s:-]*(.*)$/i);
       const sourceCamType = sourceCamMatch ? sourceCamMatch[1].toUpperCase() : "";
-      const sourceKmVal = sourceCamMatch ? sourceCamMatch[2].trim() : rawSource;
+      const sourceKmVal = (sourceCamMatch ? sourceCamMatch[2].trim() : rawSource).replace(/^KM\s*/i, "").trim();
+      const kmDigitsCard = sourceKmVal.replace(/\D/g, "").slice(0, 6);
+      const kmPartA = sourceKmVal.includes("+") ? sourceKmVal.split("+")[0].replace(/\D/g, "").slice(0, 3) : kmDigitsCard.slice(0, 3);
+      const kmPartB = sourceKmVal.includes("+") ? (sourceKmVal.split("+")[1] || "").replace(/\D/g, "").slice(0, 3) : kmDigitsCard.slice(3, 6);
+      const kmShowPlus = kmPartA.length >= 3 || kmPartB.length > 0;
       const disAttr = isReadOnly ? " disabled" : "";
 
       return `<article class="incident-card" id="record-${escapeHTML(item.id)}">
@@ -3314,8 +3676,8 @@ const editingDoneIds = new Set();
             <div class="incident-title">${escapeHTML(item.route)} · ${escapeHTML(item.km)} · ${escapeHTML(item.type)}</div>
             <div class="incident-id">${escapeHTML(item.id)} · ${formatDate(item.date)} · ${escapeHTML(item.direction)}</div>
             <div class="incident-account-meta">
-              <span>Tài khoản tạo: <strong>${escapeHTML(resolveAccountLabel(item.createdBy, item.createdByName, item.createdByEmail))}</strong></span>
-              ${completed ? `<span>Tài khoản kết thúc: <strong>${escapeHTML(resolveAccountLabel(item.finishedBy, item.finishedByName, item.finishedByEmail))}</strong></span>` : ""}
+              <span>Nhân viên tạo: <strong>${escapeHTML(item.watcher || "Chưa chọn")}</strong></span>
+              ${completed ? `<span>Nhân viên kết thúc: <strong>${escapeHTML(item.closer || "Chưa chọn")}</strong></span>` : ""}
               ${(completed && (item.updatedByName || item.updatedByEmail)) ? `<span>Sửa gần nhất: <strong>${escapeHTML(resolveAccountLabel(item.updatedBy, item.updatedByName, item.updatedByEmail))}</strong></span>` : ""}
             </div>
           </div>
@@ -3364,8 +3726,17 @@ const editingDoneIds = new Set();
                       <option value="PTZ" ${sourceCamType === "PTZ" ? "selected" : ""}>PTZ</option>
                       <option value="VDS" ${sourceCamType === "VDS" ? "selected" : ""}>VDS</option>
                     </select>
-                    <input type="text" value="${escapeHTML(sourceKmVal)}" placeholder="Ví dụ: KM414+900"
-                      data-source-km-id="${escapeHTML(item.id)}" aria-label="Lý trình nguồn phát hiện" style="flex:1;min-width:0"${disAttr}>
+                    <div class="km-prefix-wrap${isReadOnly ? " is-disabled" : ""}" data-km-split-wrap>
+                      <span class="km-prefix-badge">KM</span>
+                      <div class="km-split-fields">
+                        <input class="km-part-a" type="text" inputmode="numeric" maxlength="3" placeholder="414" autocomplete="off"
+                          value="${escapeHTML(kmPartA)}" data-source-km-a="${escapeHTML(item.id)}" aria-label="3 số đầu lý trình"${disAttr}>
+                        <span class="km-plus-sep" data-source-km-plus="${escapeHTML(item.id)}"${kmShowPlus ? "" : " hidden"}>+</span>
+                        <input class="km-part-b" type="text" inputmode="numeric" maxlength="3" placeholder="" autocomplete="off"
+                          value="${escapeHTML(kmPartB)}" data-source-km-b="${escapeHTML(item.id)}" aria-label="3 số sau lý trình"${disAttr}>
+                      </div>
+                      <input type="hidden" value="${escapeHTML(sourceKmVal)}" data-source-km-id="${escapeHTML(item.id)}">
+                    </div>
                   </div>
                 </div>
                 <div class="detail">
@@ -3396,9 +3767,9 @@ const editingDoneIds = new Set();
           </div>
 
           <div class="incident-photos-row">
-            <div class="detail"><label>Ảnh sự cố</label><div class="image-preview">${photoHTML}</div>${completed && imgs.length ? `<div style="margin-top:8px"><button class="button button-primary button-small" type="button" data-save-incident-photos="${escapeHTML(item.id)}">Lưu ảnh về máy (${imgs.length})</button></div>` : ""}</div>
+            <div class="detail"><label>Ảnh sự cố</label><div class="image-preview">${photoHTML}</div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${completed && imgs.length ? `<button class="button button-primary button-small" type="button" data-save-incident-photos="${escapeHTML(item.id)}">Lưu ảnh về máy (${imgs.length})</button>` : ""}${(!isReadOnly && imgs.length > 0) ? `<button class="button button-secondary button-small" type="button" data-del-all-incident-photos="${escapeHTML(item.id)}">Xóa tất cả ảnh</button>` : ""}</div></div>
             ${isReadOnly ? "" : `<div class="detail">
-              <label>Thêm ảnh sự cố (chọn nhiều ảnh)</label>
+              <label>Thêm ảnh sự cố (chọn nhiều ảnh hoặc dán Ctrl+V)</label>
               <input type="file" accept="image/*" multiple data-photo-id="${escapeHTML(item.id)}">
             </div>`}
           </div>
@@ -3466,10 +3837,22 @@ async function cancelIncident(record, button = null) {
     }
 
     openRecordIds.delete(record.id);
-        editingDoneIds.delete(record.id);
+    editingDoneIds.delete(record.id);
     incidents = incidents.filter(item => item.id !== record.id);
     renderAll();
-    showToast(record.status === "done" ? "Đã xóa sự cố." : "Đã hủy sự cố.");
+
+    let sheetDelMsg = "";
+    if (String(settings.sheetWebhookUrl || "").trim()) {
+      const results = await Promise.allSettled([
+        deleteFromGoogleSheet("SUCO", record.id, settings.mainIncidentSheetUrl || ""),
+        settings.incidentLogSheetUrl
+          ? deleteFromGoogleSheet("INCIDENT_LOG", record.id, settings.incidentLogSheetUrl)
+          : Promise.resolve(null)
+      ]);
+      const deletedCount = results.filter(r => r.status === "fulfilled" && r.value && r.value.deleted).length;
+      if (deletedCount > 0) sheetDelMsg = ` (đã xóa trên ${deletedCount} trang Google Sheets)`;
+    }
+    showToast((record.status === "done" ? "Đã xóa sự cố" : "Đã hủy sự cố") + sheetDelMsg + ".");
   } catch (error) {
     console.error("Hủy sự cố thất bại:", error);
     showConnectionError(
@@ -3494,7 +3877,8 @@ async function cancelIncident(record, button = null) {
         const srcKmEl = card?.querySelector("[data-source-km-id]");
         const dirEl = card?.querySelector('[data-edit-key="direction"]');
         const rawSrc = (srcKmEl?.value || "").trim();
-        let baseKm = rawSrc.replace(/^(FIX|PTZ|VDS)[\s:-]*/i, "").trim();
+        const stripped = rawSrc.replace(/^(FIX|PTZ|VDS)[\s:-]*/i, "").replace(/^KM\s*/i, "").replace(/\+$/, "").trim();
+        let baseKm = stripped ? `KM${stripped}` : "";
         if (!baseKm && fallbackKm) {
           baseKm = String(fallbackKm).replace(/\s*(?:\((TT|PT)\)|(TT|PT))\s*$/i, "").trim();
         }
@@ -3509,11 +3893,13 @@ async function cancelIncident(record, button = null) {
         const camEl = card?.querySelector(`[data-source-cam-id="${CSS.escape(id)}"]`);
         const srcKmEl = card?.querySelector(`[data-source-km-id="${CSS.escape(id)}"]`);
         const kmEl = card?.querySelector(`[data-edit-id="${CSS.escape(id)}"][data-edit-key="km"]`);
-        const newSource = `${(camEl?.value || "").trim()}${(srcKmEl?.value || "").trim()}`;
+        const rawPart = (srcKmEl?.value || "").trim().replace(/^KM\s*/i, "").replace(/\+$/, "").trim();
+        const newSource = rawPart ? `${(camEl?.value || "").trim()}KM${rawPart}` : (camEl?.value || "").trim();
         const newKm = computeCardKm(card, kmEl?.value || targetRec?.km || "");
         if (kmEl) kmEl.value = newKm;
         try {
           await updateIncident(id, { source: newSource, km: newKm });
+          if (targetRec) { targetRec.source = newSource; targetRec.km = newKm; syncIncidentIfLinked(targetRec); }
           showToast("Đã lưu và đồng bộ thay đổi.");
         } catch (error) {
           console.error(error);
@@ -3529,17 +3915,23 @@ async function cancelIncident(record, button = null) {
         });
       });
 
-      container.querySelectorAll("[data-source-km-id]").forEach(inp => {
-        inp.addEventListener("input", () => {
-          const card = inp.closest(".incident-card");
-          const kmEl = card?.querySelector('[data-edit-key="km"]');
-          if (kmEl) kmEl.value = computeCardKm(card, kmEl.value);
-        });
-        inp.addEventListener("change", () => {
-          const id = inp.dataset.sourceKmId;
-          const card = inp.closest(".incident-card");
-          saveCardSourceAndKm(id, card);
-        });
+      container.querySelectorAll("[data-source-km-id]").forEach(hiddenEl => {
+        const id = hiddenEl.dataset.sourceKmId;
+        const card = hiddenEl.closest(".incident-card");
+        const partA = card?.querySelector(`[data-source-km-a="${CSS.escape(id)}"]`);
+        const partB = card?.querySelector(`[data-source-km-b="${CSS.escape(id)}"]`);
+        const plusEl = card?.querySelector(`[data-source-km-plus="${CSS.escape(id)}"]`);
+        bindKmSplit(
+          partA,
+          partB,
+          plusEl,
+          hiddenEl,
+          () => {
+            const kmEl = card?.querySelector('[data-edit-key="km"]');
+            if (kmEl) kmEl.value = computeCardKm(card, kmEl.value);
+          },
+          () => saveCardSourceAndKm(id, card)
+        );
       });
 
       container.querySelectorAll("[data-edit-id]").forEach(input => {
@@ -3564,6 +3956,7 @@ async function cancelIncident(record, button = null) {
           }
           try {
             await updateIncident(input.dataset.editId, patch);
+            if (targetRec) { Object.assign(targetRec, patch); syncIncidentIfLinked(targetRec); }
             showToast("Đã lưu và đồng bộ thay đổi.");
           } catch (error) {
             console.error(error);
@@ -3578,6 +3971,7 @@ async function cancelIncident(record, button = null) {
           if (targetRec && targetRec.status === "done") return;
           try {
             await updateIncident(input.dataset.noteId, { note:input.value });
+            if (targetRec) { targetRec.note = input.value; syncIncidentIfLinked(targetRec); }
             showToast("Đã lưu ghi chú.");
           } catch (error) {
             console.error(error);
@@ -3624,6 +4018,78 @@ async function cancelIncident(record, button = null) {
         button.addEventListener("click", async () => {
           const record = incidents.find(item => item.id === button.dataset.cancelId);
           if (record) await cancelIncident(record, button);
+        });
+      });
+
+      container.querySelectorAll("[data-del-incident-photo]").forEach(button => {
+        button.addEventListener("click", async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const id = button.dataset.delIncidentPhoto;
+          const idx = Number(button.dataset.photoIdx);
+          const item = incidents.find(x => x.id === id);
+          if (!item || Number.isNaN(idx)) return;
+          const urls = [...getItemPhotoUrls(item)];
+          const thumbs = [...getItemThumbUrls(item)];
+          const driveIds = Array.isArray(item.photoDriveIds) ? [...item.photoDriveIds] : [];
+          const removedDriveId = driveIds[idx] || "";
+          urls.splice(idx, 1);
+          if (thumbs.length > idx) thumbs.splice(idx, 1);
+          if (driveIds.length > idx) driveIds.splice(idx, 1);
+          const patch = {
+            photoUrls: urls,
+            thumbUrls: thumbs,
+            photoDriveIds: driveIds,
+            photoUrl: urls[0] || "",
+            thumbUrl: thumbs[0] || urls[0] || ""
+          };
+          button.disabled = true;
+          try {
+            await updateIncident(id, patch);
+            Object.assign(item, patch);
+            if (removedDriveId && String(settings.sheetWebhookUrl || "").trim()) {
+              callAppsScriptJson({ action: "deleteDriveFiles", fileIds: [removedDriveId] }).catch(() => {});
+            }
+            renderAll();
+            showToast("Đã xóa ảnh khỏi sự cố.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không xóa được ảnh. Kiểm tra kết nối.");
+          }
+        });
+      });
+
+      container.querySelectorAll("[data-del-all-incident-photos]").forEach(button => {
+        button.addEventListener("click", async () => {
+          const id = button.dataset.delAllIncidentPhotos;
+          const item = incidents.find(x => x.id === id);
+          if (!item) return;
+          if (button.dataset.confirming !== "true") {
+            button.dataset.confirming = "true";
+            button.textContent = "Xác nhận xóa hết?";
+            setTimeout(() => {
+              if (button.isConnected && button.dataset.confirming === "true") {
+                button.dataset.confirming = "";
+                button.textContent = "Xóa tất cả ảnh";
+              }
+            }, 4000);
+            return;
+          }
+          const oldDriveIds = Array.isArray(item.photoDriveIds) ? [...item.photoDriveIds].filter(Boolean) : [];
+          const patch = { photoUrls: [], thumbUrls: [], photoDriveIds: [], photoUrl: "", thumbUrl: "" };
+          button.disabled = true;
+          try {
+            await updateIncident(id, patch);
+            Object.assign(item, patch);
+            if (oldDriveIds.length && String(settings.sheetWebhookUrl || "").trim()) {
+              callAppsScriptJson({ action: "deleteDriveFiles", fileIds: oldDriveIds }).catch(() => {});
+            }
+            renderAll();
+            showToast("Đã xóa tất cả ảnh của sự cố.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không xóa được ảnh. Kiểm tra kết nối.");
+          }
         });
       });
 
@@ -4042,7 +4508,26 @@ async function cancelIncident(record, button = null) {
       return d || t || "";
     }
 
-    async function syncIncidentLogToGoogleSheet(record, endDate = "", endTime = "", isEdit = false) {
+    async function deleteFromGoogleSheet(targetSheet, id, sheetUrl = "") {
+      const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
+      if (!webhookUrl || !id) return { ok: false, deleted: false };
+      const payload = { action: "deleteSheetRow", targetSheet, id };
+      if (sheetUrl) payload.sheetUrl = String(sheetUrl).trim();
+      else if (targetSheet !== "INCIDENT_LOG" && settings.mainIncidentSheetUrl) {
+        payload.sheetUrl = String(settings.mainIncidentSheetUrl).trim();
+      }
+      return await callAppsScriptJson(payload);
+    }
+
+    function syncIncidentIfLinked(record) {
+      if (!record || !String(settings.sheetWebhookUrl || "").trim()) return;
+      pushIncidentToGoogleSheet(record, record.endDate || "", record.endTime || "", true, true).catch(() => {});
+      if (String(settings.incidentLogSheetUrl || "").trim()) {
+        syncIncidentLogToGoogleSheet(record, record.endDate || "", record.endTime || "", true, true).catch(() => {});
+      }
+    }
+
+    async function syncIncidentLogToGoogleSheet(record, endDate = "", endTime = "", isEdit = false, onlyIfExists = false) {
       const sheetUrl = String(settings.incidentLogSheetUrl || "").trim();
       const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
       if (!sheetUrl || !webhookUrl || !record) return false;
@@ -4051,6 +4536,7 @@ async function cancelIncident(record, button = null) {
         action: "syncIncidentLog",
         sheetUrl,
         isEdit: Boolean(isEdit),
+        onlyIfExists: Boolean(onlyIfExists),
         id: record.id,
         date: formatDateVN(baseDate),
         route: record.route || "",
@@ -4072,10 +4558,11 @@ async function cancelIncident(record, button = null) {
       return true;
     }
 
-    async function pushIncidentToGoogleSheet(record, endDate, endTime, isEdit = false) {
+    async function pushIncidentToGoogleSheet(record, endDate, endTime, isEdit = false, onlyIfExists = false) {
       const payload = {
         targetSheet: "SUCO",
         isEdit: Boolean(isEdit),
+        onlyIfExists: Boolean(onlyIfExists),
         id: record.id,
         route: record.route || "",
         date: formatDateVN(record.date),
@@ -4108,10 +4595,10 @@ async function cancelIncident(record, button = null) {
       const srcKmEl = card.querySelector(`[data-source-km-id="${CSS.escape(record.id)}"]`);
       const noteEl = card.querySelector(`[data-note-id="${CSS.escape(record.id)}"]`);
 
-      const newSource = `${(camEl?.value || "").trim()}${(srcKmEl?.value || "").trim()}`;
+      const rawKmPart = (srcKmEl?.value || "").trim().replace(/^(FIX|PTZ|VDS)[\s:-]*/i, "").replace(/^KM\s*/i, "").replace(/\+$/, "").trim();
+      const newSource = rawKmPart ? `${(camEl?.value || "").trim()}KM${rawKmPart}` : (camEl?.value || "").trim();
       const newDir = getVal("direction");
-      const rawSrcKm = (srcKmEl?.value || "").trim().replace(/^(FIX|PTZ|VDS)[\s:-]*/i, "").trim();
-      const baseKm = rawSrcKm || String(record.km || "").replace(/\s*(?:\((TT|PT)\)|(TT|PT))\s*$/i, "").trim();
+      const baseKm = rawKmPart ? `KM${rawKmPart}` : String(record.km || "").replace(/\s*(?:\((TT|PT)\)|(TT|PT))\s*$/i, "").trim();
       const dirSuffix = newDir === "Trái tuyến" ? " TT" : newDir === "Phải tuyến" ? " PT" : "";
       const newKm = baseKm ? `${baseKm}${dirSuffix}` : "";
 
@@ -4944,8 +5431,13 @@ async function cancelIncident(record, button = null) {
 
     function renderSignLogs() {
       const q = document.getElementById("bb-search").value.trim().toLocaleLowerCase("vi");
+      const stFilter = document.getElementById("bb-state-filter")?.value || "all";
       const items = signLogs
-        .filter(it => [it.name, it.content, it.reason, it.note, it.startDate].join(" ").toLocaleLowerCase("vi").includes(q))
+        .filter(it => {
+          if (stFilter === "open" && it.state === "done") return false;
+          if (stFilter === "done" && it.state !== "done") return false;
+          return [it.name, it.content, it.reason, it.note, it.startDate].join(" ").toLocaleLowerCase("vi").includes(q);
+        })
         .sort((a, b) => {
           const aOpen = a.state !== "done";
           const bOpen = b.state !== "done";
@@ -4972,7 +5464,7 @@ async function cancelIncident(record, button = null) {
             <div class="incident-actions">
               <span class="status-badge ${isDone ? "done" : "progress"}">${isDone ? "Đã kết thúc" : "Đang phát"}</span>
               ${isDone ? "" : `<button class="button button-success button-small" type="button" data-done-bb="${escapeHTML(it.id)}">✓ Kết thúc</button>`}
-              <button class="button button-danger button-small" type="button" data-del-bb="${escapeHTML(it.id)}">Xóa</button>
+              ${isCurrentUserAdmin() ? `<button class="button button-danger button-small" type="button" data-del-bb="${escapeHTML(it.id)}">Xóa</button>` : ""}
             </div>
           </div>
 
@@ -5069,11 +5561,23 @@ async function cancelIncident(record, button = null) {
 
       list.querySelectorAll("[data-del-bb]").forEach(btn => {
         btn.addEventListener("click", async () => {
+          if (!isCurrentUserAdmin()) {
+            showToast("Chỉ tài khoản Admin mới có quyền xóa mục Biển báo.");
+            return;
+          }
+          const id = btn.dataset.delBb;
           btn.disabled = true;
           try {
-            await signLogsCollection.doc(btn.dataset.delBb).delete();
-            openSignIds.delete(btn.dataset.delBb);
-            showToast("Đã xóa mục Biển báo.");
+            await signLogsCollection.doc(id).delete();
+            openSignIds.delete(id);
+            let msg = "Đã xóa mục Biển báo.";
+            if (String(settings.sheetWebhookUrl || "").trim()) {
+              try {
+                const res = await deleteFromGoogleSheet("BIENBAO", id);
+                if (res && res.deleted) msg = "Đã xóa mục Biển báo và xóa trên sheet BIENBAO.";
+              } catch (_) {}
+            }
+            showToast(msg);
           } catch (err) {
             console.error(err);
             showConnectionError("Không xóa được mục Biển báo.");
@@ -5115,8 +5619,13 @@ async function cancelIncident(record, button = null) {
 
     function renderDeviceLogs() {
       const q = document.getElementById("tb-search").value.trim().toLocaleLowerCase("vi");
+      const stFilter = document.getElementById("tb-state-filter")?.value || "all";
       const items = deviceLogs
-        .filter(it => [it.route, it.category, it.km, it.issueType, it.detail, it.handlerUnit, it.coordUnit, it.note, it.date].join(" ").toLocaleLowerCase("vi").includes(q))
+        .filter(it => {
+          if (stFilter === "open" && it.state === "done") return false;
+          if (stFilter === "done" && it.state !== "done") return false;
+          return [it.route, it.category, it.km, it.issueType, it.detail, it.handlerUnit, it.coordUnit, it.note, it.date].join(" ").toLocaleLowerCase("vi").includes(q);
+        })
         .sort((a, b) => {
           const rank = s => (s === "done" ? 2 : s === "tracking" ? 1 : 0);
           if (rank(a.state) !== rank(b.state)) return rank(a.state) - rank(b.state);
@@ -5141,7 +5650,7 @@ async function cancelIncident(record, button = null) {
             <div class="incident-actions">
               <span class="status-badge ${isDone ? "done" : it.state === "tracking" ? "progress" : "open"}">${deviceStateLabel(it.state)}</span>
               ${isDone ? "" : `<button class="button button-success button-small" type="button" data-done-tb="${escapeHTML(it.id)}">✓ Kết thúc</button>`}
-              <button class="button button-danger button-small" type="button" data-del-tb="${escapeHTML(it.id)}">Xóa</button>
+              ${isCurrentUserAdmin() ? `<button class="button button-danger button-small" type="button" data-del-tb="${escapeHTML(it.id)}">Xóa</button>` : ""}
             </div>
           </div>
 
@@ -5255,11 +5764,23 @@ async function cancelIncident(record, button = null) {
 
       list.querySelectorAll("[data-del-tb]").forEach(btn => {
         btn.addEventListener("click", async () => {
+          if (!isCurrentUserAdmin()) {
+            showToast("Chỉ tài khoản Admin mới có quyền xóa mục Thiết bị.");
+            return;
+          }
+          const id = btn.dataset.delTb;
           btn.disabled = true;
           try {
-            await deviceLogsCollection.doc(btn.dataset.delTb).delete();
-            openDeviceIds.delete(btn.dataset.delTb);
-            showToast("Đã xóa mục Thiết bị.");
+            await deviceLogsCollection.doc(id).delete();
+            openDeviceIds.delete(id);
+            let msg = "Đã xóa mục Thiết bị.";
+            if (String(settings.sheetWebhookUrl || "").trim()) {
+              try {
+                const res = await deleteFromGoogleSheet("THIETBI", id);
+                if (res && res.deleted) msg = "Đã xóa mục Thiết bị và xóa trên sheet THIETBI.";
+              } catch (_) {}
+            }
+            showToast(msg);
           } catch (err) {
             console.error(err);
             showConnectionError("Không xóa được mục Thiết bị.");
@@ -6586,6 +7107,8 @@ async function cancelIncident(record, button = null) {
 
     document.getElementById("bb-search").addEventListener("input", renderSignLogs);
     document.getElementById("tb-search").addEventListener("input", renderDeviceLogs);
+    document.getElementById("bb-state-filter")?.addEventListener("change", renderSignLogs);
+    document.getElementById("tb-state-filter")?.addEventListener("change", renderDeviceLogs);
 
     document.getElementById("bienbao-form").addEventListener("submit", async event => {
       event.preventDefault();
@@ -7486,42 +8009,258 @@ async function cancelIncident(record, button = null) {
       }
     });
 
-    document.getElementById("photo").addEventListener("change",event => {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
+    const incidentPhotoInput = document.getElementById("photo");
+    const incidentMultiPreview = document.getElementById("photo-multi-preview");
+    const removePhotoBtn = document.getElementById("remove-photo");
+    let incidentPhotoPreviewUrls = [];
 
-      if (!isImageFile(file)) {
+    function renderIncidentPhotoPreviews() {
+      incidentPhotoPreviewUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) {} });
+      incidentPhotoPreviewUrls = [];
+      const files = Array.from(incidentPhotoInput?.files || []);
+      const legacyPreview = document.getElementById("photo-preview");
+      if (legacyPreview) { legacyPreview.removeAttribute("src"); legacyPreview.hidden = true; }
+      if (!incidentMultiPreview || !removePhotoBtn) return;
+      incidentMultiPreview.innerHTML = "";
+      if (!files.length) {
+        incidentMultiPreview.hidden = true;
+        removePhotoBtn.hidden = true;
+        return;
+      }
+      files.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        incidentPhotoPreviewUrls.push(url);
+        const wrap = document.createElement("div");
+        wrap.className = "photo-thumb-item";
+        wrap.title = file.name || `Ảnh ${idx + 1}`;
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = file.name || "Ảnh sự cố";
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "photo-thumb-del";
+        del.textContent = "×";
+        del.title = "Bỏ ảnh này";
+        del.addEventListener("click", () => {
+          const dt = new DataTransfer();
+          Array.from(incidentPhotoInput.files || []).forEach((f, i) => {
+            if (i !== idx) dt.items.add(f);
+          });
+          incidentPhotoInput.files = dt.files;
+          renderIncidentPhotoPreviews();
+        });
+        wrap.appendChild(img);
+        wrap.appendChild(del);
+        incidentMultiPreview.appendChild(wrap);
+      });
+      incidentMultiPreview.hidden = false;
+      removePhotoBtn.hidden = false;
+    }
+
+    function appendFilesToInput(inputEl, newFiles) {
+      if (!inputEl || !newFiles || !newFiles.length) return 0;
+      const dt = new DataTransfer();
+      Array.from(inputEl.files || []).forEach(f => dt.items.add(f));
+      let added = 0;
+      newFiles.forEach(f => {
+        if (f && isImageFile(f)) {
+          dt.items.add(f);
+          added++;
+        }
+      });
+      if (added > 0) {
+        inputEl.files = dt.files;
+      }
+      return added;
+    }
+
+    incidentPhotoInput.addEventListener("change", () => {
+      const files = Array.from(incidentPhotoInput.files || []);
+      const valid = files.filter(f => isImageFile(f));
+      if (files.length && !valid.length) {
         showToast("Vui lòng chọn tệp ảnh.");
-        event.target.value = "";
+        incidentPhotoInput.value = "";
+      } else if (valid.length !== files.length) {
+        const dt = new DataTransfer();
+        valid.forEach(f => dt.items.add(f));
+        incidentPhotoInput.files = dt.files;
+        showToast("Đã bỏ qua tệp không phải ảnh.");
+      }
+      renderIncidentPhotoPreviews();
+    });
+
+    removePhotoBtn.addEventListener("click", () => {
+      incidentPhotoInput.value = "";
+      renderIncidentPhotoPreviews();
+    });
+
+    // Hỗ trợ nhấn Ctrl+V để dán trực tiếp ảnh chụp màn hình vào web
+    document.addEventListener("paste", event => {
+      const cd = event.clipboardData || window.clipboardData;
+      if (!cd || !cd.items) return;
+      const pastedImages = [];
+      const ts = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const stamp = `${ts.getFullYear()}${pad(ts.getMonth()+1)}${pad(ts.getDate())}_${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`;
+      for (let i = 0; i < cd.items.length; i++) {
+        const item = cd.items[i];
+        if (item.kind === "file" && item.type && item.type.startsWith("image/")) {
+          const blob = item.getAsFile();
+          if (blob) {
+            const ext = (blob.type.split("/")[1] || "png").replace("jpeg", "jpg");
+            const fileName = blob.name && blob.name !== "image.png" ? blob.name : `screenshot_${stamp}_${i + 1}.${ext}`;
+            pastedImages.push(new File([blob], fileName, { type: blob.type || "image/png" }));
+          }
+        }
+      }
+      if (!pastedImages.length) return;
+
+      // 1. Nếu đang ở trang Nhập sự cố -> gắn vào #photo
+      const pageAdd = document.getElementById("page-add");
+      if (pageAdd && pageAdd.classList.contains("active")) {
+        event.preventDefault();
+        const added = appendFilesToInput(incidentPhotoInput, pastedImages);
+        if (added > 0) {
+          renderIncidentPhotoPreviews();
+          showToast(`Đã dán ${added} ảnh chụp màn hình vào Ảnh sự cố.`);
+        }
         return;
       }
 
-      const preview = document.getElementById("photo-preview");
-      preview.src = URL.createObjectURL(file);
-      preview.hidden = false;
-      document.getElementById("remove-photo").hidden = false;
-    });
+      // 2. Nếu đang mở/focus trong một thẻ sự cố đang diễn ra (hoặc đang sửa sự cố hoàn thành)
+      const activeEl = document.activeElement;
+      const card = activeEl?.closest?.(".incident-card") || document.querySelector("#page-active .incident-details[open]")?.closest?.(".incident-card");
+      if (card) {
+        const cardFileInput = card.querySelector('input[type="file"][data-photo-id]:not([disabled])');
+        if (cardFileInput) {
+          event.preventDefault();
+          const added = appendFilesToInput(cardFileInput, pastedImages);
+          if (added > 0) {
+            cardFileInput.dispatchEvent(new Event("change", { bubbles: true }));
+            showToast(`Đã dán ${added} ảnh chụp màn hình và đang tải lên...`);
+          }
+          return;
+        }
+      }
 
-    document.getElementById("remove-photo").addEventListener("click",() => {
-      document.getElementById("photo").value = "";
-      document.getElementById("photo-preview").removeAttribute("src");
-      document.getElementById("photo-preview").hidden = true;
-      document.getElementById("remove-photo").hidden = true;
+      // 3. Nếu đang ở trang Tồn tại trên tuyến -> gắn vào #ri-photos
+      const pageRi = document.getElementById("page-route-issues");
+      const riPhotos = document.getElementById("ri-photos");
+      if (pageRi && pageRi.classList.contains("active") && riPhotos) {
+        event.preventDefault();
+        const added = appendFilesToInput(riPhotos, pastedImages);
+        if (added > 0) {
+          riPhotos.dispatchEvent(new Event("change", { bubbles: true }));
+          showToast(`Đã dán ${added} ảnh chụp màn hình.`);
+        }
+      }
     });
 
     const sourceKmInput = document.getElementById("source-km");
+    const sourceKmA = document.getElementById("source-km-a");
+    const sourceKmB = document.getElementById("source-km-b");
+    const sourceKmPlus = document.getElementById("source-km-plus");
     const kmFieldInput = document.getElementById("km");
     const directionSelect = document.getElementById("direction");
+
+    function bindKmSplit(partA, partB, plusEl, hiddenEl, onInput, onCommit) {
+      if (!partA || !partB || partA.dataset.kmSplitBound === "1") return;
+      partA.dataset.kmSplitBound = "1";
+
+      function syncCombined(emit) {
+        const aDigits = (partA.value || "").replace(/\D/g, "").slice(0, 3);
+        const bDigits = (partB.value || "").replace(/\D/g, "").slice(0, 3);
+        const showPlus = aDigits.length >= 3 || bDigits.length > 0;
+        if (plusEl) plusEl.hidden = !showPlus;
+        const combined = aDigits ? (bDigits ? `${aDigits}+${bDigits}` : aDigits) : bDigits;
+        if (hiddenEl) hiddenEl.value = combined;
+        if (emit && typeof onInput === "function") onInput(combined);
+      }
+
+      function handlePaste(e) {
+        const txt = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+        const cleaned = txt.replace(/^(FIX|PTZ|VDS)[\s:-]*/i, "").replace(/^KM\s*/i, "");
+        const digits = cleaned.replace(/\D/g, "").slice(0, 6);
+        if (!digits) return;
+        e.preventDefault();
+        partA.value = digits.slice(0, 3);
+        partB.value = digits.slice(3, 6);
+        syncCombined(true);
+        if (partA.value.length >= 3) {
+          partB.focus();
+          try { partB.setSelectionRange(partB.value.length, partB.value.length); } catch (_) {}
+        }
+        if (typeof onCommit === "function") onCommit();
+      }
+
+      partA.addEventListener("input", () => {
+        const raw = (partA.value || "").replace(/\D/g, "");
+        if (raw.length > 3) {
+          partA.value = raw.slice(0, 3);
+          partB.value = (raw.slice(3) + (partB.value || "").replace(/\D/g, "")).slice(0, 3);
+          syncCombined(true);
+          partB.focus();
+          return;
+        }
+        if (partA.value !== raw) partA.value = raw;
+        syncCombined(true);
+        if (raw.length === 3) {
+          partB.focus();
+          try { partB.setSelectionRange(partB.value.length, partB.value.length); } catch (_) {}
+        }
+      });
+
+      partB.addEventListener("input", () => {
+        const raw = (partB.value || "").replace(/\D/g, "").slice(0, 3);
+        if (partB.value !== raw) partB.value = raw;
+        syncCombined(true);
+      });
+
+      partB.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !partB.value) {
+          e.preventDefault();
+          partA.focus();
+          try { partA.setSelectionRange(partA.value.length, partA.value.length); } catch (_) {}
+        }
+      });
+
+      const wrapEl = partA.closest("[data-km-split-wrap]");
+      if (wrapEl) {
+        wrapEl.addEventListener("click", (e) => {
+          if (partA.disabled || e.target === partA || e.target === partB) return;
+          if ((partA.value || "").replace(/\D/g, "").length < 3) {
+            partA.focus();
+            try { partA.setSelectionRange(partA.value.length, partA.value.length); } catch (_) {}
+          } else {
+            partB.focus();
+            try { partB.setSelectionRange(partB.value.length, partB.value.length); } catch (_) {}
+          }
+        });
+      }
+      partB.addEventListener("focus", () => {
+        if ((partA.value || "").replace(/\D/g, "").length < 3 && !partB.value) {
+          partA.focus();
+          try { partA.setSelectionRange(partA.value.length, partA.value.length); } catch (_) {}
+        }
+      });
+
+      partA.addEventListener("paste", handlePaste);
+      partB.addEventListener("paste", handlePaste);
+      partA.addEventListener("change", () => { syncCombined(true); if (typeof onCommit === "function") onCommit(); });
+      partB.addEventListener("change", () => { syncCombined(true); if (typeof onCommit === "function") onCommit(); });
+      syncCombined(false);
+    }
+
     function syncKmFromSourceAndDirection() {
       if (!sourceKmInput || !kmFieldInput) return;
-      const raw = sourceKmInput.value.trim();
-      const baseKm = raw.replace(/^(FIX|PTZ|VDS)[\s:-]*/i, "").trim();
+      const stripped = sourceKmInput.value.trim().replace(/^(FIX|PTZ|VDS)[\s:-]*/i, "").replace(/^KM\s*/i, "").replace(/\+$/, "").trim();
+      const baseKm = stripped ? `KM${stripped}` : "";
       const dirVal = directionSelect ? directionSelect.value : "";
       const dirSuffix = dirVal === "Trái tuyến" ? " TT" : dirVal === "Phải tuyến" ? " PT" : "";
       kmFieldInput.value = baseKm ? `${baseKm}${dirSuffix}` : "";
     }
-    if (sourceKmInput && kmFieldInput) {
-      sourceKmInput.addEventListener("input", syncKmFromSourceAndDirection);
+    if (sourceKmA && sourceKmB && sourceKmInput && kmFieldInput) {
+      bindKmSplit(sourceKmA, sourceKmB, sourceKmPlus, sourceKmInput, syncKmFromSourceAndDirection, syncKmFromSourceAndDirection);
     }
     if (directionSelect) {
       directionSelect.addEventListener("change", syncKmFromSourceAndDirection);
@@ -7529,10 +8268,13 @@ async function cancelIncident(record, button = null) {
 
     document.getElementById("incident-form").addEventListener("reset",() => {
       setTimeout(() => {
+        if (sourceKmA) sourceKmA.value = "";
+        if (sourceKmB) sourceKmB.value = "";
+        if (sourceKmPlus) sourceKmPlus.hidden = true;
+        if (sourceKmInput) sourceKmInput.value = "";
         syncKmFromSourceAndDirection();
-        document.getElementById("photo-preview").removeAttribute("src");
-        document.getElementById("photo-preview").hidden = true;
-        document.getElementById("remove-photo").hidden = true;
+        if (incidentPhotoInput) incidentPhotoInput.value = "";
+        renderIncidentPhotoPreviews();
         document.getElementById("date").value = localDateISO();
       document.getElementById("bb-start-date").value = localDateISO();
       document.getElementById("tb-date").value = localDateISO();
@@ -7568,7 +8310,11 @@ async function cancelIncident(record, button = null) {
         eventCategory:String(data.get("eventCategory") || "").trim(),
         occupiedPosition:String(data.get("occupiedPosition") || "").trim(),
         casualties:String(data.get("casualties") || "").trim(),
-        source:`${String(data.get("sourceCamType") || "").trim()}${String(data.get("sourceKm") || "").trim()}`,
+        source: (() => {
+          const camT = String(data.get("sourceCamType") || "").trim();
+          const kmPart = String(data.get("sourceKm") || "").trim().replace(/^KM\s*/i, "").replace(/\+$/, "").trim();
+          return kmPart ? `${camT}KM${kmPart}` : camT;
+        })(),
         detectedTime:data.get("detectedTime"),
         reportedDate:"",
         reportedTime:"",
@@ -9414,6 +10160,84 @@ async function cancelIncident(record, button = null) {
         if (el) {
           el.addEventListener(id === "rd-search" ? "input" : "change", renderRouteDevices);
         }
+      });
+    })();
+  
+    // --- Floating Zalo Widget ---
+    (function initZaloDock() {
+      const fab = document.getElementById("zalo-fab");
+      const panel = document.getElementById("zalo-dock-panel");
+      const closeBtn = document.getElementById("zalo-dock-close");
+      const popupBtn = document.getElementById("zalo-open-popup");
+      const previewEl = document.getElementById("zalo-quick-preview");
+      const copyBtn = document.getElementById("zalo-copy-latest");
+      if (!fab || !panel) return;
+      let zaloWin = null;
+
+      function buildLatestIncidentText() {
+        const list = (typeof incidents !== "undefined" && Array.isArray(incidents)) ? incidents : [];
+        const active = list.filter(x => x && x.status !== "done" && x.status !== "cancelled")
+          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        const rec = active[0] || list[0];
+        if (!rec) return "";
+        const dt = rec.date ? (typeof formatDate === "function" ? formatDate(rec.date) : rec.date) : "";
+        return [
+          `🚨 BÁO CÁO SỰ CỐ TMC`,
+          `Tuyến: ${rec.route || "—"}`,
+          `Lý trình: ${rec.km || "—"} (${rec.direction || "—"})`,
+          `Loại sự cố: ${rec.type || "—"}`,
+          `Thời gian PH: ${dt} ${rec.detectedTime || ""}`.trim(),
+          `Nguồn PH: ${rec.source || "—"}`,
+          `NV theo dõi: ${rec.watcher || "—"}`,
+          rec.note ? `Ghi chú: ${rec.note}` : ""
+        ].filter(Boolean).join("\n");
+      }
+
+      function refreshPreview() {
+        if (!previewEl) return;
+        const txt = buildLatestIncidentText();
+        previewEl.textContent = txt || "Chưa có sự cố nào để sao chép.";
+      }
+
+      function openZaloPopup() {
+        const w = 520;
+        const h = Math.min(720, Math.max(540, window.screen.availHeight - 90));
+        const left = Math.max(0, window.screen.availWidth - w - 18);
+        const top = Math.max(20, Math.round((window.screen.availHeight - h) / 2));
+        if (zaloWin && !zaloWin.closed) {
+          zaloWin.focus();
+          return;
+        }
+        zaloWin = window.open(
+          "https://chat.zalo.me",
+          "tmc_zalo_popup",
+          `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
+        );
+        if (!zaloWin) {
+          showToast("Trình duyệt đang chặn cửa sổ bật lên. Vui lòng cho phép popup cho trang web này.");
+        }
+      }
+
+      fab.addEventListener("click", () => {
+        panel.hidden = true;
+        openZaloPopup();
+      });
+      if (closeBtn) closeBtn.addEventListener("click", () => { panel.hidden = true; });
+      if (popupBtn) popupBtn.addEventListener("click", openZaloPopup);
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          const txt = buildLatestIncidentText();
+          if (!txt) { showToast("Chưa có sự cố nào để sao chép."); return; }
+          try {
+            await navigator.clipboard.writeText(txt);
+            showToast("Đã sao chép mẫu báo cáo để dán vào Zalo.");
+          } catch (_) {
+            showToast("Không sao chép tự động được, vui lòng bôi đen và nhấn Ctrl+C.");
+          }
+        });
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !panel.hidden) panel.hidden = true;
       });
     })();
   </script>
