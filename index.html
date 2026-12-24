@@ -1032,7 +1032,7 @@
     #login-error { min-height:16px; color:var(--red); font-size:11px; }
     .auth-help { color:#8993a3; font-size:10px; line-height:1.5; }
     .toast {
-      position:fixed; right:20px; bottom:126px; z-index:1300; padding:12px 16px;
+      position:fixed; right:20px; bottom:76px; z-index:1300; padding:12px 16px;
       max-width:min(440px, calc(100vw - 44px)); line-height:1.45;
       border-radius:10px; color:#fff; background:#1d8b68; box-shadow:0 12px 30px rgba(0,0,0,0.28);
       font-size:12.5px; opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s;
@@ -1104,48 +1104,23 @@
     .photo-thumb-del:hover {
       background: #dc2626;
     }
-    .floating-fab-stack {
+    .zalo-fab {
       position: fixed;
       right: 20px;
       bottom: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      z-index: 1200;
-    }
-    .gemini-fab,
-    .zalo-fab {
       width: 42px;
       height: 42px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(135deg, #0a84ff 0%, #0057d9 100%);
       color: #fff;
+      box-shadow: 0 6px 16px rgba(0, 104, 255, 0.36), 0 0 0 2px rgba(255, 255, 255, 0.12);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
+      z-index: 1200;
       transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
-    }
-    .gemini-fab {
-      background: linear-gradient(135deg, #4285f4 0%, #8b5cf6 52%, #06b6d4 100%);
-      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.42), 0 0 0 2px rgba(255, 255, 255, 0.12);
-    }
-    .gemini-fab:hover {
-      transform: translateY(-2px) scale(1.07);
-      box-shadow: 0 10px 22px rgba(99, 102, 241, 0.54), 0 0 0 3px rgba(255, 255, 255, 0.22);
-      filter: brightness(1.06);
-    }
-    .gemini-fab svg {
-      width: 20px;
-      height: 20px;
-      display: block;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
-    }
-    .zalo-fab {
-      background: linear-gradient(135deg, #0a84ff 0%, #0057d9 100%);
-      box-shadow: 0 6px 16px rgba(0, 104, 255, 0.36), 0 0 0 2px rgba(255, 255, 255, 0.12);
     }
     .zalo-fab:hover {
       transform: translateY(-2px) scale(1.07);
@@ -1177,246 +1152,11 @@
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
       transition: opacity .15s ease, transform .15s ease;
     }
-    .gemini-fab:hover .fab-tip,
     .zalo-fab:hover .fab-tip {
       opacity: 1;
       transform: translateY(-50%) translateX(0);
     }
-    .gemini-dock-panel {
-      position: fixed;
-      right: 72px;
-      bottom: 20px;
-      width: min(390px, calc(100vw - 88px));
-      height: min(560px, calc(100vh - 96px));
-      border-radius: 16px;
-      background: var(--surface, #16181d);
-      color: var(--ink, #f1f5f9);
-      border: 1px solid var(--line, rgba(255,255,255,0.14));
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      z-index: 1210;
-    }
-    .gemini-dock-panel[hidden] { display: none !important; }
-    .gemini-dock-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      background: linear-gradient(135deg, #3b82f6 0%, #7c3aed 58%, #0891b2 100%);
-      color: #fff;
-      flex-shrink: 0;
-    }
-    .gemini-dock-title {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13px;
-      font-weight: 700;
-      min-width: 0;
-    }
-    .gemini-dock-head-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .gemini-head-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      border: 0;
-      background: rgba(255,255,255,0.16);
-      color: #fff;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      text-decoration: none;
-      transition: background .15s ease;
-    }
-    .gemini-head-btn:hover { background: rgba(255,255,255,0.28); }
-    .gemini-settings-bar {
-      padding: 10px 12px;
-      background: var(--surface-alt, rgba(255,255,255,0.04));
-      border-bottom: 1px solid var(--line, rgba(255,255,255,0.1));
-      font-size: 11.5px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-    .gemini-settings-bar[hidden] { display: none !important; }
-    .gemini-settings-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    .gemini-settings-bar input,
-    .gemini-settings-bar select {
-      flex: 1;
-      min-width: 0;
-      height: 32px;
-      padding: 0 9px;
-      border-radius: 8px;
-      border: 1px solid var(--line, rgba(255,255,255,0.16));
-      background: var(--surface, #0f1115);
-      color: var(--ink, #f1f5f9);
-      font-size: 11.5px;
-    }
-    .gemini-settings-bar a { color: #60a5fa; text-decoration: none; font-weight: 600; }
-    .gemini-settings-bar a:hover { text-decoration: underline; }
-    .gemini-save-btn {
-      height: 32px;
-      padding: 0 11px;
-      border-radius: 8px;
-      border: 0;
-      background: #4f46e5;
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 650;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .gemini-save-btn:hover { background: #4338ca; }
-    .gemini-clear-key-btn {
-      height: 32px;
-      padding: 0 9px;
-      border-radius: 8px;
-      border: 1px solid var(--line, rgba(255,255,255,0.16));
-      background: transparent;
-      color: var(--muted, #94a3b8);
-      font-size: 11.5px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .gemini-clear-key-btn:hover { color: #f87171; border-color: rgba(248,113,113,0.45); }
-    .gemini-chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      font-size: 12.5px;
-      line-height: 1.5;
-    }
-    .gemini-msg {
-      max-width: 88%;
-      padding: 9px 11px;
-      border-radius: 12px;
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
-    .gemini-msg.user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-    .gemini-msg.bot {
-      align-self: flex-start;
-      background: var(--surface-alt, rgba(255,255,255,0.07));
-      color: var(--ink, #f1f5f9);
-      border: 1px solid var(--line, rgba(255,255,255,0.09));
-      border-bottom-left-radius: 4px;
-    }
-    .gemini-msg.error {
-      align-self: flex-start;
-      background: rgba(239, 68, 68, 0.14);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      font-size: 12px;
-    }
-    .gemini-quick-chips {
-      display: flex;
-      gap: 6px;
-      padding: 0 12px 8px;
-      overflow-x: auto;
-      flex-shrink: 0;
-    }
-    .gemini-chip {
-      border: 1px solid var(--line, rgba(255,255,255,0.16));
-      background: var(--surface-alt, rgba(255,255,255,0.05));
-      color: var(--ink, #e2e8f0);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background .15s ease, border-color .15s ease;
-    }
-    .gemini-chip:hover {
-      background: rgba(99, 102, 241, 0.18);
-      border-color: rgba(129, 140, 248, 0.55);
-    }
-    .gemini-ctx-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px 6px;
-      font-size: 11px;
-      color: var(--muted, #94a3b8);
-      flex-shrink: 0;
-    }
-    .gemini-ctx-row label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-    }
-    .gemini-input-area {
-      display: flex;
-      align-items: flex-end;
-      gap: 7px;
-      padding: 8px 10px 10px;
-      border-top: 1px solid var(--line, rgba(255,255,255,0.1));
-      background: var(--surface-alt, rgba(255,255,255,0.03));
-      flex-shrink: 0;
-    }
-    .gemini-input-area textarea {
-      flex: 1;
-      min-width: 0;
-      min-height: 36px;
-      max-height: 92px;
-      resize: none;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--line, rgba(255,255,255,0.16));
-      background: var(--surface, #0f1115);
-      color: var(--ink, #f1f5f9);
-      font-size: 12.5px;
-      font-family: inherit;
-      line-height: 1.4;
-    }
-    .gemini-send-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 0;
-      background: linear-gradient(135deg, #4285f4 0%, #7c3aed 100%);
-      color: #fff;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: transform .15s ease, opacity .15s ease;
-    }
-    .gemini-send-btn:hover { transform: scale(1.04); }
-    .gemini-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     @media (max-width: 640px) {
-      .gemini-dock-panel {
-        right: 12px;
-        left: 12px;
-        bottom: 124px;
-        width: auto;
-        height: min(480px, calc(100vh - 150px));
-      }
       .fab-tip { display: none; }
     }
     .zalo-dock-panel {
@@ -1710,7 +1450,7 @@
       .sidebar, .topbar, .no-print, #auth-screen, .toast, .error-banner,
       .festival-decor-layer, #festival-decor-layer, .festival-corner, .festival-glide,
       .sidebar-festival-art, #sidebar-festival-art, .sidebar-backdrop,
-      .floating-fab-stack, #floating-fab-stack, .gemini-fab, #gemini-fab, .gemini-dock-panel, #gemini-dock-panel, .zalo-fab, #zalo-fab, .zalo-dock-panel, #zalo-dock-panel,
+      .zalo-fab, #zalo-fab, .zalo-dock-panel, #zalo-dock-panel,
       .account-modal-backdrop, #account-profile-modal,
       .vn-date-popup, .vn-date-backdrop, .shift-export-menu {
         display:none !important;
@@ -1883,7 +1623,7 @@
       .stats-grid { gap:8px; }
       .incident-fields { grid-template-columns:1fr; }
       .breadcrumb { font-size:11px; }
-      .toast { left:12px; right:12px; bottom:126px; text-align:center; max-width:none; }
+      .toast { left:12px; right:12px; bottom:76px; text-align:center; max-width:none; }
     }
     /* Vietnamese custom date picker */
     .vn-date-wrap {
@@ -2927,65 +2667,10 @@
     </div>
   </div>
 
-  <div class="floating-fab-stack no-print" id="floating-fab-stack">
-    <button type="button" class="gemini-fab" id="gemini-fab" title="Hỏi AI Gemini" aria-label="Hỏi AI Gemini">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M12 2C12.35 7.45 16.55 11.65 22 12C16.55 12.35 12.35 16.55 12 22C11.65 16.55 7.45 12.35 2 12C7.45 11.65 11.65 7.45 12 2Z"/>
-      </svg>
-      <span class="fab-tip">AI Gemini</span>
-    </button>
-    <button type="button" class="zalo-fab" id="zalo-fab" title="Mở Zalo Web" aria-label="Mở Zalo Web">
-      <span class="zalo-fab-label">Zalo</span>
-      <span class="fab-tip">Zalo Web</span>
-    </button>
-  </div>
-
-  <section class="gemini-dock-panel no-print" id="gemini-dock-panel" hidden aria-label="Trợ lý AI Gemini">
-    <div class="gemini-dock-head">
-      <div class="gemini-dock-title">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-          <path d="M12 2C12.35 7.45 16.55 11.65 22 12C16.55 12.35 12.35 16.55 12 22C11.65 16.55 7.45 12.35 2 12C7.45 11.65 11.65 7.45 12 2Z"/>
-        </svg>
-        <span>AI Gemini</span>
-      </div>
-      <div class="gemini-dock-head-actions">
-        <button type="button" class="gemini-head-btn" id="gemini-settings-toggle" title="Cài đặt API Key">⚙</button>
-        <button type="button" class="gemini-head-btn" id="gemini-clear-chat" title="Xóa đoạn chat">↺</button>
-        <a class="gemini-head-btn" href="https://gemini.google.com" target="_blank" rel="noopener" title="Mở Gemini Web">↗</a>
-        <button type="button" class="gemini-head-btn" id="gemini-dock-close" title="Thu gọn">×</button>
-      </div>
-    </div>
-    <div class="gemini-settings-bar" id="gemini-settings-bar" hidden>
-      <div>Dán <strong>Gemini API Key</strong> để hỏi trực tiếp ngay trên web (lưu cục bộ trên trình duyệt này). <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Lấy key miễn phí →</a></div>
-      <div class="gemini-settings-row">
-        <input type="password" id="gemini-api-key-input" placeholder="AIza..." autocomplete="off">
-        <button type="button" class="gemini-save-btn" id="gemini-api-key-save">Lưu</button>
-        <button type="button" class="gemini-clear-key-btn" id="gemini-api-key-clear" title="Xóa key">Xóa</button>
-      </div>
-      <div class="gemini-settings-row">
-        <select id="gemini-model-select" aria-label="Chọn model Gemini">
-          <option value="gemini-3.8-flash">gemini-3.8-flash (Mới nhất, khuyên dùng)</option>
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Ổn định)</option>
-          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Nhẹ, ít quá tải)</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-        </select>
-      </div>
-    </div>
-    <div class="gemini-chat-messages" id="gemini-chat-messages"></div>
-    <div class="gemini-ctx-row" style="padding-top:4px">
-      <label><input type="checkbox" id="gemini-include-ctx"> Kèm dữ liệu sự cố trên web</label>
-      <span id="gemini-key-status">Chưa nhập key</span>
-    </div>
-    <div class="gemini-input-area">
-      <textarea id="gemini-input" rows="1" placeholder="Hỏi AI Gemini bất kỳ điều gì..."></textarea>
-      <button type="button" class="gemini-send-btn" id="gemini-send-btn" title="Gửi câu hỏi" aria-label="Gửi câu hỏi">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="22" y1="2" x2="11" y2="13"></line>
-          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-        </svg>
-      </button>
-    </div>
-  </section>
+  <button type="button" class="zalo-fab no-print" id="zalo-fab" title="Mở Zalo Web" aria-label="Mở Zalo Web">
+    <span class="zalo-fab-label">Zalo</span>
+    <span class="fab-tip">Zalo Web</span>
+  </button>
 
   <section class="zalo-dock-panel" id="zalo-dock-panel" hidden aria-label="Tiện ích Zalo">
     <div class="zalo-dock-head">
@@ -11180,279 +10865,6 @@ async function cancelIncident(record, button = null) {
       });
     })();
 
-    // --- Floating Gemini AI Widget ---
-    (function initGeminiDock() {
-      const fab = document.getElementById("gemini-fab");
-      const panel = document.getElementById("gemini-dock-panel");
-      const zaloPanel = document.getElementById("zalo-dock-panel");
-      const closeBtn = document.getElementById("gemini-dock-close");
-      const settingsToggle = document.getElementById("gemini-settings-toggle");
-      const settingsBar = document.getElementById("gemini-settings-bar");
-      const clearChatBtn = document.getElementById("gemini-clear-chat");
-      const keyInput = document.getElementById("gemini-api-key-input");
-      const keySaveBtn = document.getElementById("gemini-api-key-save");
-      const keyClearBtn = document.getElementById("gemini-api-key-clear");
-      const modelSelect = document.getElementById("gemini-model-select");
-      const keyStatus = document.getElementById("gemini-key-status");
-      const messagesEl = document.getElementById("gemini-chat-messages");
-      const inputEl = document.getElementById("gemini-input");
-      const sendBtn = document.getElementById("gemini-send-btn");
-      const includeCtxEl = document.getElementById("gemini-include-ctx");
-      if (!fab || !panel || !messagesEl || !inputEl || !sendBtn) return;
-
-      const KEY_STORAGE = "tmc_gemini_api_key";
-      const MODEL_STORAGE = "tmc_gemini_model";
-      let chatHistory = [];
-      let isSending = false;
-
-      function getApiKey() {
-        try { return (localStorage.getItem(KEY_STORAGE) || "").trim(); } catch (_) { return ""; }
-      }
-      function getModel() {
-        try {
-          const saved = (localStorage.getItem(MODEL_STORAGE) || "").trim();
-          if (!saved || saved === "gemini-2.0-flash" || saved === "gemini-1.5-flash") {
-            return "gemini-3.8-flash";
-          }
-          return saved;
-        } catch (_) {
-          return "gemini-3.8-flash";
-        }
-      }
-      function updateKeyStatus() {
-        const hasKey = !!getApiKey();
-        if (keyStatus) {
-          keyStatus.textContent = hasKey ? "Đã kết nối API Key" : "Chưa nhập key";
-          keyStatus.style.color = hasKey ? "#34d399" : "#fbbf24";
-        }
-        if (keyInput) keyInput.value = getApiKey();
-        if (modelSelect) modelSelect.value = getModel();
-      }
-      function escapeBasic(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;");
-      }
-      function formatBotText(text) {
-        return escapeBasic(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-      }
-      function appendMsg(role, text) {
-        const div = document.createElement("div");
-        div.className = `gemini-msg ${role}`;
-        if (role === "bot") div.innerHTML = formatBotText(text);
-        else div.textContent = text;
-        messagesEl.appendChild(div);
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-        return div;
-      }
-      function resetChat() {
-        chatHistory = [];
-        messagesEl.innerHTML = "";
-        appendMsg("bot", getApiKey()
-          ? "Xin chào! Bạn có thể hỏi tôi bất kỳ điều gì — kiến thức, công việc, viết lách, dịch thuật, code..."
-          : "Chào bạn! Hãy bấm biểu tượng ⚙ ở góc trên để dán Gemini API Key (miễn phí) rồi hỏi bất kỳ điều gì ngay tại đây. Hoặc bấm ↗ để mở Gemini Web.");
-      }
-
-      function buildTmcContext() {
-        const list = (typeof incidents !== "undefined" && Array.isArray(incidents)) ? incidents : [];
-        const today = (typeof localDateISO === "function") ? localDateISO() : new Date().toISOString().slice(0, 10);
-        const active = list.filter(x => x && x.status !== "done" && x.status !== "cancelled");
-        const todayItems = list.filter(x => x && (typeof isIncidentCreatedToday === "function"
-          ? isIncidentCreatedToday(x)
-          : (x.date === today || String(x.createdAt || "").slice(0, 10) === today)));
-        const fmt = (x, i) => `${i+1}. [${x.status === "done" ? "Hoàn thành" : "Đang xử lý"}] ${x.route || "—"} | ${x.km || "—"} (${x.direction || "—"}) | ${x.type || "—"} | Ngày ${x.date || "—"} ${x.detectedTime || ""} | NV: ${x.watcher || "—"}${x.note ? " | Ghi chú: " + x.note : ""}`;
-        return [
-          `Hôm nay: ${today}. Tổng sự cố: ${list.length}. Đang diễn ra: ${active.length}. Sự cố trong ngày: ${todayItems.length}.`,
-          active.length ? "Danh sách đang diễn ra:\n" + active.slice(0, 20).map(fmt).join("\n") : "Hiện không có sự cố đang diễn ra.",
-          todayItems.length ? "Danh sách sự cố trong ngày:\n" + todayItems.slice(0, 20).map(fmt).join("\n") : "Hôm nay chưa có sự cố nào."
-        ].join("\n\n");
-      }
-
-      async function callGemini(model, apiKey, body) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        return fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body)
-        });
-      }
-
-      async function sendMessage(presetText) {
-        const text = (typeof presetText === "string" ? presetText : inputEl.value).trim();
-        if (!text || isSending) return;
-        const apiKey = getApiKey();
-        if (!apiKey) {
-          if (settingsBar) settingsBar.hidden = false;
-          appendMsg("error", "Chưa có Gemini API Key. Hãy dán key vào mục cài đặt ⚙ ở trên rồi bấm Lưu.");
-          if (keyInput) keyInput.focus();
-          return;
-        }
-        inputEl.value = "";
-        inputEl.style.height = "auto";
-        appendMsg("user", text);
-        const loadingEl = appendMsg("bot", "Đang trả lời...");
-        isSending = true;
-        sendBtn.disabled = true;
-
-        try {
-          const sysText = includeCtxEl && includeCtxEl.checked
-            ? `Bạn là trợ lý AI Gemini thông minh, thân thiện. Trả lời rõ ràng bằng tiếng Việt (hoặc ngôn ngữ người dùng hỏi). Dữ liệu sự cố hiện tại từ web TMC (chỉ dùng khi câu hỏi liên quan):
-${buildTmcContext()}`
-            : "Bạn là trợ lý AI Gemini thông minh, thân thiện. Trả lời rõ ràng, tự nhiên, chính xác bằng tiếng Việt (hoặc ngôn ngữ người dùng hỏi).";
-          chatHistory.push({ role: "user", parts: [{ text }] });
-          const payload = {
-            systemInstruction: { parts: [{ text: sysText }] },
-            contents: chatHistory.slice(-16)
-          };
-          const isRetryableError = (status, msg) => {
-            if ([404, 429, 500, 502, 503, 504].includes(status)) return true;
-            return /high demand|overloaded|no longer available|unavailable|try again|resource_exhausted/i.test(String(msg || ""));
-          };
-          const primaryModel = getModel();
-          const modelQueue = [
-            primaryModel,
-            "gemini-2.5-flash",
-            "gemini-2.5-flash-lite",
-            "gemini-3.8-flash"
-          ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
-
-          let res = null;
-          let data = {};
-          let lastErrMsg = "";
-          let succeeded = false;
-
-          for (let i = 0; i < modelQueue.length; i++) {
-            const m = modelQueue[i];
-            if (i > 0) {
-              loadingEl.textContent = `Máy chủ đang bận, đang tự chuyển sang ${m}...`;
-              await new Promise(r => setTimeout(r, 400));
-            }
-            res = await callGemini(m, apiKey, payload);
-            data = await res.json().catch(() => ({}));
-            if (res.ok) {
-              succeeded = true;
-              break;
-            }
-            lastErrMsg = (data && data.error && data.error.message) || `Lỗi API (${res.status})`;
-            if (!isRetryableError(res.status, lastErrMsg)) {
-              break;
-            }
-          }
-
-          if (!succeeded && res && isRetryableError(res.status, lastErrMsg)) {
-            try {
-              const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-              const listData = await listRes.json().catch(() => ({}));
-              const discovered = (listData.models || [])
-                .filter(m =>
-                  m && m.name && Array.isArray(m.supportedGenerationMethods) &&
-                  m.supportedGenerationMethods.includes("generateContent") &&
-                  /gemini/i.test(m.name) && /flash/i.test(m.name)
-                )
-                .map(m => m.name.replace(/^models\//, ""))
-                .filter(name => !modelQueue.includes(name))
-                .slice(0, 3);
-              for (const extraModel of discovered) {
-                loadingEl.textContent = `Đang thử model dự phòng ${extraModel}...`;
-                res = await callGemini(extraModel, apiKey, payload);
-                data = await res.json().catch(() => ({}));
-                if (res.ok) {
-                  succeeded = true;
-                  break;
-                }
-                lastErrMsg = (data && data.error && data.error.message) || `Lỗi API (${res.status})`;
-              }
-            } catch (_) {}
-          }
-
-          if (!succeeded) {
-            chatHistory.pop();
-            if (/high demand|overloaded|unavailable/i.test(lastErrMsg) || (res && res.status === 503)) {
-              throw new Error("Các model Gemini hiện đang tạm quá tải (lỗi phía Google). Vui lòng đợi vài giây rồi bấm gửi lại.");
-            }
-            throw new Error(lastErrMsg || "Không thể kết nối Gemini.");
-          }
-          const reply = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
-            ? data.candidates[0].content.parts.map(p => p.text || "").join("").trim()
-            : "";
-          if (!reply) throw new Error("Không nhận được nội dung trả lời từ Gemini.");
-          chatHistory.push({ role: "model", parts: [{ text: reply }] });
-          loadingEl.innerHTML = formatBotText(reply);
-        } catch (err) {
-          loadingEl.className = "gemini-msg error";
-          loadingEl.textContent = `Không thể kết nối Gemini: ${err.message || err}`;
-        } finally {
-          isSending = false;
-          sendBtn.disabled = false;
-          messagesEl.scrollTop = messagesEl.scrollHeight;
-        }
-      }
-
-      updateKeyStatus();
-      resetChat();
-
-      fab.addEventListener("click", () => {
-        const opening = panel.hidden;
-        if (zaloPanel) zaloPanel.hidden = true;
-        panel.hidden = !opening;
-        if (opening) {
-          updateKeyStatus();
-          if (!getApiKey() && settingsBar) settingsBar.hidden = false;
-          setTimeout(() => inputEl.focus(), 60);
-        }
-      });
-      if (closeBtn) closeBtn.addEventListener("click", () => { panel.hidden = true; });
-      if (settingsToggle && settingsBar) {
-        settingsToggle.addEventListener("click", () => {
-          settingsBar.hidden = !settingsBar.hidden;
-        });
-      }
-      if (clearChatBtn) clearChatBtn.addEventListener("click", resetChat);
-      if (keySaveBtn) {
-        keySaveBtn.addEventListener("click", () => {
-          const val = (keyInput ? keyInput.value : "").trim();
-          if (!val) { showToast("Vui lòng nhập Gemini API Key."); return; }
-          try {
-            localStorage.setItem(KEY_STORAGE, val);
-            if (modelSelect) localStorage.setItem(MODEL_STORAGE, modelSelect.value);
-          } catch (_) {}
-          updateKeyStatus();
-          if (settingsBar) settingsBar.hidden = true;
-          showToast("Đã lưu Gemini API Key.");
-          if (chatHistory.length === 0) resetChat();
-        });
-      }
-      if (keyClearBtn) {
-        keyClearBtn.addEventListener("click", () => {
-          try { localStorage.removeItem(KEY_STORAGE); } catch (_) {}
-          updateKeyStatus();
-          showToast("Đã xóa Gemini API Key.");
-        });
-      }
-      if (modelSelect) {
-        modelSelect.addEventListener("change", () => {
-          try { localStorage.setItem(MODEL_STORAGE, modelSelect.value); } catch (_) {}
-        });
-      }
-      panel.querySelectorAll(".gemini-chip").forEach(btn => {
-        btn.addEventListener("click", () => sendMessage(btn.getAttribute("data-gprompt") || ""));
-      });
-      sendBtn.addEventListener("click", () => sendMessage());
-      inputEl.addEventListener("input", () => {
-        inputEl.style.height = "auto";
-        inputEl.style.height = Math.min(92, inputEl.scrollHeight) + "px";
-      });
-      inputEl.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-          e.preventDefault();
-          sendMessage();
-        }
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !panel.hidden) panel.hidden = true;
-      });
-    })();
   </script>
 
 </body>
