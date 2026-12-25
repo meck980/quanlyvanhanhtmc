@@ -5151,7 +5151,6 @@ ${tpl}`;
 
     async function cleanupOldHandoverReports() {
       if (handoverCleanupDone) return;
-      handoverCleanupDone = true;
       const cutoff = getHandoverCutoffISO(HANDOVER_RETENTION_DAYS);
 
       // 1) Dọn localStorage các bản cũ hơn 5 ngày
@@ -5181,12 +5180,13 @@ ${tpl}`;
           if (count > 0) await batch.commit();
         }
         localStorage.setItem("tmc_handover_last_cleanup", today);
+        handoverCleanupDone = true;
       } catch (err) {
         console.warn("Không dọn được handoverReports cũ:", err);
       }
     }
 
-    function ensureHandoverSubscription() {
+    function ensureHandoverSubscription(forceResub) {
       cleanupOldHandoverReports();
       const dateEl = document.getElementById("handover-date");
       const shiftEl = document.getElementById("handover-shift");
@@ -5200,30 +5200,36 @@ ${tpl}`;
         handoverLoadedKeys.add(docKey);
       }
 
-      if (docKey === activeHandoverDocKey) return;
-      activeHandoverDocKey = docKey;
+      if (!currentUser || typeof db === "undefined" || !db) return;
+      if (!forceResub && docKey === activeHandoverDocKey && unsubscribeHandoverDoc) return;
+
       if (unsubscribeHandoverDoc) {
         try { unsubscribeHandoverDoc(); } catch (_) {}
         unsubscribeHandoverDoc = null;
       }
-      if (!currentUser || typeof db === "undefined" || !db) return;
+      activeHandoverDocKey = docKey;
 
       unsubscribeHandoverDoc = db.collection("handoverReports").doc(docKey).onSnapshot(snap => {
         if (docKey !== activeHandoverDocKey) return;
         if (snap.exists) {
           const data = snap.data() || {};
           const nextState = normalizeHandoverState(data);
-          // Avoid overwriting while user is actively typing inside a handover input
           const ae = document.activeElement;
           const isEditingHo = ae && (ae.classList.contains("ho-cell-input") || ae.id === "ho-antt-input");
+          const prevJson = JSON.stringify(handoverByShift[shift] || {});
+          const nextJson = JSON.stringify(nextState);
           handoverByShift[shift] = nextState;
           writeHandoverLocal(docKey, nextState);
-          if (!isEditingHo && typeof renderHandover === "function") {
+          if (!isEditingHo && prevJson !== nextJson && typeof renderHandover === "function") {
             renderHandover();
           }
         }
       }, err => {
         console.warn("Không đọc được handoverReports:", err);
+        if (err && err.code === "permission-denied" && !handoverPermWarned) {
+          handoverPermWarned = true;
+          showToast("Chưa có quyền đọc/ghi handoverReports trên Firestore. Vui lòng cập nhật Firestore Rules.");
+        }
       });
     }
 
@@ -7482,6 +7488,7 @@ ${tpl}`;
 
     function subscribeToFirestore() {
       subscribeRouteDevices();
+      if (typeof ensureHandoverSubscription === "function") ensureHandoverSubscription(true);
       if (unsubscribeIncidents) unsubscribeIncidents();
       if (unsubscribeSignLogs) unsubscribeSignLogs();
       if (unsubscribeDeviceLogs) unsubscribeDeviceLogs();
