@@ -619,6 +619,38 @@
       box-shadow:0 4px 16px rgba(15,23,42,.05);
     }
     .rd-ring-panel[hidden] { display:none !important; }
+    .rd-sw-route-tabs {
+      display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+      margin-bottom:13px; padding:8px 10px;
+      border-radius:14px;
+      background:var(--surface);
+      border:1px solid var(--line);
+      box-shadow:0 2px 10px rgba(15,23,42,.04);
+    }
+    .rd-sw-route-tabs[hidden] { display:none !important; }
+    .rd-sw-route-label {
+      font-size:12px; font-weight:700; color:var(--muted);
+      margin-right:4px; white-space:nowrap;
+    }
+    .rd-sw-route-btn {
+      display:inline-flex; align-items:center; gap:6px;
+      height:34px; padding:0 14px; border-radius:999px;
+      border:1.5px solid var(--line);
+      background:var(--surface-alt, rgba(148,163,184,.08));
+      color:var(--ink); font-size:12.5px; font-weight:700;
+      cursor:pointer; transition:all .16s ease;
+    }
+    .rd-sw-route-btn:hover { border-color:var(--blue, #c83e2b); }
+    .rd-sw-route-btn.active {
+      background:var(--red, #c83e2b); border-color:var(--red, #c83e2b); color:#fff;
+      box-shadow:0 3px 10px rgba(200,62,43,.24);
+    }
+    .rd-sw-route-btn .rd-sw-cnt { opacity:.82; font-weight:600; font-size:12px; }
+    .rd-sw-assign-select {
+      height:26px; padding:0 8px; border-radius:8px;
+      border:1px solid var(--line); background:var(--surface); color:var(--ink);
+      font-size:11.5px; font-weight:600; cursor:pointer;
+    }
     .rd-ring-head {
       display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
       margin-bottom:10px;
@@ -2648,10 +2680,11 @@
           <section class="panel" id="rd-form-panel" style="margin-bottom:14px" hidden>
             <div class="section-title" id="rd-form-title" style="margin-bottom:10px">Thêm Camera / Biển báo / Switch trên tuyến</div>
             <form id="rd-form">
-              <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+              <div class="form-grid" id="rd-form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                 <div class="field"><label for="rd-km">Lý trình <span class="required">*</span></label><input class="field-input" id="rd-km" type="text" placeholder="Ví dụ: KM338+000" required></div>
                 <div class="field"><label for="rd-endpoint">IP camera / thiết bị <span class="required">*</span></label><input class="field-input" id="rd-endpoint" type="text" placeholder="Ví dụ: 172.16.18.11" required></div>
                 <div class="field"><label for="rd-type">Loại cam / thiết bị <span class="required">*</span></label><select class="field-select" id="rd-type" required><option value="Camera FIX">Camera FIX</option><option value="Camera PTZ">Camera PTZ</option><option value="Camera VDS">Camera VDS</option><option value="Biển báo VMS">Biển báo VMS</option><option value="Switch">Switch</option><option value="Khác">Khác</option></select></div>
+                <div class="field" id="rd-route-field" hidden><label for="rd-route">Tuyến vòng Ring <span class="required">*</span></label><select class="field-select" id="rd-route"><option value="QL45-NS">QL45-NS</option><option value="NS-DC">NS-DC</option></select></div>
               </div>
               <div class="form-actions">
                 <button class="button button-secondary" type="button" id="rd-cancel-btn">Đóng</button>
@@ -2673,6 +2706,12 @@
             <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Trạng thái tự động cập nhật mỗi <strong>30 giây</strong> từ công cụ giám sát nội bộ (<strong>xanh</strong>: đang kết nối, <strong>đỏ</strong>: mất kết nối).</div>
           </section>
 
+          <div class="rd-sw-route-tabs" id="rd-switch-route-tabs" hidden>
+            <span class="rd-sw-route-label">Tuyến vòng Ring:</span>
+            <button class="rd-sw-route-btn active" type="button" data-sw-route="QL45-NS">QL45-NS <span class="rd-sw-cnt" id="rd-sw-count-QL45-NS">(0)</span></button>
+            <button class="rd-sw-route-btn" type="button" data-sw-route="NS-DC">NS-DC <span class="rd-sw-cnt" id="rd-sw-count-NS-DC">(0)</span></button>
+            <button class="rd-sw-route-btn" type="button" data-sw-route="UNASSIGNED" id="rd-sw-btn-unassigned" hidden>Chưa gán tuyến <span class="rd-sw-cnt" id="rd-sw-count-UNASSIGNED">(0)</span></button>
+          </div>
           <section class="rd-ring-panel" id="rd-ring-panel" hidden>
             <div class="rd-ring-head">
               <div>
@@ -10918,6 +10957,26 @@ ${tpl}`;
       return `${hh}:${mm}:${ss} · ${dd}/${mo}/${d.getFullYear()}`;
     }
 
+    const SWITCH_ROUTES = ["QL45-NS", "NS-DC"];
+    let activeSwitchRoute = "QL45-NS";
+    function normalizeSwitchRoute(routeVal) {
+      const r = String(routeVal || "").trim().toUpperCase().replace(/\s+/g, "");
+      if (r === "QL45-NS" || r === "QL45NS") return "QL45-NS";
+      if (r === "NS-DC" || r === "NSDC") return "NS-DC";
+      return "UNASSIGNED";
+    }
+    function syncRdFormRouteVisibility() {
+      const typeSel = document.getElementById("rd-type");
+      const routeField = document.getElementById("rd-route-field");
+      const formGrid = document.getElementById("rd-form-grid");
+      const routeSel = document.getElementById("rd-route");
+      const isSw = typeSel && typeSel.value === "Switch";
+      if (routeField) routeField.hidden = !isSw;
+      if (formGrid) formGrid.style.gridTemplateColumns = isSw ? "repeat(4,minmax(0,1fr))" : "repeat(3,minmax(0,1fr))";
+      if (isSw && routeSel && SWITCH_ROUTES.includes(activeSwitchRoute)) {
+        routeSel.value = activeSwitchRoute;
+      }
+    }
     let rdVisibleLimit = 40;
     let rdSearchDebounceTimer = null;
 
@@ -10926,15 +10985,16 @@ ${tpl}`;
       const filterRouteSel = document.getElementById("rd-filter-route");
       const routes = (settings && Array.isArray(settings.routes)) ? settings.routes : [];
       if (routeSel) {
-        const sig = routes.join("||");
+        const swOpts = Array.from(new Set([...SWITCH_ROUTES, ...routes.filter(r => SWITCH_ROUTES.includes(normalizeSwitchRoute(r)))]));
+        const sig = swOpts.join("||");
         if (routeSel.dataset.routesSig !== sig) {
           const prev = routeSel.value;
-          routeSel.innerHTML = `<option value="">Chọn tuyến</option>` + routes.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join("");
-          if (prev && routes.includes(prev)) routeSel.value = prev;
+          routeSel.innerHTML = swOpts.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join("");
+          routeSel.value = swOpts.includes(prev) ? prev : (SWITCH_ROUTES.includes(activeSwitchRoute) ? activeSwitchRoute : "QL45-NS");
           routeSel.dataset.routesSig = sig;
         }
       }
-      if (filterRouteSel) {
+      if (filterRouteSel) { filterRouteSel.hidden = (activeRdTab === "switch");
         const allRoutes = Array.from(new Set([...routes, ...routeDevices.map(d => d.route).filter(Boolean)]));
         const sigAll = allRoutes.join("||");
         if (filterRouteSel.dataset.routesSig !== sigAll) {
@@ -10961,7 +11021,33 @@ ${tpl}`;
       if (cSign) cSign.textContent = `(${signCount})`;
       if (cSw) cSw.textContent = `(${switchCount})`;
 
-      const tabDevices = routeDevices.filter(d => getDeviceTab(d) === activeRdTab);
+      const allTabDevices = routeDevices.filter(d => getDeviceTab(d) === activeRdTab);
+      const swRouteTabsEl = document.getElementById("rd-switch-route-tabs");
+      if (swRouteTabsEl) {
+        if (activeRdTab === "switch") {
+          swRouteTabsEl.hidden = false;
+          const cntQL45 = allTabDevices.filter(d => normalizeSwitchRoute(d.route) === "QL45-NS").length;
+          const cntNSDC = allTabDevices.filter(d => normalizeSwitchRoute(d.route) === "NS-DC").length;
+          const cntUn = allTabDevices.filter(d => normalizeSwitchRoute(d.route) === "UNASSIGNED").length;
+          const elQ = document.getElementById("rd-sw-count-QL45-NS");
+          const elN = document.getElementById("rd-sw-count-NS-DC");
+          const elU = document.getElementById("rd-sw-count-UNASSIGNED");
+          const btnU = document.getElementById("rd-sw-btn-unassigned");
+          if (elQ) elQ.textContent = `(${cntQL45})`;
+          if (elN) elN.textContent = `(${cntNSDC})`;
+          if (elU) elU.textContent = `(${cntUn})`;
+          if (btnU) btnU.hidden = cntUn === 0;
+          if (activeSwitchRoute === "UNASSIGNED" && cntUn === 0) activeSwitchRoute = "QL45-NS";
+          swRouteTabsEl.querySelectorAll("[data-sw-route]").forEach(b => {
+            b.classList.toggle("active", b.dataset.swRoute === activeSwitchRoute);
+          });
+        } else {
+          swRouteTabsEl.hidden = true;
+        }
+      }
+      const tabDevices = activeRdTab === "switch"
+        ? allTabDevices.filter(d => normalizeSwitchRoute(d.route) === activeSwitchRoute)
+        : allTabDevices;
       const total = tabDevices.length;
       const onlineCount = tabDevices.filter(d => d.connStatus === "online").length;
       const offlineCount = tabDevices.filter(d => d.connStatus === "offline").length;
@@ -10978,7 +11064,7 @@ ${tpl}`;
       if (stNote) {
         stNote.textContent = activeRdTab === "camera"
           ? "Camera đã khai báo"
-          : (activeRdTab === "sign" ? "Biển báo VMS đã khai báo" : "Switch đã khai báo");
+          : (activeRdTab === "sign" ? "Biển báo VMS đã khai báo" : (activeSwitchRoute === "UNASSIGNED" ? "Switch chưa gán tuyến" : `Switch tuyến ${activeSwitchRoute}`));
       }
 
       const q = String((document.getElementById("rd-search") || {}).value || "").trim().toLowerCase();
@@ -10987,7 +11073,7 @@ ${tpl}`;
       const fStatus = ((document.getElementById("rd-filter-status") || {}).value) || "all";
 
       const filtered = tabDevices.filter(d => {
-        if (fRoute !== "all" && d.route !== fRoute) return false;
+        if (activeRdTab !== "switch" && fRoute !== "all" && d.route !== fRoute) return false;
         if (fType !== "all" && d.type !== fType) return false;
         const st = d.connStatus === "online" ? "online" : (d.connStatus === "offline" ? "offline" : "unknown");
         if (fStatus !== "all" && st !== fStatus) return false;
@@ -11106,7 +11192,7 @@ ${tpl}`;
           const chipsEl = document.getElementById("rd-link-chips");
           if (selFrom && selTo) {
             const optsHtml = ringItems.map(sw => `<option value="${escapeHTML(sw.id)}">${escapeHTML(sw.km || sw.name || "Switch")}${sw.endpoint ? ` (${escapeHTML(sw.endpoint)})` : ""}</option>`).join("");
-            const sigSw = ringItems.map(sw => `${sw.id}:${sw.km || sw.name}`).join("|");
+            const sigSw = activeSwitchRoute + "::" + ringItems.map(sw => `${sw.id}:${sw.km || sw.name}`).join("|");
             if (selFrom.dataset.swSig !== sigSw) {
               const p1 = selFrom.value;
               const p2 = selTo.value;
@@ -11242,6 +11328,12 @@ ${tpl}`;
             </g>`;
           }).join("");
 
+          const ringTitleEl = ringPanel.querySelector(".rd-ring-title");
+          if (ringTitleEl) {
+            ringTitleEl.textContent = activeSwitchRoute === "UNASSIGNED"
+              ? "Sơ đồ vòng Ring Switch · Chưa gán tuyến"
+              : `Sơ đồ vòng Ring Switch · ${activeSwitchRoute}`;
+          }
           const ringSub = document.getElementById("rd-ring-subtitle");
           if (ringSub) {
             ringSub.textContent = `${onCnt}/${n} Switch Online · ${offCnt > 0 ? `Cảnh báo: ${offCnt} Switch DOWN` : (ringOk ? "Vòng Ring ổn định" : "Đang cập nhật")} · Bấm vào Switch để xem chi tiết bên dưới.`;
@@ -11325,7 +11417,9 @@ ${tpl}`;
               <span class="rd-status-badge ${st}"><span class="rd-dot"></span>${escapeHTML(stLabel)}</span>
             </div>
             <div class="rd-meta">
-              ${d.route ? `<span>Tuyến: <strong>${escapeHTML(d.route)}</strong></span>` : ""}
+              ${getDeviceTab(d) === "switch"
+                ? `<span>Tuyến: <select class="rd-sw-assign-select" data-rd-assign-route="${escapeHTML(d.id)}" aria-label="Gán tuyến Switch"><option value="" ${normalizeSwitchRoute(d.route) === "UNASSIGNED" ? "selected" : ""}>Chưa gán</option><option value="QL45-NS" ${normalizeSwitchRoute(d.route) === "QL45-NS" ? "selected" : ""}>QL45-NS</option><option value="NS-DC" ${normalizeSwitchRoute(d.route) === "NS-DC" ? "selected" : ""}>NS-DC</option></select></span>`
+                : (d.route ? `<span>Tuyến: <strong>${escapeHTML(d.route)}</strong></span>` : "")}
               ${d.km ? `<span>Lý trình: <strong>${escapeHTML(d.km)}</strong></span>` : ""}
               ${epHref ? `<span>Địa chỉ: <a href="${escapeHTML(epHref)}" target="_blank" rel="noopener noreferrer">${escapeHTML(ep)}</a></span>` : `<span>Chưa nhập IP/URL</span>`}
               <span>Cập nhật: ${escapeHTML(formatRdTime(d.lastCheckedAt))}</span>
@@ -11371,6 +11465,18 @@ ${tpl}`;
         });
       }
 
+      listEl.querySelectorAll("[data-rd-assign-route]").forEach(sel => {
+        sel.addEventListener("change", async () => {
+          const id = sel.dataset.rdAssignRoute;
+          const nextRoute = sel.value;
+          try {
+            await db.collection("routeDevices").doc(id).set({ route: nextRoute }, { merge: true });
+            showToast(nextRoute ? `Đã chuyển Switch sang tuyến ${nextRoute}.` : "Đã bỏ gán tuyến Switch.");
+          } catch (_) {
+            showToast("Không cập nhật được tuyến Switch.");
+          }
+        });
+      });
       listEl.querySelectorAll("[data-rd-check]").forEach(btn => {
         btn.addEventListener("click", () => checkSingleRouteDevice(btn.dataset.rdCheck));
       });
@@ -11514,6 +11620,7 @@ ${tpl}`;
             if (typeSel) {
               typeSel.value = activeRdTab === "switch" ? "Switch" : (activeRdTab === "sign" ? "Biển báo VMS" : "Camera FIX");
             }
+            syncRdFormRouteVisibility();
             renderRouteDevices();
             const kmEl = document.getElementById("rd-km");
             if (kmEl) kmEl.focus();
@@ -11530,6 +11637,9 @@ ${tpl}`;
           const km = String((document.getElementById("rd-km") || {}).value || "").trim();
           const endpoint = String((document.getElementById("rd-endpoint") || {}).value || "").trim();
           const type = String((document.getElementById("rd-type") || {}).value || "Camera FIX");
+          const routeVal = type === "Switch"
+            ? String((document.getElementById("rd-route") || {}).value || (SWITCH_ROUTES.includes(activeSwitchRoute) ? activeSwitchRoute : "QL45-NS"))
+            : "";
           if (!km || !endpoint) {
             showToast("Vui lòng nhập đầy đủ Lý trình và IP camera.");
             return;
@@ -11537,7 +11647,7 @@ ${tpl}`;
           const payload = {
             name: km,
             type,
-            route: "",
+            route: routeVal,
             km,
             endpoint,
             note: "",
@@ -11566,7 +11676,7 @@ ${tpl}`;
           const targets = routeDevices.filter(d => {
             const t = String(d.type || "").toLowerCase();
             const tab = t.includes("switch") ? "switch" : ((t.includes("biển báo") || t.includes("vms")) ? "sign" : "camera");
-            return tab === activeRdTab && String(d.endpoint || "").trim() !== "";
+            return tab === activeRdTab && (activeRdTab !== "switch" || normalizeSwitchRoute(d.route) === activeSwitchRoute) && String(d.endpoint || "").trim() !== "";
           });
           if (!targets.length) {
             showToast("Chưa có thiết bị nào có địa chỉ IP/URL để kiểm tra.");
@@ -11593,9 +11703,23 @@ ${tpl}`;
           if (typeSel) {
             typeSel.value = activeRdTab === "switch" ? "Switch" : (activeRdTab === "sign" ? "Biển báo VMS" : "Camera FIX");
           }
+          syncRdFormRouteVisibility();
           renderRouteDevices();
         });
       });
+      document.querySelectorAll("#rd-switch-route-tabs [data-sw-route]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeSwitchRoute = btn.dataset.swRoute || "QL45-NS";
+          rdVisibleLimit = 40;
+          const routeSel = document.getElementById("rd-route");
+          if (routeSel && SWITCH_ROUTES.includes(activeSwitchRoute)) routeSel.value = activeSwitchRoute;
+          renderRouteDevices();
+        });
+      });
+      const rdTypeEl = document.getElementById("rd-type");
+      if (rdTypeEl) {
+        rdTypeEl.addEventListener("change", syncRdFormRouteVisibility);
+      }
       ["rd-search", "rd-filter-route", "rd-filter-type", "rd-filter-status"].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
