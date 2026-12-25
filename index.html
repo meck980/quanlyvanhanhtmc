@@ -1636,9 +1636,9 @@
     .ho-antt input { flex:1; border:0; border-bottom:1px dotted #666; outline:none; font:inherit; padding:2px 4px; }
     .ho-confirm-line { font-style:italic; font-size:13px; margin:10px 0 8px; }
     .ho-sign-table { width:100%; border-collapse:collapse; font-size:12px; }
-    .ho-sign-table td { width:33.33%; border:1px solid #222; text-align:center; vertical-align:top; padding:8px 10px; height:105px; }
+    .ho-sign-table td { width:33.33%; border:1px solid #222; text-align:center; vertical-align:top; padding:8px 10px; height:126px; }
     .ho-sign-title { font-weight:700; }
-    .ho-sign-sub { font-style:italic; font-size:11px; margin-bottom:36px; }
+    .ho-sign-sub { font-style:italic; font-size:11px; margin-bottom:58px; }
     .ho-sign-input { width:90%; border:0; border-bottom:1px dotted #999; background:transparent; text-align:center; text-align-last:center; font:inherit; font-weight:700; outline:none; cursor:pointer; }
     @page { size: A4 portrait; margin: 10mm; }
     @media print {
@@ -1729,8 +1729,8 @@
       .ho-table th.act-col, .ho-table td.act-col { display: none !important; }
       .ho-antt { margin: 8px 0 5px !important; font-size: 11.5px !important; }
       .ho-confirm-line { margin: 6px 0 4px !important; font-size: 11.5px !important; }
-      .ho-sign-table td { height: 86px !important; padding: 6px 8px !important; font-size: 11.5px !important; vertical-align: top !important; }
-      .ho-sign-sub { margin-bottom: 24px !important; }
+      .ho-sign-table td { height: 112px !important; padding: 6px 8px !important; font-size: 11.5px !important; vertical-align: top !important; }
+      .ho-sign-sub { margin-bottom: 48px !important; }
       .ho-sign-input { appearance: none !important; -webkit-appearance: none !important; border-bottom: 0 !important; text-align: center !important; font-size: 11.5px !important; }
       .ho-print-val { display: block !important; white-space: pre-wrap !important; word-break: break-word !important; line-height: 1.32 !important; color: #000 !important; font-size: 11px !important; min-height: 15px !important; }
     }
@@ -1743,7 +1743,7 @@
     #handover-paper.ho-print-measure .ho-table th,
     #handover-paper.ho-print-measure .ho-table td { padding: 5px 6px !important; }
     #handover-paper.ho-print-measure .ho-print-val { display: block !important; font-size: 11px !important; line-height: 1.32 !important; min-height: 15px !important; }
-    #handover-paper.ho-print-measure .ho-sign-table td { height: 86px !important; padding: 6px 8px !important; font-size: 11.5px !important; }
+    #handover-paper.ho-print-measure .ho-sign-table td { height: 112px !important; padding: 6px 8px !important; font-size: 11.5px !important; }
     #handover-paper.ho-print-measure .ho-doc-title { margin: 8px 0 5px !important; }
     #handover-paper.ho-print-measure .ho-doc-meta { margin: 4px 0 8px !important; font-size: 11.5px !important; }
     #handover-paper.ho-print-measure .ho-sec-head { margin: 8px 0 4px !important; font-size: 11.5px !important; }
@@ -2234,6 +2234,7 @@
               <span>I) Tổng số thiết bị đang mất kết nối trong ca:</span>
               <div class="no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                 <input type="file" id="ho-ocr-devices-input" accept="image/*" hidden>
+                <button class="button button-secondary button-small" type="button" id="ho-fix-typo-btn" title="Tự động sửa lỗi chính tả tiếng Việt & ký tự rác do OCR trong bảng">Sửa chính tả</button>
                 <button class="button button-primary button-small" type="button" id="ho-ocr-devices-btn" title="Chọn ảnh bảng Excel thiết bị để tự động điền">Chuyển hóa ảnh</button>
                 <button class="button button-secondary button-small" type="button" data-ho-add="devices">+ Thêm dòng</button>
               </div>
@@ -5973,19 +5974,29 @@ ${tpl}`;
       ws.mergeCells(sigStart, 5, sigStart, 7);
       styleRow(sigStart, { bold: true, align: "center", height: 34 });
 
-      const sigNameRow = sigStart + 1;
+      const sigSpaceRow = sigStart + 1;
+      ws.mergeCells(sigSpaceRow, 1, sigSpaceRow, 2);
+      ws.mergeCells(sigSpaceRow, 3, sigSpaceRow, 4);
+      ws.mergeCells(sigSpaceRow, 5, sigSpaceRow, 7);
+      styleRow(sigSpaceRow, { height: 52 });
+
+      const sigNameRow = sigStart + 2;
       ws.getCell(sigNameRow, 1).value = state.logger || "";
       ws.getCell(sigNameRow, 3).value = state.fromLeader || "";
       ws.getCell(sigNameRow, 5).value = state.toLeader || "";
       ws.mergeCells(sigNameRow, 1, sigNameRow, 2);
       ws.mergeCells(sigNameRow, 3, sigNameRow, 4);
       ws.mergeCells(sigNameRow, 5, sigNameRow, 7);
-      styleRow(sigNameRow, { bold: true, align: "center", height: 48 });
+      styleRow(sigNameRow, { bold: true, align: "center", height: 26 });
 
       // Box borders around each of the 3 merged signature boxes (apply directly to merged master cells so left border is never cleared)
       [[1,2],[3,4],[5,7]].forEach(([c1]) => {
         ws.getCell(sigStart, c1).border = {
           top: thinBorder.top,
+          left: thinBorder.left,
+          right: thinBorder.right
+        };
+        ws.getCell(sigSpaceRow, c1).border = {
           left: thinBorder.left,
           right: thinBorder.right
         };
@@ -7993,36 +8004,92 @@ ${tpl}`;
       const sy = Math.max(0, y1 + padY);
       const sw = Math.max(1, (x2 - x1) - padX * 2);
       const sh = Math.max(1, (y2 - y1) - padY * 2);
-      const scale = Math.min(3, Math.max(1.5, 42 / Math.max(12, Math.min(sw, sh))));
+      const scale = Math.min(4, Math.max(2.2, 64 / Math.max(12, Math.min(sw, sh))));
+      const margin = 10;
+      const drawW = Math.round(sw * scale);
+      const drawH = Math.round(sh * scale);
       const c = document.createElement("canvas");
-      c.width = Math.round(sw * scale);
-      c.height = Math.round(sh * scale);
+      c.width = drawW + margin * 2;
+      c.height = drawH + margin * 2;
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, c.width, c.height);
-      // Tăng tương phản nhẹ để chữ tiếng Việt rõ hơn
+      ctx.drawImage(sourceCanvas, sx, sy, sw, sh, margin, margin, drawW, drawH);
+      // Giữ nguyên nét mảnh của dấu tiếng Việt thay vì cắt ngưỡng cứng
       const imgData = ctx.getImageData(0, 0, c.width, c.height);
       const d = imgData.data;
       for (let i = 0; i < d.length; i += 4) {
         const lum = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-        const v = lum < 175 ? Math.max(0, Math.round((lum - 40) * 0.8)) : 255;
+        let v;
+        if (lum >= 225) {
+          v = 255;
+        } else if (lum <= 90) {
+          v = Math.max(0, Math.round(lum * 0.55));
+        } else {
+          v = Math.round((lum - 90) * (255 / 135));
+        }
         d[i] = d[i + 1] = d[i + 2] = v;
       }
       ctx.putImageData(imgData, 0, 0);
       return c.toDataURL("image/png");
     }
 
-    function cleanOcrText(text) {
-      return String(text || "")
+    function fixTmcVietnameseTypos(raw, colKey = "") {
+      let s = String(raw || "")
         .replace(/\r/g, "")
         .split("\n")
         .map(l => l.replace(/[|]/g, "").replace(/\s+/g, " ").trim())
         .filter(Boolean)
         .join(" ")
         .trim();
+      if (!s) return "";
+
+      // Xóa ký tự rác đầu/cuối thường gặp từ OCR
+      s = s.replace(/^[.,;:_\s]+/, "").replace(/[§~^`]+/g, "");
+
+      // Chuẩn hóa cụm từ TMC tiếng Việt phổ biến bị lỗi dấu OCR
+      const phraseFixes = [
+        [/\bm[aăâắằẳẵặấầẩẫậáàảãạ]t\s+k[eéèẻẽẹêếềểễệ]t\s+n[oóòỏõọôốồổỗộơớờởỡợ]i\b/gi, "Mất kết nối"],
+        [/\bk[eéèẻẽẹêếềểễệ]t\s+n[oóòỏõọôốồổỗộơớờởỡợ]i\s+kh[oóòỏõọôốồổỗộ]ng\s+[oóòỏõọôốồổỗộ]n\s+[dđ][iíìỉĩị]nh\b/gi, "Kết nối không ổn định"],
+        [/\bch[uư][aă]\s+k[eéèẻẽẹêếềểễệ]t\s+n[oóòỏõọôốồổỗộơớờởỡợ]i\b/gi, "Chưa kết nối"],
+        [/\bli[eéèẻẽẹêếềểễệ]n\s+h[eéèẻẽẹêếềểễệ]\s+k[yýỳỷỹỵ]\s+thu[aăâắằẳẵặấầẩẫậ]t\b/gi, "Liên hệ kỹ thuật"],
+        [/\bbi[eéèẻẽẹêếềểễệ]n\s+[bB][aáàảãạiî]o\b/gi, "Biển báo"],
+        [/\bh[oóòỏõọôốồổỗộ]ng\s+th[eéèẻẽẹ]\s+nh[oóòỏõọơớờởỡợ]\b/gi, "Hỏng thẻ nhớ"],
+        [/\bph[oòó]ng\s+m[aá]y\s+ch[uủ]\b/gi, "Phòng máy chủ"],
+        [/\bt[uủ]\s+rack\b/gi, "Tủ rack"],
+        [/\bto[aà]n\s+tuy[eéèêếềểễệ]n\b/gi, "Toàn tuyến"],
+        [/\bSever\b/gi, "Server"],
+        [/\bidrac\b/gi, "iDRAC"],
+        [/\bcrisital\b/gi, "critical"]
+      ];
+      phraseFixes.forEach(([re, rep]) => { s = s.replace(re, rep); });
+
+      // Chuẩn hóa KM và ký hiệu rác trong cột vị trí
+      if (colKey === "location" || /\bKM\s*\d/i.test(s)) {
+        s = s.replace(/(KM\s*\d+)\s*[*×]\s*(\d+)/gi, "$1+$2");
+        s = s.replace(/(KM)\s+(\d)/gi, "$1$2");
+        s = s.replace(/\.:(?=\s*KM)/gi, "; ");
+        s = s.replace(/\s*[:;]\s*(?=KM)/gi, "; ");
+        s = s.replace(/\s*\/\s*(?=KM)/gi, "; ");
+        s = s.replace(/\.+$/g, "");
+      }
+
+      // Chuẩn hóa danh sách loại thiết bị trong cột tên
+      if (colKey === "name") {
+        s = s.replace(/\bFIX\s*[\/;:,]+\s*PTZ/gi, "FIX/PTZ");
+        s = s.replace(/\bPTZ\s*[\/;:,]+\s*VDS/gi, "PTZ/VDS");
+        s = s.replace(/\bVMS\s*[\/;:,]+\s*LCS/gi, "VMS/LCS");
+        s = s.replace(/\s*\/\s*Biển báo/gi, " / Biển báo");
+        s = s.replace(/(AI\d+)(idrac)/gi, "$1 iDRAC");
+      }
+
+      return s.replace(/\s{2,}/g, " ").trim();
+    }
+
+    function cleanOcrText(text, colKey = "") {
+      return fixTmcVietnameseTypos(text, colKey);
     }
 
     function isHeaderRowText(rowObj) {
@@ -8089,7 +8156,7 @@ ${tpl}`;
               if (x2 - x1 < 16) continue;
               const cellUrl = cropCellDataUrl(canvas, x1, y1, x2, y2);
               const { data } = await worker.recognize(cellUrl);
-              const cleaned = cleanOcrText(data && data.text);
+              const cleaned = cleanOcrText(data && data.text, keys[k]);
               rowObj[keys[k]] = cleaned;
               if (cleaned) hasText = true;
             }
@@ -8139,6 +8206,35 @@ ${tpl}`;
       }
     }
 
+    document.getElementById("ho-fix-typo-btn")?.addEventListener("click", () => {
+      const state = getCurrentShiftState();
+      const rows = Array.isArray(state.devices) ? state.devices : [];
+      if (!rows.length) {
+        showToast("Chưa có dòng thiết bị nào để sửa chính tả.");
+        return;
+      }
+      let changedCount = 0;
+      const keys = ["name", "location", "status", "time", "fix", "note"];
+      state.devices = rows.map(row => {
+        const next = Object.assign({}, row);
+        keys.forEach(k => {
+          const orig = String(next[k] || "");
+          const fixed = fixTmcVietnameseTypos(orig, k);
+          if (fixed !== orig) {
+            next[k] = fixed;
+            changedCount++;
+          }
+        });
+        return next;
+      });
+      if (changedCount > 0) {
+        scheduleSaveHandoverState(true);
+        renderHandover();
+        showToast(`Đã tự động sửa ${changedCount} ô bị lỗi chính tả / ký tự rác.`);
+      } else {
+        showToast("Không phát hiện thêm lỗi chính tả phổ biến nào.");
+      }
+    });
     document.getElementById("ho-ocr-devices-btn")?.addEventListener("click", () => {
       const inp = document.getElementById("ho-ocr-devices-input");
       if (inp) { inp.value = ""; inp.click(); }
