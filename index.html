@@ -670,9 +670,34 @@
       border:1px solid rgba(56,189,248,.16);
       box-shadow:inset 0 0 36px rgba(0,0,0,.45);
     }
-    .rd-ring-svg { width:100%; max-width:680px; height:auto; display:block; overflow:visible; }
+    .rd-ring-canvas.is-unlocked {
+      border-color:rgba(245,158,11,.65);
+      box-shadow:inset 0 0 36px rgba(0,0,0,.45), 0 0 0 2px rgba(245,158,11,.22);
+    }
+    .rd-ring-svg { width:100%; max-width:860px; height:auto; display:block; overflow:visible; touch-action:none; }
     .rd-ring-node { cursor:pointer; }
+    .rd-ring-canvas.is-unlocked .rd-ring-node { cursor:grab; }
+    .rd-ring-canvas.is-unlocked .rd-ring-node.is-dragging { cursor:grabbing; }
     .rd-ring-node:hover .rd-ring-node-bg { filter:brightness(1.06); stroke-width:3; }
+    .rd-ring-lock-btn {
+      display:inline-flex; align-items:center; gap:5px;
+      height:32px; padding:0 12px; border-radius:999px;
+      border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
+      font-size:12px; font-weight:700; cursor:pointer; transition:all .16s ease;
+      white-space:nowrap;
+    }
+    .rd-ring-lock-btn:hover { border-color:var(--blue, #c83e2b); }
+    .rd-ring-lock-btn.is-unlocked {
+      background:#f59e0b; border-color:#d97706; color:#0b151e;
+      box-shadow:0 2px 10px rgba(245,158,11,.35);
+    }
+    .rd-ring-reset-btn {
+      display:inline-flex; align-items:center; gap:4px;
+      height:32px; padding:0 10px; border-radius:999px;
+      border:1px dashed var(--line); background:transparent; color:var(--muted);
+      font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap;
+    }
+    .rd-ring-reset-btn:hover { color:var(--ink); border-color:var(--ink); }
     .rd-link-bar {
       display:flex; align-items:center; gap:8px; flex-wrap:wrap;
       margin:8px 0 6px; padding:9px 12px; border-radius:10px;
@@ -2718,10 +2743,14 @@
                 <div class="rd-ring-title">Sơ đồ vòng Ring Switch</div>
                 <div class="section-subtitle" id="rd-ring-subtitle">Bấm vào từng nút Switch để nhảy nhanh xuống thẻ chi tiết bên dưới.</div>
               </div>
-              <div class="rd-ring-legend">
-                <span><i style="background:#16a34a"></i> Đang kết nối</span>
-                <span><i style="background:#dc2626"></i> Mất kết nối</span>
-                <span><i style="background:#94a3b8"></i> Chưa kiểm tra</span>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <div class="rd-ring-legend">
+                  <span><i style="background:#16a34a"></i> Đang kết nối</span>
+                  <span><i style="background:#dc2626"></i> Mất kết nối</span>
+                  <span><i style="background:#94a3b8"></i> Chưa kiểm tra</span>
+                </div>
+                <button class="rd-ring-lock-btn" type="button" id="rd-ring-lock-btn" title="Mở khóa để kéo di chuyển vị trí Switch">🔒 Đã khóa vị trí</button>
+                <button class="rd-ring-reset-btn" type="button" id="rd-ring-reset-pos-btn" hidden title="Đưa các Switch về lại vòng elip mặc định">↺ Xếp lại vòng</button>
               </div>
             </div>
             <div class="rd-link-bar" id="rd-link-bar">
@@ -10959,6 +10988,7 @@ ${tpl}`;
 
     const SWITCH_ROUTES = ["QL45-NS", "NS-DC"];
     let activeSwitchRoute = "QL45-NS";
+    let rdRingLocked = true;
     function normalizeSwitchRoute(routeVal) {
       const r = String(routeVal || "").trim().toUpperCase().replace(/\s+/g, "");
       if (r === "QL45-NS" || r === "QL45NS") return "QL45-NS";
@@ -11145,13 +11175,16 @@ ${tpl}`;
         if (activeRdTab === "switch" && filtered.length > 0) {
           ringPanel.hidden = false;
           const n = filtered.length;
-          const vbW = 760;
-          const vbH = n <= 2 ? 380 : 480;
+          const vbW = 860;
+          const vbH = n <= 2 ? 380 : (n >= 9 ? 540 : 480);
           const cx = vbW / 2;
           const cy = vbH / 2;
-          const rx = n <= 2 ? 175 : Math.min(240, 165 + n * 9);
-          const ry = n <= 2 ? 98 : Math.min(148, 112 + n * 4);
+          const rx = n <= 2 ? 175 : Math.min(315, 165 + n * 14);
+          const ry = n <= 2 ? 98 : Math.min(188, 112 + n * 7);
           const nodeR = 30;
+
+          const clampNodeX = (v) => Math.max(66, Math.min(vbW - 66, v));
+          const clampNodeY = (v) => Math.max(40, Math.min(vbH - 64, v));
 
           const kmNum = (dev) => {
             const m = String((dev && (dev.km || dev.name)) || "").match(/(\d+)\s*\+?\s*(\d*)/);
@@ -11160,10 +11193,24 @@ ${tpl}`;
           };
           const ringItems = filtered.slice().sort((a, b) => kmNum(a) - kmNum(b) || String(a.km || a.name || "").localeCompare(String(b.km || b.name || "")));
 
+          const hasCustomPos = ringItems.some(d => d.ringPos && typeof d.ringPos.x === "number" && typeof d.ringPos.y === "number");
+          const lockBtn = document.getElementById("rd-ring-lock-btn");
+          if (lockBtn) {
+            lockBtn.classList.toggle("is-unlocked", !rdRingLocked);
+            lockBtn.textContent = rdRingLocked ? "🔒 Đã khóa vị trí" : "🔓 Đang mở khóa";
+            lockBtn.title = rdRingLocked ? "Bấm để mở khóa và kéo di chuyển Switch" : "Bấm để khóa cố định vị trí Switch";
+          }
+          const resetPosBtn = document.getElementById("rd-ring-reset-pos-btn");
+          if (resetPosBtn) resetPosBtn.hidden = !hasCustomPos;
+          ringCanvas.classList.toggle("is-unlocked", !rdRingLocked);
+
           const nodes = ringItems.map((dev, idx) => {
             const angle = (-Math.PI / 2) + (2 * Math.PI * idx) / n;
-            const x = n === 1 ? cx : cx + rx * Math.cos(angle);
-            const y = n === 1 ? cy - ry : cy + ry * Math.sin(angle);
+            const defaultX = n === 1 ? cx : cx + rx * Math.cos(angle);
+            const defaultY = n === 1 ? cy - ry : cy + ry * Math.sin(angle);
+            const rp = dev.ringPos;
+            const x = (rp && typeof rp.x === "number") ? clampNodeX(rp.x) : defaultX;
+            const y = (rp && typeof rp.y === "number") ? clampNodeY(rp.y) : defaultY;
             const isChk = rdCheckingIds.has(dev.id);
             const st = isChk ? "checking" : (dev.connStatus === "online" ? "online" : (dev.connStatus === "offline" ? "offline" : "unknown"));
             return { dev, x, y, angle, st };
@@ -11257,7 +11304,7 @@ ${tpl}`;
               const strokeCol = broken ? "#ef4444" : (bothOn ? "#22c55e" : "#94a3b8");
               const dash = bothOn ? "" : ' stroke-dasharray="9 6"';
               const dPath = buildCurvedArcPath(a, b, idx);
-              linksSvg += `<path d="${dPath}" fill="none" stroke="${strokeCol}" stroke-width="${broken ? 3.5 : 3.2}" stroke-linecap="round" stroke-opacity="${broken ? 0.94 : 0.88}"${dash}/>`;
+              linksSvg += `<path data-arc-a="${escapeHTML(idA)}" data-arc-b="${escapeHTML(idB)}" data-arc-idx="${idx}" d="${dPath}" fill="none" stroke="${strokeCol}" stroke-width="${broken ? 3.5 : 3.2}" stroke-linecap="round" stroke-opacity="${broken ? 0.94 : 0.88}"${dash}/>`;
             });
           } else if (n === 1) {
             const st0 = nodes[0].st;
@@ -11274,7 +11321,7 @@ ${tpl}`;
               const strokeCol = broken ? "#ef4444" : (bothOn ? "#22c55e" : "#94a3b8");
               const dash = bothOn ? "" : ' stroke-dasharray="9 6"';
               const dPath = buildCurvedArcPath(a, b, i);
-              linksSvg += `<path d="${dPath}" fill="none" stroke="${strokeCol}" stroke-width="${broken ? 3.5 : 3.2}" stroke-linecap="round" stroke-opacity="${broken ? 0.94 : 0.85}"${dash}/>`;
+              linksSvg += `<path data-arc-a="${escapeHTML(a.dev.id)}" data-arc-b="${escapeHTML(b.dev.id)}" data-arc-idx="${i}" d="${dPath}" fill="none" stroke="${strokeCol}" stroke-width="${broken ? 3.5 : 3.2}" stroke-linecap="round" stroke-opacity="${broken ? 0.94 : 0.85}"${dash}/>`;
             }
           }
 
@@ -11336,7 +11383,7 @@ ${tpl}`;
           }
           const ringSub = document.getElementById("rd-ring-subtitle");
           if (ringSub) {
-            ringSub.textContent = `${onCnt}/${n} Switch Online · ${offCnt > 0 ? `Cảnh báo: ${offCnt} Switch DOWN` : (ringOk ? "Vòng Ring ổn định" : "Đang cập nhật")} · Bấm vào Switch để xem chi tiết bên dưới.`;
+            ringSub.textContent = `${onCnt}/${n} Switch Online · ${offCnt > 0 ? `Cảnh báo: ${offCnt} Switch DOWN` : (ringOk ? "Vòng Ring ổn định" : "Đang cập nhật")} · ${rdRingLocked ? "Bấm vào Switch để xem chi tiết bên dưới." : "Chế độ mở khóa: kéo thả Switch đến vị trí mong muốn (tự lưu)."}`;
           }
 
           ringCanvas.innerHTML = `<svg class="rd-ring-svg" viewBox="0 0 ${vbW} ${vbH}" role="img" aria-label="Sơ đồ vòng Ring Switch">
@@ -11378,9 +11425,99 @@ ${tpl}`;
             }
           }
 
+          const svgEl = ringCanvas.querySelector("svg.rd-ring-svg");
+          const arcPaths = Array.from(ringCanvas.querySelectorAll("path[data-arc-a]"));
+          const toSvgPoint = (clientX, clientY) => {
+            if (!svgEl) return { x: 0, y: 0 };
+            const pt = svgEl.createSVGPoint();
+            pt.x = clientX;
+            pt.y = clientY;
+            const ctm = svgEl.getScreenCTM();
+            if (!ctm) return { x: 0, y: 0 };
+            const res = pt.matrixTransform(ctm.inverse());
+            return { x: res.x, y: res.y };
+          };
+          const updateConnectedArcs = (dragId) => {
+            arcPaths.forEach(pEl => {
+              const aId = pEl.dataset.arcA;
+              const bId = pEl.dataset.arcB;
+              if (aId !== dragId && bId !== dragId) return;
+              const na = nodeById.get(aId);
+              const nb = nodeById.get(bId);
+              if (!na || !nb) return;
+              pEl.setAttribute("d", buildCurvedArcPath(na, nb, Number(pEl.dataset.arcIdx || 0)));
+            });
+          };
           ringCanvas.querySelectorAll("[data-ring-id]").forEach(node => {
+            const nodeId = node.dataset.ringId;
+            let dragState = null;
+
+            node.addEventListener("pointerdown", (ev) => {
+              if (rdRingLocked || ev.button !== 0) return;
+              ev.preventDefault();
+              const nd = nodeById.get(nodeId);
+              if (!nd) return;
+              const p = toSvgPoint(ev.clientX, ev.clientY);
+              dragState = {
+                pointerId: ev.pointerId,
+                startClientX: ev.clientX,
+                startClientY: ev.clientY,
+                offsetX: nd.x - p.x,
+                offsetY: nd.y - p.y,
+                moved: false
+              };
+              node.classList.add("is-dragging");
+              if (node.setPointerCapture) {
+                try { node.setPointerCapture(ev.pointerId); } catch (_) {}
+              }
+            });
+
+            node.addEventListener("pointermove", (ev) => {
+              if (!dragState || ev.pointerId !== dragState.pointerId || rdRingLocked) return;
+              const nd = nodeById.get(nodeId);
+              if (!nd) return;
+              const p = toSvgPoint(ev.clientX, ev.clientY);
+              const nx = clampNodeX(p.x + dragState.offsetX);
+              const ny = clampNodeY(p.y + dragState.offsetY);
+              if (Math.hypot(ev.clientX - dragState.startClientX, ev.clientY - dragState.startClientY) > 4) {
+                dragState.moved = true;
+              }
+              nd.x = nx;
+              nd.y = ny;
+              node.setAttribute("transform", `translate(${nx.toFixed(1)}, ${ny.toFixed(1)})`);
+              updateConnectedArcs(nodeId);
+            });
+
+            const finishDrag = async (ev) => {
+              if (!dragState || (ev && ev.pointerId !== dragState.pointerId)) return;
+              const wasMoved = dragState.moved;
+              node.classList.remove("is-dragging");
+              if (node.releasePointerCapture && ev) {
+                try { node.releasePointerCapture(ev.pointerId); } catch (_) {}
+              }
+              dragState = null;
+              if (wasMoved) {
+                node.dataset.suppressClick = "1";
+                setTimeout(() => { delete node.dataset.suppressClick; }, 120);
+                const nd = nodeById.get(nodeId);
+                if (nd) {
+                  const posObj = { x: Math.round(nd.x * 10) / 10, y: Math.round(nd.y * 10) / 10 };
+                  nd.dev.ringPos = posObj;
+                  if (resetPosBtn) resetPosBtn.hidden = false;
+                  try {
+                    await db.collection("routeDevices").doc(nodeId).set({ ringPos: posObj }, { merge: true });
+                  } catch (_) {
+                    showToast("Không lưu được vị trí Switch.");
+                  }
+                }
+              }
+            };
+            node.addEventListener("pointerup", finishDrag);
+            node.addEventListener("pointercancel", finishDrag);
+
             node.addEventListener("click", () => {
-              const card = document.getElementById(`rd-card-${node.dataset.ringId}`);
+              if (node.dataset.suppressClick === "1") return;
+              const card = document.getElementById(`rd-card-${nodeId}`);
               if (!card) return;
               card.scrollIntoView({ behavior: "smooth", block: "center" });
               card.classList.remove("rd-highlight");
@@ -11582,6 +11719,38 @@ ${tpl}`;
       const cancelBtn = document.getElementById("rd-cancel-btn");
       const form = document.getElementById("rd-form");
       const checkAllBtn = document.getElementById("rd-check-all-btn");
+      const lockPosBtn = document.getElementById("rd-ring-lock-btn");
+      if (lockPosBtn) {
+        lockPosBtn.addEventListener("click", () => {
+          rdRingLocked = !rdRingLocked;
+          renderRouteDevices();
+          showToast(rdRingLocked ? "Đã khóa vị trí các Switch trên vòng Ring." : "Đã mở khóa: kéo thả Switch để sắp xếp vị trí.");
+        });
+      }
+      const resetPosBtn = document.getElementById("rd-ring-reset-pos-btn");
+      if (resetPosBtn) {
+        resetPosBtn.addEventListener("click", async () => {
+          if (!currentUser) return;
+          const targets = routeDevices.filter(d => {
+            const t = String(d.type || "").toLowerCase();
+            return t.includes("switch") && normalizeSwitchRoute(d.route) === activeSwitchRoute && d.ringPos;
+          });
+          if (!targets.length) return;
+          resetPosBtn.disabled = true;
+          try {
+            await Promise.all(targets.map(d => {
+              d.ringPos = null;
+              return db.collection("routeDevices").doc(d.id).set({ ringPos: firebase.firestore.FieldValue.delete() }, { merge: true });
+            }));
+            showToast("Đã xếp lại vị trí vòng Ring mặc định.");
+            renderRouteDevices();
+          } catch (_) {
+            showToast("Không xếp lại được vị trí Switch.");
+          } finally {
+            resetPosBtn.disabled = false;
+          }
+        });
+      }
       const linkAddBtn = document.getElementById("rd-link-add-btn");
       if (linkAddBtn) {
         linkAddBtn.addEventListener("click", async () => {
