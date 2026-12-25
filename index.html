@@ -552,16 +552,122 @@
       background:var(--blue); border-color:var(--blue); color:#fff;
       box-shadow:0 4px 12px rgba(71,118,230,.28);
     }
-    .rd-list { display:flex; flex-direction:column; gap:10px; }
-    .rd-card {
-      display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
-      padding:13px 16px; border-radius:12px; background:var(--surface); border:1px solid var(--line);
-      transition:border-color .15s, box-shadow .15s;
+    @keyframes rdPulse {
+      0% { box-shadow:0 0 0 0 rgba(22,163,74,.55); }
+      70% { box-shadow:0 0 0 6px rgba(22,163,74,0); }
+      100% { box-shadow:0 0 0 0 rgba(22,163,74,0); }
     }
-    .rd-card:hover { border-color:color-mix(in srgb, var(--blue) 45%, var(--line)); }
-    .rd-card.is-online { border-left:4px solid #16a34a; }
-    .rd-card.is-offline { border-left:4px solid #ef4444; background:rgba(239,68,68,.04); }
+    .rd-list { display:flex; flex-direction:column; gap:12px; }
+    .rd-card {
+      display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+      padding:14px 18px; border-radius:14px; background:var(--surface); border:1px solid var(--line);
+      box-shadow:0 2px 8px rgba(15,23,42,.04);
+      transition:border-color .18s ease, box-shadow .18s ease, transform .15s ease;
+    }
+    .rd-card:hover {
+      border-color:color-mix(in srgb, var(--blue) 45%, var(--line));
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+      transform:translateY(-1px);
+    }
+    .rd-card.is-online {
+      border-left:4px solid #16a34a;
+      background:linear-gradient(90deg, rgba(22,163,74,.055) 0%, var(--surface) 42%);
+    }
+    .rd-card.is-offline {
+      border-left:4px solid #dc2626;
+      background:linear-gradient(90deg, rgba(220,38,38,.08) 0%, var(--surface) 48%);
+    }
     .rd-card.is-unknown { border-left:4px solid var(--line); }
+    .rd-device-icon {
+      width:54px; height:54px; border-radius:14px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      border:1.5px solid var(--line);
+      background:var(--surface-alt);
+      color:#64748b;
+      transition:transform .16s ease, box-shadow .16s ease;
+    }
+    .rd-card:hover .rd-device-icon { transform:scale(1.04); }
+    .rd-device-icon svg { width:32px; height:32px; display:block; }
+    .rd-device-icon.online {
+      color:#15803d;
+      background:rgba(22,163,74,.13);
+      border-color:rgba(22,163,74,.42);
+      box-shadow:0 4px 14px rgba(22,163,74,.20);
+    }
+    .rd-device-icon.offline {
+      color:#dc2626;
+      background:rgba(220,38,38,.14);
+      border-color:rgba(220,38,38,.45);
+      box-shadow:0 4px 14px rgba(220,38,38,.22);
+    }
+    .rd-device-icon.checking {
+      color:#d97706;
+      background:rgba(245,158,11,.13);
+      border-color:rgba(245,158,11,.4);
+    }
+    .rd-card.is-online .rd-dot { animation:rdPulse 2s infinite; }
+    .rd-card.rd-highlight {
+      box-shadow:0 0 0 3px rgba(59,130,246,.45), 0 12px 26px rgba(15,23,42,.12);
+      border-color:#3b82f6;
+    }
+    .rd-ring-panel {
+      margin-bottom:14px;
+      padding:16px 18px 14px;
+      border-radius:16px;
+      background:var(--surface);
+      border:1px solid var(--line);
+      box-shadow:0 4px 16px rgba(15,23,42,.05);
+    }
+    .rd-ring-panel[hidden] { display:none !important; }
+    .rd-ring-head {
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .rd-ring-title { font-size:14.5px; font-weight:750; color:var(--ink); }
+    .rd-ring-legend {
+      display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+      font-size:11.5px; color:var(--muted);
+    }
+    .rd-ring-legend span { display:inline-flex; align-items:center; gap:5px; }
+    .rd-ring-legend i { display:inline-block; width:10px; height:10px; border-radius:50%; }
+    .rd-ring-canvas {
+      display:flex; justify-content:center; align-items:center;
+      width:100%; overflow-x:auto; padding:12px 10px;
+      border-radius:12px;
+      background:radial-gradient(circle at 50% 50%, #102432 0%, #09151e 72%, #061018 100%);
+      border:1px solid rgba(56,189,248,.16);
+      box-shadow:inset 0 0 36px rgba(0,0,0,.45);
+    }
+    .rd-ring-svg { width:100%; max-width:680px; height:auto; display:block; overflow:visible; }
+    .rd-ring-node { cursor:pointer; }
+    .rd-ring-node:hover .rd-ring-node-bg { filter:brightness(1.06); stroke-width:3; }
+    .rd-link-bar {
+      display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+      margin:8px 0 6px; padding:9px 12px; border-radius:10px;
+      background:var(--surface-alt, rgba(148,163,184,.08));
+      border:1px solid var(--line);
+      font-size:12px;
+    }
+    .rd-link-bar select {
+      height:32px; padding:0 9px; border-radius:8px;
+      border:1px solid var(--line); background:var(--surface); color:var(--ink);
+      font-size:12px; min-width:135px;
+    }
+    .rd-link-chips {
+      display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;
+    }
+    .rd-link-chip {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:600;
+      background:var(--surface-alt); border:1px solid var(--line); color:var(--ink);
+    }
+    .rd-link-chip.is-ok { border-color:rgba(22,163,74,.45); background:rgba(22,163,74,.10); }
+    .rd-link-chip.is-bad { border-color:rgba(220,38,38,.45); background:rgba(220,38,38,.12); }
+    .rd-link-chip button {
+      border:0; background:transparent; color:#dc2626; font-weight:800; font-size:14px;
+      cursor:pointer; line-height:1; padding:0 2px;
+    }
+    .rd-link-chip button:hover { transform:scale(1.15); }
     .rd-main { min-width:220px; flex:1; }
     .rd-title-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .rd-name { font-size:14px; font-weight:750; color:var(--ink); }
@@ -2555,8 +2661,8 @@
           </section>
 
           <section class="panel" style="margin-bottom:13px">
-            <div class="panel-heading" style="margin:0">
-              <div><div class="section-title">Danh sách thiết bị</div><div class="section-subtitle" id="rd-count">0 thiết bị</div></div>
+            <div class="panel-heading" style="margin:0;gap:12px">
+              <div style="white-space:nowrap;flex-shrink:0"><div class="section-title">Danh sách thiết bị</div><div class="section-subtitle" id="rd-count">0 thiết bị</div></div>
               <div class="toolbar">
                 <input class="search-input" id="rd-search" type="search" placeholder="Tìm tên, lý trình, IP...">
                 <select class="filter-select" id="rd-filter-route"><option value="all">Tất cả tuyến</option></select>
@@ -2564,9 +2670,32 @@
                 <select class="filter-select" id="rd-filter-status"><option value="all">Tất cả trạng thái</option><option value="online">Đang kết nối</option><option value="offline">Mất kết nối</option><option value="unknown">Chưa kiểm tra</option></select>
               </div>
             </div>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Lưu ý: Kiểm tra tự động qua trình duyệt hoạt động tốt với đường dẫn HTTP/HTTPS trong cùng mạng. Với IP nội bộ hoặc luồng RTSP bị chặn CORS, bạn có thể bấm trực tiếp <strong>Đặt Online / Báo mất KN</strong> để cập nhật đồng bộ cho cả ca trực.</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Trạng thái tự động cập nhật mỗi <strong>30 giây</strong> từ công cụ giám sát nội bộ (<strong>xanh</strong>: đang kết nối, <strong>đỏ</strong>: mất kết nối).</div>
           </section>
 
+          <section class="rd-ring-panel" id="rd-ring-panel" hidden>
+            <div class="rd-ring-head">
+              <div>
+                <div class="rd-ring-title">Sơ đồ vòng Ring Switch</div>
+                <div class="section-subtitle" id="rd-ring-subtitle">Bấm vào từng nút Switch để nhảy nhanh xuống thẻ chi tiết bên dưới.</div>
+              </div>
+              <div class="rd-ring-legend">
+                <span><i style="background:#16a34a"></i> Đang kết nối</span>
+                <span><i style="background:#dc2626"></i> Mất kết nối</span>
+                <span><i style="background:#94a3b8"></i> Chưa kiểm tra</span>
+              </div>
+            </div>
+            <div class="rd-link-bar" id="rd-link-bar">
+              <strong style="color:var(--ink);white-space:nowrap">Nối Switch:</strong>
+              <select id="rd-link-from" aria-label="Chọn Switch A"></select>
+              <span style="color:var(--muted);font-weight:700">↔</span>
+              <select id="rd-link-to" aria-label="Chọn Switch B"></select>
+              <button class="button button-primary button-small" type="button" id="rd-link-add-btn">+ Nối</button>
+              <span id="rd-link-mode-note" style="color:var(--muted);font-size:11px;margin-left:auto"></span>
+            </div>
+            <div class="rd-ring-canvas" id="rd-ring-canvas"></div>
+            <div class="rd-link-chips" id="rd-link-chips"></div>
+          </section>
           <div class="rd-list" id="rd-list"></div>
           <div class="empty-state" id="rd-empty" hidden>Chưa có thiết bị phù hợp. Bấm <strong>＋ Thêm thiết bị</strong> để khai báo Camera hoặc Biển báo trên tuyến.</div>
         </section>
@@ -10875,6 +11004,279 @@ ${tpl}`;
       if (countEl) countEl.textContent = `${filtered.length} thiết bị`;
       if (!listEl) return;
 
+      const buildRdDeviceIcon = (dev, st) => {
+        const t = String((dev && dev.type) || "").toLowerCase();
+        const ledFill = st === "online" ? "#22c55e" : (st === "offline" ? "#ef4444" : (st === "checking" ? "#f59e0b" : "#94a3b8"));
+        // Switch -> Rack-mount network switch with RJ45 + SFP ports
+        if (t.includes("switch")) {
+          return `<svg viewBox="0 0 40 32" fill="none" aria-hidden="true">
+            <path d="M7 9H33L37.5 16H2.5L7 9Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="2.5" y="16" width="35" height="9" rx="2" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="6.5" cy="20.5" r="1.7" fill="${ledFill}"/>
+            <rect x="10.5" y="18.6" width="2.4" height="3.8" rx="0.4" stroke="currentColor" stroke-width="1"/>
+            <rect x="14" y="18.6" width="2.4" height="3.8" rx="0.4" stroke="currentColor" stroke-width="1"/>
+            <rect x="17.5" y="18.6" width="2.4" height="3.8" rx="0.4" stroke="currentColor" stroke-width="1"/>
+            <rect x="21" y="18.6" width="2.4" height="3.8" rx="0.4" stroke="currentColor" stroke-width="1"/>
+            <rect x="25.5" y="18.2" width="2.6" height="4.6" rx="0.4" stroke="${ledFill}" stroke-width="1.1"/>
+            <rect x="29" y="18.2" width="2.6" height="4.6" rx="0.4" stroke="${ledFill}" stroke-width="1.1"/>
+            <rect x="32.5" y="18.2" width="2.6" height="4.6" rx="0.4" stroke="${ledFill}" stroke-width="1.1"/>
+          </svg>`;
+        }
+        // Biển báo VMS -> Highway electronic gantry sign
+        if (t.includes("biển báo") || t.includes("vms")) {
+          return `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="3.5" y="7" width="29" height="16" rx="2.6" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2"/>
+            <rect x="7" y="11" width="16" height="2.4" rx="1.2" fill="${ledFill}"/>
+            <rect x="7" y="15.8" width="11" height="2.4" rx="1.2" fill="${ledFill}" fill-opacity="0.72"/>
+            <circle cx="27.5" cy="14.5" r="2.2" fill="${ledFill}"/>
+            <path d="M10 23v7M26 23v7M6.5 30h23" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          </svg>`;
+        }
+        // Camera PTZ -> Dome / PTZ silhouette
+        if (t.includes("ptz")) {
+          return `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M7 9h22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M11 9h14v5c0 1.4-1.1 2.5-2.5 2.5h-9C12.1 16.5 11 15.4 11 14V9z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/>
+            <path d="M11 16.5a7 7 0 0 0 14 0" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>
+            <circle cx="18" cy="19.5" r="3.2" fill="${ledFill}" stroke="currentColor" stroke-width="1.3"/>
+            <circle cx="17" cy="18.6" r="1" fill="#fff" fill-opacity="0.85"/>
+            <path d="M18 23.5v4.5M12.5 28h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>`;
+        }
+        // Camera FIX / VDS -> Classic CCTV bullet camera on mount bracket
+        return `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M5 13.5l16.5-4.5c1.3-.35 2.6.4 2.95 1.7l1.8 6.6c.35 1.3-.4 2.6-1.7 2.95L8 24.7c-1.3.35-2.6-.4-2.95-1.7l-1.75-6.55c-.35-1.3.4-2.6 1.7-2.95z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M24.6 12.2l4.2-.8c.9-.2 1.8.4 2 1.3l.7 2.8c.2.9-.4 1.8-1.3 2l-4.2.9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="13.5" cy="17.2" r="2.6" fill="${ledFill}"/>
+          <path d="M11 24.2l-1.2 4.3H6.5M27.5 14.4l2.1-.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4.5 28.5h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      };
+
+      const ringPanel = document.getElementById("rd-ring-panel");
+      const ringCanvas = document.getElementById("rd-ring-canvas");
+      if (ringPanel && ringCanvas) {
+        if (activeRdTab === "switch" && filtered.length > 0) {
+          ringPanel.hidden = false;
+          const n = filtered.length;
+          const vbW = 760;
+          const vbH = n <= 2 ? 380 : 480;
+          const cx = vbW / 2;
+          const cy = vbH / 2;
+          const rx = n <= 2 ? 175 : Math.min(240, 165 + n * 9);
+          const ry = n <= 2 ? 98 : Math.min(148, 112 + n * 4);
+          const nodeR = 30;
+
+          const kmNum = (dev) => {
+            const m = String((dev && (dev.km || dev.name)) || "").match(/(\d+)\s*\+?\s*(\d*)/);
+            if (!m) return Number.MAX_SAFE_INTEGER;
+            return Number(m[1]) * 1000 + Number(m[2] || 0);
+          };
+          const ringItems = filtered.slice().sort((a, b) => kmNum(a) - kmNum(b) || String(a.km || a.name || "").localeCompare(String(b.km || b.name || "")));
+
+          const nodes = ringItems.map((dev, idx) => {
+            const angle = (-Math.PI / 2) + (2 * Math.PI * idx) / n;
+            const x = n === 1 ? cx : cx + rx * Math.cos(angle);
+            const y = n === 1 ? cy - ry : cy + ry * Math.sin(angle);
+            const isChk = rdCheckingIds.has(dev.id);
+            const st = isChk ? "checking" : (dev.connStatus === "online" ? "online" : (dev.connStatus === "offline" ? "offline" : "unknown"));
+            return { dev, x, y, angle, st };
+          });
+          const nodeById = new Map(nodes.map(nd => [nd.dev.id, nd]));
+
+          // Collect unique bidirectional manual links
+          const manualPairs = [];
+          const seenPair = new Set();
+          nodes.forEach(nd => {
+            const arr = Array.isArray(nd.dev.links) ? nd.dev.links : [];
+            arr.forEach(otherId => {
+              if (!otherId || otherId === nd.dev.id || !nodeById.has(otherId)) return;
+              const key = [nd.dev.id, otherId].sort().join("||");
+              if (seenPair.has(key)) return;
+              seenPair.add(key);
+              manualPairs.push([nd.dev.id, otherId]);
+            });
+          });
+          const useManualLinks = manualPairs.length > 0;
+
+          // Populate Switch A / Switch B link selectors
+          const selFrom = document.getElementById("rd-link-from");
+          const selTo = document.getElementById("rd-link-to");
+          const modeNote = document.getElementById("rd-link-mode-note");
+          const chipsEl = document.getElementById("rd-link-chips");
+          if (selFrom && selTo) {
+            const optsHtml = ringItems.map(sw => `<option value="${escapeHTML(sw.id)}">${escapeHTML(sw.km || sw.name || "Switch")}${sw.endpoint ? ` (${escapeHTML(sw.endpoint)})` : ""}</option>`).join("");
+            const sigSw = ringItems.map(sw => `${sw.id}:${sw.km || sw.name}`).join("|");
+            if (selFrom.dataset.swSig !== sigSw) {
+              const p1 = selFrom.value;
+              const p2 = selTo.value;
+              selFrom.innerHTML = optsHtml;
+              selTo.innerHTML = optsHtml;
+              if (p1 && nodeById.has(p1)) selFrom.value = p1;
+              if (p2 && nodeById.has(p2)) selTo.value = p2;
+              else if (ringItems.length > 1) selTo.selectedIndex = 1;
+              selFrom.dataset.swSig = sigSw;
+            }
+          }
+          if (modeNote) {
+            modeNote.textContent = useManualLinks
+              ? `Đang dùng ${manualPairs.length} liên kết tự chọn`
+              : (n > 1 ? "Tự nối vòng theo lý trình" : "Thêm Switch thứ 2 để nối liên kết");
+          }
+
+          const onCnt = nodes.filter(nd => nd.st === "online").length;
+          const offCnt = nodes.filter(nd => nd.st === "offline").length;
+          const ringOk = offCnt === 0 && onCnt === n;
+          const ringStroke = offCnt > 0 ? "#dc2626" : (ringOk ? "#16a34a" : "#94a3b8");
+
+          let linksSvg = "";
+          if (useManualLinks) {
+            // Soft outer guide ellipse
+            linksSvg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1.2" stroke-dasharray="4 6"/>`;
+            manualPairs.forEach(([idA, idB]) => {
+              const a = nodeById.get(idA);
+              const b = nodeById.get(idB);
+              if (!a || !b) return;
+              const broken = a.st === "offline" || b.st === "offline";
+              const bothOn = a.st === "online" && b.st === "online";
+              const strokeCol = broken ? "#dc2626" : (bothOn ? "#16a34a" : "#94a3b8");
+              const dash = bothOn ? "" : ' stroke-dasharray="8 6"';
+              linksSvg += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="${broken ? 3.4 : 3.2}" stroke-linecap="round" stroke-opacity="${broken ? 0.94 : 0.85}"${dash}/>`;
+            });
+          } else if (n === 1) {
+            const st0 = nodes[0].st;
+            const c0 = st0 === "online" ? "#16a34a" : (st0 === "offline" ? "#dc2626" : "#94a3b8");
+            const dash0 = st0 === "online" ? "" : ' stroke-dasharray="8 6"';
+            linksSvg = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${c0}" stroke-width="3.5" stroke-opacity="0.72"${dash0}/>`;
+          } else {
+            linksSvg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="1.4" stroke-dasharray="4 5"/>`;
+            for (let i = 0; i < n; i++) {
+              const a = nodes[i];
+              const b = nodes[(i + 1) % n];
+              const broken = a.st === "offline" || b.st === "offline";
+              const bothOn = a.st === "online" && b.st === "online";
+              const strokeCol = broken ? "#dc2626" : (bothOn ? "#16a34a" : "#94a3b8");
+              const dash = bothOn ? "" : ' stroke-dasharray="8 6"';
+              linksSvg += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="${broken ? 3.2 : 3}" stroke-linecap="round" stroke-opacity="${broken ? 0.92 : 0.78}"${dash}/>`;
+            }
+          }
+
+          // NOC-style 3D rack-mount Switch nodes with floating UP/DOWN pill + high-contrast KM & IP
+          const nodesSvg = nodes.map(nd => {
+            const isOn = nd.st === "online";
+            const isOff = nd.st === "offline";
+            const stroke = isOn ? "#22c55e" : (isOff ? "#fb7185" : (nd.st === "checking" ? "#fbbf24" : "#94a3b8"));
+            const textCol = isOn ? "#4ade80" : (isOff ? "#ff6b7a" : (nd.st === "checking" ? "#fcd34d" : "#e2e8f0"));
+            const led = isOn ? "#22c55e" : (isOff ? "#ff5c6c" : (nd.st === "checking" ? "#f59e0b" : "#94a3b8"));
+            const pillText = isOn
+              ? (typeof nd.dev.latencyMs === "number" ? `UP · ${nd.dev.latencyMs}ms` : "UP")
+              : (isOff ? "DOWN" : (nd.st === "checking" ? "CHECK" : "N/A"));
+            const pillIcon = isOn
+              ? `<circle cx="-22" cy="0" r="6" fill="#22c55e"/><path d="M-24.8 0.1l2 2 3.8-4" fill="none" stroke="#08151f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`
+              : (isOff
+                ? `<circle cx="-22" cy="0" r="6" fill="#ff6b7a"/><path d="M-24.4 -2.4l4.8 4.8M-19.6 -2.4l-4.8 4.8" fill="none" stroke="#0b151e" stroke-width="1.8" stroke-linecap="round"/>`
+                : `<circle cx="-22" cy="0" r="5" fill="${led}"/>`);
+            const pillW = pillText.length > 6 ? 78 : 66;
+            const iconShiftX = pillText.length > 6 ? -6 : 0;
+
+            const label = escapeHTML(nd.dev.km || nd.dev.name || "Switch");
+            const ip = escapeHTML(nd.dev.endpoint || "");
+
+            return `<g class="rd-ring-node" data-ring-id="${escapeHTML(nd.dev.id)}" transform="translate(${nd.x.toFixed(1)}, ${nd.y.toFixed(1)})">
+              <!-- Glow backdrop -->
+              <ellipse cx="0" cy="4" rx="52" ry="20" fill="${stroke}" fill-opacity="0.14"/>
+              <!-- 3D Switch chassis top -->
+              <path d="M-36 -14 H36 L44 0 H-44 Z" fill="#2a3f4f" stroke="#647d8f" stroke-width="1.3" stroke-linejoin="round"/>
+              <path d="M-28 -10 L-32 -4 M-22 -10 L-26 -4 M-16 -10 L-20 -4 M16 -10 L20 -4 M22 -10 L26 -4 M28 -10 L32 -4" stroke="#101d28" stroke-width="1.4" stroke-linecap="round"/>
+              <!-- Switch front panel -->
+              <rect x="-44" y="0" width="88" height="19" rx="3" fill="#0d1b26" stroke="#7c96a8" stroke-width="1.4"/>
+              <rect x="-42" y="2" width="84" height="15" rx="2" fill="#0b1620"/>
+              <!-- Status LED -->
+              <circle cx="-36" cy="9.5" r="2.7" fill="${led}"/>
+              <path d="M-31 7.8h3.5M-31 11.2h3.5" stroke="#64748b" stroke-width="1.2" stroke-linecap="round"/>
+              <!-- 8 RJ45 ports -->
+              ${[0,1,2,3,4,5,6,7].map(i => `<rect x="${-23 + i * 5.2}" y="6.2" width="4.1" height="6.8" rx="0.6" fill="#060f17" stroke="#64748b" stroke-width="0.9"/>`).join("")}
+              <!-- 4 SFP fiber uplink slots -->
+              ${[0,1,2,3].map(i => `<rect x="${20 + i * 5}" y="5" width="4" height="9.2" rx="0.6" fill="#07131e" stroke="${isOn ? '#22c55e' : (isOff ? '#fb7185' : '#64748b')}" stroke-width="1"/>`).join("")}
+              <!-- Floating UP / DOWN pill -->
+              <g transform="translate(0, -14)">
+                <rect x="${-pillW/2}" y="-10" width="${pillW}" height="20" rx="10" fill="#0b151e" stroke="${stroke}" stroke-width="1.8"/>
+                <g transform="translate(${iconShiftX}, 0)">${pillIcon}</g>
+                <text x="${iconShiftX + 7}" y="3.8" text-anchor="middle" font-size="10.2" font-weight="800" fill="${textCol}" letter-spacing="0.4">${escapeHTML(pillText)}</text>
+              </g>
+              <!-- High-contrast KM & IP backdrop -->
+              <rect x="-58" y="22" width="116" height="${ip ? 34 : 20}" rx="6" fill="rgba(8,18,27,0.88)"/>
+              <text x="0" y="36.5" text-anchor="middle" font-size="13.5" font-weight="800" fill="${textCol}" letter-spacing="0.2">${label}</text>
+              ${ip ? `<text x="0" y="50.5" text-anchor="middle" font-size="11" font-weight="600" fill="#cbd5e1" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">${ip}</text>` : ""}
+            </g>`;
+          }).join("");
+
+          const centerStatus = offCnt > 0
+            ? `${offCnt} Switch DOWN`
+            : (ringOk ? "Vòng Ring ổn định" : `${onCnt}/${n} Online`);
+
+          ringCanvas.innerHTML = `<svg class="rd-ring-svg" viewBox="0 0 ${vbW} ${vbH}" role="img" aria-label="Sơ đồ vòng Ring Switch">
+            ${linksSvg}
+            <g>
+              <circle cx="${cx}" cy="${cy}" r="54" fill="#0b1824" stroke="${ringStroke}" stroke-width="2" stroke-opacity="0.78"/>
+              <text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="11" font-weight="800" fill="#e2e8f0" letter-spacing="0.6">RING SWITCH</text>
+              <text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${offCnt > 0 ? '#ff6b7a' : (ringOk ? '#4ade80' : '#cbd5e1')}">${onCnt}/${n} Online</text>
+              <text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="9.6" fill="#94a3b8">${escapeHTML(centerStatus)}</text>
+            </g>
+            ${nodesSvg}
+          </svg>`;
+
+          if (chipsEl) {
+            if (useManualLinks) {
+              chipsEl.innerHTML = manualPairs.map(([idA, idB]) => {
+                const a = nodeById.get(idA);
+                const b = nodeById.get(idB);
+                const broken = a.st === "offline" || b.st === "offline";
+                const bothOn = a.st === "online" && b.st === "online";
+                const cls = broken ? "is-bad" : (bothOn ? "is-ok" : "");
+                return `<span class="rd-link-chip ${cls}">${escapeHTML(a.dev.km || a.dev.name)} ↔ ${escapeHTML(b.dev.km || b.dev.name)} <button type="button" data-unlink-a="${escapeHTML(idA)}" data-unlink-b="${escapeHTML(idB)}" title="Gỡ liên kết">×</button></span>`;
+              }).join("");
+              chipsEl.querySelectorAll("[data-unlink-a]").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                  const idA = btn.dataset.unlinkA;
+                  const idB = btn.dataset.unlinkB;
+                  const devA = routeDevices.find(x => x.id === idA);
+                  const devB = routeDevices.find(x => x.id === idB);
+                  try {
+                    const nextA = (Array.isArray(devA && devA.links) ? devA.links : []).filter(x => x !== idB);
+                    const nextB = (Array.isArray(devB && devB.links) ? devB.links : []).filter(x => x !== idA);
+                    await Promise.all([
+                      db.collection("routeDevices").doc(idA).set({ links: nextA }, { merge: true }),
+                      db.collection("routeDevices").doc(idB).set({ links: nextB }, { merge: true })
+                    ]);
+                    showToast("Đã gỡ liên kết Switch.");
+                  } catch (_) {
+                    showToast("Không gỡ được liên kết.");
+                  }
+                });
+              });
+            } else {
+              chipsEl.innerHTML = "";
+            }
+          }
+
+          ringCanvas.querySelectorAll("[data-ring-id]").forEach(node => {
+            node.addEventListener("click", () => {
+              const card = document.getElementById(`rd-card-${node.dataset.ringId}`);
+              if (!card) return;
+              card.scrollIntoView({ behavior: "smooth", block: "center" });
+              card.classList.remove("rd-highlight");
+              void card.offsetWidth;
+              card.classList.add("rd-highlight");
+              setTimeout(() => card.classList.remove("rd-highlight"), 2000);
+            });
+          });
+        } else {
+          ringPanel.hidden = true;
+          ringCanvas.innerHTML = "";
+        }
+      }
+
       const visibleRd = filtered.slice(0, rdVisibleLimit);
       const remainingRd = filtered.length - visibleRd.length;
       listEl.innerHTML = visibleRd.map(d => {
@@ -10888,7 +11290,8 @@ ${tpl}`;
             : (st === "offline" ? "Mất kết nối" : "Chưa kiểm tra"));
         const ep = String(d.endpoint || "").trim();
         const epHref = ep ? (/^https?:\/\//i.test(ep) ? ep : `http://${ep}`) : "";
-        return `<article class="rd-card ${cardCls}">
+        return `<article class="rd-card ${cardCls}" id="rd-card-${escapeHTML(d.id)}">
+          <div class="rd-device-icon ${st}" title="${escapeHTML(d.type || "Thiết bị")} · ${escapeHTML(stLabel)}">${buildRdDeviceIcon(d, st)}</div>
           <div class="rd-main">
             <div class="rd-title-row">
               <span class="rd-name">${escapeHTML(d.name || "Thiết bị")}</span>
@@ -11047,6 +11450,35 @@ ${tpl}`;
       const cancelBtn = document.getElementById("rd-cancel-btn");
       const form = document.getElementById("rd-form");
       const checkAllBtn = document.getElementById("rd-check-all-btn");
+      const linkAddBtn = document.getElementById("rd-link-add-btn");
+      if (linkAddBtn) {
+        linkAddBtn.addEventListener("click", async () => {
+          if (!currentUser) return;
+          const idA = (document.getElementById("rd-link-from") || {}).value || "";
+          const idB = (document.getElementById("rd-link-to") || {}).value || "";
+          if (!idA || !idB || idA === idB) {
+            showToast("Hãy chọn 2 Switch khác nhau để nối.");
+            return;
+          }
+          const devA = routeDevices.find(x => x.id === idA);
+          const devB = routeDevices.find(x => x.id === idB);
+          if (!devA || !devB) return;
+          const linksA = Array.from(new Set([...(Array.isArray(devA.links) ? devA.links : []), idB]));
+          const linksB = Array.from(new Set([...(Array.isArray(devB.links) ? devB.links : []), idA]));
+          linkAddBtn.disabled = true;
+          try {
+            await Promise.all([
+              db.collection("routeDevices").doc(idA).set({ links: linksA }, { merge: true }),
+              db.collection("routeDevices").doc(idB).set({ links: linksB }, { merge: true })
+            ]);
+            showToast(`Đã nối ${devA.km || devA.name} ↔ ${devB.km || devB.name}.`);
+          } catch (_) {
+            showToast("Không lưu được liên kết Switch.");
+          } finally {
+            linkAddBtn.disabled = false;
+          }
+        });
+      }
 
       if (toggleBtn && formPanel) {
         toggleBtn.addEventListener("click", () => {
