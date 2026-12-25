@@ -2046,7 +2046,7 @@
             </div>
 
             <div class="ho-sec-head">
-              <span>I) Tổng số thiết bị đang mất kết nối Trong ca:</span>
+              <span>I) Tổng số thiết bị đang mất kết nối trong ca:</span>
               <div class="no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                 <input type="file" id="ho-ocr-devices-input" accept="image/*" hidden>
                 <button class="button button-primary button-small" type="button" id="ho-ocr-devices-btn" title="Chọn ảnh bảng Excel thiết bị để tự động điền">Chuyển hóa ảnh</button>
@@ -2081,7 +2081,7 @@
                   <th style="width:24%">Tên biển VMS/LCS &amp; Lý trình</th>
                   <th style="width:80px">T/G Bắt đầu</th>
                   <th style="width:80px">T/G Kết thúc</th>
-                  <th>Nội Dung bảng tin thay đổi trong ca</th>
+                  <th>Nội dung bảng tin thay đổi trong ca</th>
                   <th class="act-col"></th>
                 </tr>
               </thead>
@@ -2089,7 +2089,7 @@
             </table>
 
             <div class="ho-sec-head">
-              <span>III) Tổng số Phiếu sự cố trong ca:</span>
+              <span>III) Tổng số phiếu sự cố trong ca:</span>
               <button class="button button-secondary button-small no-print" type="button" data-ho-add="shiftIncidents">+ Thêm dòng</button>
             </div>
             <table class="ho-table">
@@ -5071,6 +5071,194 @@ ${tpl}`;
       ca2: createEmptyShiftState(),
       ca3: createEmptyShiftState()
     };
+    const handoverLoadedKeys = new Set();
+    let unsubscribeHandoverDoc = null;
+    let activeHandoverDocKey = "";
+    let handoverSaveTimer = null;
+    let handoverPermWarned = false;
+
+    function getHandoverDocKey(dateStr, shift) {
+      const d = dateStr || (document.getElementById("handover-date") && document.getElementById("handover-date").value) || localDateISO();
+      const s = shift || (document.getElementById("handover-shift") && document.getElementById("handover-shift").value) || "ca1";
+      return `${d}_${s}`;
+    }
+
+    function normalizeHandoverState(raw) {
+      const base = createEmptyShiftState();
+      if (!raw || typeof raw !== "object") return base;
+      base.devices = Array.isArray(raw.devices) && raw.devices.length ? raw.devices.map(r => ({
+        name: String((r && r.name) || ""),
+        location: String((r && r.location) || ""),
+        status: String((r && r.status) || ""),
+        time: String((r && r.time) || ""),
+        fix: String((r && r.fix) || ""),
+        note: String((r && r.note) || "")
+      })) : base.devices;
+      base.vms = Array.isArray(raw.vms) ? raw.vms.map(r => ({
+        name: String((r && r.name) || ""),
+        start: String((r && r.start) || ""),
+        end: String((r && r.end) || ""),
+        content: String((r && r.content) || "")
+      })) : [];
+      base.shiftManual = Array.isArray(raw.shiftManual) ? raw.shiftManual.map(r => ({
+        type: String((r && r.type) || ""),
+        location: String((r && r.location) || ""),
+        time: String((r && r.time) || ""),
+        status: String((r && r.status) || ""),
+        backup: String((r && r.backup) || ""),
+        unit: String((r && r.unit) || "")
+      })) : [];
+      base.pendingManual = Array.isArray(raw.pendingManual) ? raw.pendingManual.map(r => ({
+        type: String((r && r.type) || ""),
+        location: String((r && r.location) || ""),
+        time: String((r && r.time) || ""),
+        status: String((r && r.status) || ""),
+        backup: String((r && r.backup) || ""),
+        unit: String((r && r.unit) || "")
+      })) : [];
+      base.backupStatus = (raw.backupStatus && typeof raw.backupStatus === "object") ? { ...raw.backupStatus } : {};
+      base.antt = typeof raw.antt === "string" ? raw.antt : "Đảm bảo";
+      base.logger = typeof raw.logger === "string" ? raw.logger : "";
+      base.fromLeader = typeof raw.fromLeader === "string" ? raw.fromLeader : "";
+      base.toLeader = typeof raw.toLeader === "string" ? raw.toLeader : "";
+      return base;
+    }
+
+    function readHandoverLocal(docKey) {
+      try {
+        const raw = localStorage.getItem(`tmc_handover_${docKey}`);
+        return raw ? normalizeHandoverState(JSON.parse(raw)) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeHandoverLocal(docKey, state) {
+      try {
+        localStorage.setItem(`tmc_handover_${docKey}`, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    const HANDOVER_RETENTION_DAYS = 5;
+    let handoverCleanupDone = false;
+
+    function getHandoverCutoffISO(days = HANDOVER_RETENTION_DAYS) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - days);
+      return localDateISO(d);
+    }
+
+    async function cleanupOldHandoverReports() {
+      if (handoverCleanupDone) return;
+      handoverCleanupDone = true;
+      const cutoff = getHandoverCutoffISO(HANDOVER_RETENTION_DAYS);
+
+      // 1) Dọn localStorage các bản cũ hơn 5 ngày
+      try {
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || !k.startsWith("tmc_handover_")) continue;
+          const m = k.match(/^tmc_handover_(\d{4}-\d{2}-\d{2})_ca[123]$/);
+          if (m && m[1] < cutoff) toRemove.push(k);
+        }
+        toRemove.forEach(k => localStorage.removeItem(k));
+      } catch (_) {}
+
+      // 2) Dọn Firestore handoverReports cũ hơn 5 ngày (chạy tối đa 1 lần/ngày/trình duyệt)
+      if (!currentUser || typeof db === "undefined" || !db) return;
+      try {
+        const today = localDateISO();
+        if (localStorage.getItem("tmc_handover_last_cleanup") === today) return;
+        const snap = await db.collection("handoverReports").where("date", "<", cutoff).get();
+        if (!snap.empty) {
+          const batch = db.batch();
+          let count = 0;
+          snap.forEach(doc => {
+            if (count < 450) { batch.delete(doc.ref); count++; }
+          });
+          if (count > 0) await batch.commit();
+        }
+        localStorage.setItem("tmc_handover_last_cleanup", today);
+      } catch (err) {
+        console.warn("Không dọn được handoverReports cũ:", err);
+      }
+    }
+
+    function ensureHandoverSubscription() {
+      cleanupOldHandoverReports();
+      const dateEl = document.getElementById("handover-date");
+      const shiftEl = document.getElementById("handover-shift");
+      const dateStr = (dateEl && dateEl.value) || localDateISO();
+      const shift = (shiftEl && shiftEl.value) || "ca1";
+      const docKey = getHandoverDocKey(dateStr, shift);
+
+      if (!handoverLoadedKeys.has(docKey)) {
+        const localData = readHandoverLocal(docKey);
+        handoverByShift[shift] = localData || createEmptyShiftState();
+        handoverLoadedKeys.add(docKey);
+      }
+
+      if (docKey === activeHandoverDocKey) return;
+      activeHandoverDocKey = docKey;
+      if (unsubscribeHandoverDoc) {
+        try { unsubscribeHandoverDoc(); } catch (_) {}
+        unsubscribeHandoverDoc = null;
+      }
+      if (!currentUser || typeof db === "undefined" || !db) return;
+
+      unsubscribeHandoverDoc = db.collection("handoverReports").doc(docKey).onSnapshot(snap => {
+        if (docKey !== activeHandoverDocKey) return;
+        if (snap.exists) {
+          const data = snap.data() || {};
+          const nextState = normalizeHandoverState(data);
+          // Avoid overwriting while user is actively typing inside a handover input
+          const ae = document.activeElement;
+          const isEditingHo = ae && (ae.classList.contains("ho-cell-input") || ae.id === "ho-antt-input");
+          handoverByShift[shift] = nextState;
+          writeHandoverLocal(docKey, nextState);
+          if (!isEditingHo && typeof renderHandover === "function") {
+            renderHandover();
+          }
+        }
+      }, err => {
+        console.warn("Không đọc được handoverReports:", err);
+      });
+    }
+
+    function scheduleSaveHandoverState(immediate) {
+      const dateEl = document.getElementById("handover-date");
+      const shiftEl = document.getElementById("handover-shift");
+      const dateStr = (dateEl && dateEl.value) || localDateISO();
+      const shift = (shiftEl && shiftEl.value) || "ca1";
+      const docKey = getHandoverDocKey(dateStr, shift);
+      const state = handoverByShift[shift] || createEmptyShiftState();
+      writeHandoverLocal(docKey, state);
+
+      const doRemoteSave = async () => {
+        if (!currentUser || typeof db === "undefined" || !db) return;
+        try {
+          await db.collection("handoverReports").doc(docKey).set({
+            ...state,
+            date: dateStr,
+            shift,
+            updatedAt: new Date().toISOString(),
+            updatedByEmail: currentUser.email || ""
+          }, { merge: true });
+        } catch (err) {
+          console.warn("Không lưu được handoverReports:", err);
+          if (!handoverPermWarned) {
+            handoverPermWarned = true;
+            showToast("Chưa đồng bộ được Báo cáo giao ca lên Firestore (hãy kiểm tra Rules cho handoverReports).");
+          }
+        }
+      };
+
+      clearTimeout(handoverSaveTimer);
+      if (immediate) doRemoteSave();
+      else handoverSaveTimer = setTimeout(doRemoteSave, 450);
+    }
 
     function getCurrentShiftState() {
       const shift = document.getElementById("handover-shift").value || "ca1";
@@ -5147,6 +5335,7 @@ ${tpl}`;
           const fld = inp.dataset.hoField;
           if (state[grp] && state[grp][idx]) {
             state[grp][idx][fld] = inp.value;
+            scheduleSaveHandoverState(false);
           }
         });
       });
@@ -5157,6 +5346,7 @@ ${tpl}`;
           const idx = Number(btn.dataset.hoIdx);
           if (state[grp]) {
             state[grp].splice(idx, 1);
+            scheduleSaveHandoverState(true);
             renderHandover();
           }
         });
@@ -5205,7 +5395,10 @@ ${tpl}`;
           autoResizeHoCell(inp);
           const idx = Number(inp.dataset.hoIdx);
           const fld = inp.dataset.hoField;
-          if (state.vms && state.vms[idx]) state.vms[idx][fld] = inp.value;
+          if (state.vms && state.vms[idx]) {
+            state.vms[idx][fld] = inp.value;
+            scheduleSaveHandoverState(false);
+          }
         });
       });
       tbody.querySelectorAll("[data-ho-del]").forEach(btn => {
@@ -5213,6 +5406,7 @@ ${tpl}`;
           const idx = Number(btn.dataset.hoIdx);
           if (state.vms) {
             state.vms.splice(idx, 1);
+            scheduleSaveHandoverState(true);
             renderHandover();
           }
         });
@@ -5263,6 +5457,7 @@ ${tpl}`;
         inp.addEventListener("input", () => {
           autoResizeHoCell(inp);
           state.backupStatus[inp.dataset.hoBackup] = inp.value;
+          scheduleSaveHandoverState(false);
         });
       });
       tbody.querySelectorAll("[data-ho-group]").forEach(inp => {
@@ -5274,6 +5469,7 @@ ${tpl}`;
           const fld = inp.dataset.hoField;
           if (state[grp] && state[grp][idx]) {
             state[grp][idx][fld] = inp.value;
+            scheduleSaveHandoverState(false);
           }
         });
       });
@@ -5283,6 +5479,7 @@ ${tpl}`;
           const idx = Number(btn.dataset.hoIdx);
           if (state[grp]) {
             state[grp].splice(idx, 1);
+            scheduleSaveHandoverState(true);
             renderHandover();
           }
         });
@@ -5409,7 +5606,7 @@ ${tpl}`;
       let r = 7;
 
       // Section I
-      ws.getCell(r, 1).value = "I) Tổng số thiết bị đang mất kết nối Trong ca:";
+      ws.getCell(r, 1).value = "I) Tổng số thiết bị đang mất kết nối trong ca:";
       ws.mergeCells(r, 1, r, 7);
       styleRow(r, { bold: true, height: 20 });
       r++;
@@ -5598,6 +5795,7 @@ ${tpl}`;
     }
 
     function renderHandover() {
+      ensureHandoverSubscription();
       const dateInput = document.getElementById("handover-date");
       if (!dateInput.value) dateInput.value = localDateISO();
       const date = dateInput.value;
@@ -7451,15 +7649,19 @@ ${tpl}`;
     });
     document.getElementById("ho-antt-input").addEventListener("input", e => {
       getCurrentShiftState().antt = e.target.value;
+      scheduleSaveHandoverState(false);
     });
     document.getElementById("ho-sign-logger").addEventListener("change", e => {
       getCurrentShiftState().logger = e.target.value;
+      scheduleSaveHandoverState(true);
     });
     document.getElementById("ho-sign-from").addEventListener("change", e => {
       getCurrentShiftState().fromLeader = e.target.value;
+      scheduleSaveHandoverState(true);
     });
     document.getElementById("ho-sign-to").addEventListener("change", e => {
       getCurrentShiftState().toLeader = e.target.value;
+      scheduleSaveHandoverState(true);
     });
     document.querySelectorAll("[data-ho-add]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -7469,6 +7671,7 @@ ${tpl}`;
         else if (key === "vms") state.vms.push({ name:"", start:"", end:"", content:"" });
         else if (key === "shiftIncidents") state.shiftManual.push({ type:"", location:"", time:"", status:"", backup:"", unit:"" });
         else if (key === "pendingIncidents") state.pendingManual.push({ type:"", location:"", time:"", status:"", backup:"", unit:"" });
+        scheduleSaveHandoverState(true);
         renderHandover();
       });
     });
@@ -7672,6 +7875,7 @@ ${tpl}`;
           d && (d.name || d.location || d.status || d.time || d.fix || d.note)
         );
         state.devices = [...existingNonEmpty, ...extracted];
+        scheduleSaveHandoverState(true);
         renderHandover();
         setStatus(`Đã chuyển hóa xong ${extracted.length} dòng từ ảnh. Bạn kiểm tra nhanh và chỉnh lại chữ nếu có sai sót OCR.`);
         showToast(`Đã điền ${extracted.length} dòng thiết bị từ ảnh.`);
