@@ -830,12 +830,33 @@
     .incident-title { font-size:14px; font-weight:700; }
     .incident-id { margin-top:4px; color:#98a1af; font-size:10px; }
     .incident-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .incident-details { margin-top:12px; border-top:1px solid #eff1f5; }
+    .incident-details { margin-top:12px; padding-top:10px; border-top:1px solid var(--line, #e5e7eb); }
     .incident-details > summary {
-      padding:10px 2px 2px; color:var(--blue); cursor:pointer;
-      font-size:11px; font-weight:650; list-style-position:inside;
+      display:inline-flex; align-items:center; gap:7px;
+      padding:7px 14px; border-radius:9px;
+      border:1.5px solid var(--blue, #4776e6);
+      background:rgba(71, 118, 230, 0.09);
+      color:var(--blue, #4776e6); cursor:pointer;
+      font-size:12.5px; font-weight:700; list-style:none;
+      transition:background .15s ease, transform .12s ease, box-shadow .15s ease;
     }
-    .incident-details[open] > summary { margin-bottom:5px; }
+    .incident-details > summary::-webkit-details-marker { display:none; }
+    .incident-details > summary::before {
+      content:"▸"; display:inline-block; font-size:12px; line-height:1;
+      transition:transform .16s ease;
+    }
+    .incident-details[open] > summary::before { transform:rotate(90deg); }
+    .incident-details > summary:hover {
+      background:rgba(71, 118, 230, 0.16);
+      box-shadow:0 3px 10px rgba(71, 118, 230, 0.18);
+    }
+    .incident-details[open] > summary { margin-bottom:10px; }
+    .incident-top-actions-active { display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .incident-card:has(details.incident-details[open]) .incident-top-actions-active { display:none; }
+    .incident-open-actions-active {
+      display:flex; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap;
+      margin-top:14px; padding-top:10px; border-top:1px dashed var(--line, #e5e7eb);
+    }
     .incident-card:hover { border-color:rgba(71,118,230,.32); box-shadow:0 12px 28px rgba(15,23,42,.08); }
     .incident-fields { display:grid; grid-template-columns:repeat(4,minmax(120px,1fr)); gap:14px 16px; padding:12px 0 14px; }
     .incident-split {
@@ -1446,7 +1467,8 @@
       min-height:18px;
     }
     .ho-cell-input:focus { background:#f3f7ff; }
-    .ho-del-row { border:0; background:transparent; color:#b42323; font-size:14px; font-weight:700; padding:0 4px; }
+    .ho-del-row { width:26px; height:26px; border:0; border-radius:6px; background:transparent; color:#b42323; font-size:16px; font-weight:700; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; transition:background .15s ease; }
+    .ho-del-row:hover { background:rgba(220,38,38,.14); color:#dc2626; }
     .ho-antt { display:flex; align-items:center; gap:8px; margin:14px 0 10px; font-size:13px; }
     .ho-antt input { flex:1; border:0; border-bottom:1px dotted #666; outline:none; font:inherit; padding:2px 4px; }
     .ho-confirm-line { font-style:italic; font-size:13px; margin:10px 0 8px; }
@@ -3841,14 +3863,16 @@ const editingDeviceIds = new Set();
                 Xóa sự cố
               </button>` : ""}
             ` : `
-              <button class="button button-success button-small" type="button"
-                data-finish-id="${escapeHTML(item.id)}">
-                ✓ Kết thúc sự cố
-              </button>
-              <button class="button button-danger button-small" type="button"
-                data-cancel-id="${escapeHTML(item.id)}">
-                Hủy sự cố
-              </button>
+              <div class="incident-top-actions-active">
+                <button class="button button-success button-small" type="button"
+                  data-finish-id="${escapeHTML(item.id)}">
+                  ✓ Kết thúc sự cố
+                </button>
+                <button class="button button-danger button-small" type="button"
+                  data-cancel-id="${escapeHTML(item.id)}">
+                  Hủy sự cố
+                </button>
+              </div>
             `}
           </div>
         </div>
@@ -3913,12 +3937,24 @@ const editingDeviceIds = new Set();
 
           <div class="incident-photos-row">
             <div class="detail"><label>Ảnh sự cố</label><div class="image-preview">${photoHTML}</div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${completed && imgs.length ? `<button class="button button-primary button-small" type="button" data-save-incident-photos="${escapeHTML(item.id)}">Lưu ảnh về máy (${imgs.length})</button>` : ""}${(!isReadOnly && imgs.length > 0) ? `<button class="button button-secondary button-small" type="button" data-del-all-incident-photos="${escapeHTML(item.id)}">Xóa tất cả ảnh</button>` : ""}</div></div>
-            ${isReadOnly ? "" : `<div class="detail">
-              <label>Thêm ảnh sự cố</label>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <input type="file" accept="image/*" multiple data-photo-id="${escapeHTML(item.id)}" style="flex:1;min-width:190px">
-                <button class="button button-primary button-small" type="button" data-paste-photo-id="${escapeHTML(item.id)}">Paste ảnh</button>
+            ${isReadOnly ? "" : `<div class="detail" style="display:flex;flex-direction:column;justify-content:space-between">
+              <div>
+                <label>Thêm ảnh sự cố</label>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <input type="file" accept="image/*" multiple data-photo-id="${escapeHTML(item.id)}" style="flex:1;min-width:190px">
+                  <button class="button button-primary button-small" type="button" data-paste-photo-id="${escapeHTML(item.id)}">Paste ảnh</button>
+                </div>
               </div>
+              ${!completed ? `<div class="incident-open-actions-active">
+                <button class="button button-success button-small" type="button"
+                  data-finish-id="${escapeHTML(item.id)}">
+                  ✓ Kết thúc sự cố
+                </button>
+                <button class="button button-danger button-small" type="button"
+                  data-cancel-id="${escapeHTML(item.id)}">
+                  Hủy sự cố
+                </button>
+              </div>` : ""}
             </div>`}
           </div>
 
@@ -5086,7 +5122,7 @@ ${tpl}`;
     function normalizeHandoverState(raw) {
       const base = createEmptyShiftState();
       if (!raw || typeof raw !== "object") return base;
-      base.devices = Array.isArray(raw.devices) && raw.devices.length ? raw.devices.map(r => ({
+      base.devices = Array.isArray(raw.devices) ? raw.devices.map(r => ({
         name: String((r && r.name) || ""),
         location: String((r && r.location) || ""),
         status: String((r && r.status) || ""),
@@ -5336,22 +5372,26 @@ ${tpl}`;
         autoResizeHoCell(inp);
         inp.addEventListener("input", () => {
           autoResizeHoCell(inp);
+          const curState = getCurrentShiftState();
           const grp = inp.dataset.hoGroup;
           const idx = Number(inp.dataset.hoIdx);
           const fld = inp.dataset.hoField;
-          if (state[grp] && state[grp][idx]) {
-            state[grp][idx][fld] = inp.value;
+          if (curState[grp] && curState[grp][idx]) {
+            curState[grp][idx][fld] = inp.value;
             scheduleSaveHandoverState(false);
           }
         });
       });
 
       tbody.querySelectorAll("[data-ho-del]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const curState = getCurrentShiftState();
           const grp = btn.dataset.hoDel;
           const idx = Number(btn.dataset.hoIdx);
-          if (state[grp]) {
-            state[grp].splice(idx, 1);
+          if (curState[grp] && idx >= 0 && idx < curState[grp].length) {
+            curState[grp].splice(idx, 1);
             scheduleSaveHandoverState(true);
             renderHandover();
           }
@@ -5401,17 +5441,21 @@ ${tpl}`;
           autoResizeHoCell(inp);
           const idx = Number(inp.dataset.hoIdx);
           const fld = inp.dataset.hoField;
-          if (state.vms && state.vms[idx]) {
-            state.vms[idx][fld] = inp.value;
+          const curState = getCurrentShiftState();
+          if (curState.vms && curState.vms[idx]) {
+            curState.vms[idx][fld] = inp.value;
             scheduleSaveHandoverState(false);
           }
         });
       });
       tbody.querySelectorAll("[data-ho-del]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const curState = getCurrentShiftState();
           const idx = Number(btn.dataset.hoIdx);
-          if (state.vms) {
-            state.vms.splice(idx, 1);
+          if (curState.vms && idx >= 0 && idx < curState.vms.length) {
+            curState.vms.splice(idx, 1);
             scheduleSaveHandoverState(true);
             renderHandover();
           }
@@ -5462,7 +5506,7 @@ ${tpl}`;
         autoResizeHoCell(inp);
         inp.addEventListener("input", () => {
           autoResizeHoCell(inp);
-          state.backupStatus[inp.dataset.hoBackup] = inp.value;
+          getCurrentShiftState().backupStatus[inp.dataset.hoBackup] = inp.value;
           scheduleSaveHandoverState(false);
         });
       });
@@ -5473,18 +5517,22 @@ ${tpl}`;
           const grp = inp.dataset.hoGroup;
           const idx = Number(inp.dataset.hoIdx);
           const fld = inp.dataset.hoField;
-          if (state[grp] && state[grp][idx]) {
-            state[grp][idx][fld] = inp.value;
+          const curState = getCurrentShiftState();
+          if (curState[grp] && curState[grp][idx]) {
+            curState[grp][idx][fld] = inp.value;
             scheduleSaveHandoverState(false);
           }
         });
       });
       tbody.querySelectorAll("[data-ho-del]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const curState = getCurrentShiftState();
           const grp = btn.dataset.hoDel;
           const idx = Number(btn.dataset.hoIdx);
-          if (state[grp]) {
-            state[grp].splice(idx, 1);
+          if (curState[grp] && idx >= 0 && idx < curState[grp].length) {
+            curState[grp].splice(idx, 1);
             scheduleSaveHandoverState(true);
             renderHandover();
           }
