@@ -11129,35 +11129,66 @@ ${tpl}`;
           const ringOk = offCnt === 0 && onCnt === n;
           const ringStroke = offCnt > 0 ? "#dc2626" : (ringOk ? "#16a34a" : "#94a3b8");
 
+          // Draw smooth curved arc links instead of straight lines
+          const buildCurvedArcPath = (a, b, idxOffset) => {
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const mx = (a.x + b.x) / 2;
+            const my = (a.y + b.y) / 2;
+            let vx = mx - cx;
+            let vy = my - cy;
+            const vlen = Math.hypot(vx, vy);
+            let qx, qy;
+            if (vlen < 22) {
+              // Chord goes through the center (e.g. opposite Switches): curve cleanly perpendicular
+              const px = -dy / dist;
+              const py = dx / dist;
+              const sign = (idxOffset % 2 === 0) ? 1 : -1;
+              const bow = Math.min(115, dist * 0.28);
+              qx = mx + px * bow * sign;
+              qy = my + py * bow * sign;
+            } else {
+              // Adjacent or chord away from center: curve smoothly outward along ring
+              vx /= vlen;
+              vy /= vlen;
+              const bow = Math.min(82, Math.max(36, dist * 0.24));
+              qx = mx + vx * bow;
+              qy = my + vy * bow;
+            }
+            return `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+          };
+
           let linksSvg = "";
           if (useManualLinks) {
-            // Soft outer guide ellipse
-            linksSvg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1.2" stroke-dasharray="4 6"/>`;
-            manualPairs.forEach(([idA, idB]) => {
+            linksSvg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1.2" stroke-dasharray="4 6"/>`;
+            manualPairs.forEach(([idA, idB], idx) => {
               const a = nodeById.get(idA);
               const b = nodeById.get(idB);
               if (!a || !b) return;
               const broken = a.st === "offline" || b.st === "offline";
               const bothOn = a.st === "online" && b.st === "online";
-              const strokeCol = broken ? "#dc2626" : (bothOn ? "#16a34a" : "#94a3b8");
-              const dash = bothOn ? "" : ' stroke-dasharray="8 6"';
-              linksSvg += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="${broken ? 3.4 : 3.2}" stroke-linecap="round" stroke-opacity="${broken ? 0.94 : 0.85}"${dash}/>`;
+              const strokeCol = broken ? "#ef4444" : (bothOn ? "#22c55e" : "#94a3b8");
+              const dash = bothOn ? "" : ' stroke-dasharray="9 6"';
+              const dPath = buildCurvedArcPath(a, b, idx);
+              linksSvg += `<path d="${dPath}" fill="none" stroke="${strokeCol}" stroke-width="${broken ? 3.5 : 3.2}" stroke-linecap="round" stroke-opacity="${broken ? 0.94 : 0.88}"${dash}/>`;
             });
           } else if (n === 1) {
             const st0 = nodes[0].st;
-            const c0 = st0 === "online" ? "#16a34a" : (st0 === "offline" ? "#dc2626" : "#94a3b8");
-            const dash0 = st0 === "online" ? "" : ' stroke-dasharray="8 6"';
-            linksSvg = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${c0}" stroke-width="3.5" stroke-opacity="0.72"${dash0}/>`;
+            const c0 = st0 === "online" ? "#22c55e" : (st0 === "offline" ? "#ef4444" : "#94a3b8");
+            const dash0 = st0 === "online" ? "" : ' stroke-dasharray="9 6"';
+            linksSvg = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${c0}" stroke-width="3.5" stroke-opacity="0.78"${dash0}/>`;
           } else {
-            linksSvg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="1.4" stroke-dasharray="4 5"/>`;
+            linksSvg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1.2" stroke-dasharray="4 6"/>`;
             for (let i = 0; i < n; i++) {
               const a = nodes[i];
               const b = nodes[(i + 1) % n];
               const broken = a.st === "offline" || b.st === "offline";
               const bothOn = a.st === "online" && b.st === "online";
-              const strokeCol = broken ? "#dc2626" : (bothOn ? "#16a34a" : "#94a3b8");
-              const dash = bothOn ? "" : ' stroke-dasharray="8 6"';
-              linksSvg += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="${broken ? 3.2 : 3}" stroke-linecap="round" stroke-opacity="${broken ? 0.92 : 0.78}"${dash}/>`;
+              const strokeCol = broken ? "#ef4444" : (bothOn ? "#22c55e" : "#94a3b8");
+              const dash = bothOn ? "" : ' stroke-dasharray="9 6"';
+              const dPath = buildCurvedArcPath(a, b, i);
+              linksSvg += `<path d="${dPath}" fill="none" stroke="${strokeCol}" stroke-width="${broken ? 3.5 : 3.2}" stroke-linecap="round" stroke-opacity="${broken ? 0.94 : 0.85}"${dash}/>`;
             }
           }
 
@@ -11211,18 +11242,13 @@ ${tpl}`;
             </g>`;
           }).join("");
 
-          const centerStatus = offCnt > 0
-            ? `${offCnt} Switch DOWN`
-            : (ringOk ? "Vòng Ring ổn định" : `${onCnt}/${n} Online`);
+          const ringSub = document.getElementById("rd-ring-subtitle");
+          if (ringSub) {
+            ringSub.textContent = `${onCnt}/${n} Switch Online · ${offCnt > 0 ? `Cảnh báo: ${offCnt} Switch DOWN` : (ringOk ? "Vòng Ring ổn định" : "Đang cập nhật")} · Bấm vào Switch để xem chi tiết bên dưới.`;
+          }
 
           ringCanvas.innerHTML = `<svg class="rd-ring-svg" viewBox="0 0 ${vbW} ${vbH}" role="img" aria-label="Sơ đồ vòng Ring Switch">
             ${linksSvg}
-            <g>
-              <circle cx="${cx}" cy="${cy}" r="54" fill="#0b1824" stroke="${ringStroke}" stroke-width="2" stroke-opacity="0.78"/>
-              <text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="11" font-weight="800" fill="#e2e8f0" letter-spacing="0.6">RING SWITCH</text>
-              <text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${offCnt > 0 ? '#ff6b7a' : (ringOk ? '#4ade80' : '#cbd5e1')}">${onCnt}/${n} Online</text>
-              <text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="9.6" fill="#94a3b8">${escapeHTML(centerStatus)}</text>
-            </g>
             ${nodesSvg}
           </svg>`;
 
