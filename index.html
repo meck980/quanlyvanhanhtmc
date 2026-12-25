@@ -1009,6 +1009,18 @@
     .image-field { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
     .image-field img { max-width:160px; max-height:110px; object-fit:cover; border:1px solid var(--line); border-radius:7px; }
 
+    .note-tpl-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+    .note-tpl-chip {
+      border:1px solid var(--line); background:var(--surface-alt); color:var(--ink);
+      border-radius:999px; padding:4px 10px; font-size:11.5px; line-height:1.3;
+      cursor:pointer; max-width:100%; text-align:left;
+      transition:border-color .15s ease, background .15s ease, color .15s ease;
+    }
+    .note-tpl-chip:hover {
+      border-color:var(--accent, #f97316);
+      background:rgba(249,115,22,.14);
+      color:var(--ink);
+    }
     .settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
     .settings-card { padding:17px; }
     .settings-card h2 { margin-bottom:5px; font-size:14px; }
@@ -2747,6 +2759,7 @@
       deviceUnits:[],
       maintenanceUnits:[],
       inspectionUnits:[],
+      noteTemplates:[],
       sheetWebhookUrl:"",
       mainIncidentSheetUrl:"",
       routeIssueSheetUrl:"",
@@ -3191,7 +3204,8 @@ const editingDeviceIds = new Set();
         ["deviceHandlers","Đơn vị xử lý (khắc phục) thiết bị","Danh sách đơn vị xử lý (khắc phục) để chọn trong phần Thiết bị."],
         ["deviceUnits","Đơn vị phối hợp thiết bị","Danh sách đơn vị phối hợp dùng riêng cho phần Thiết bị."],
         ["maintenanceUnits","Đơn vị duy tu & bảo dưỡng","Danh sách đơn vị thực hiện trong mục Duy Tu & Bảo Dưỡng."],
-        ["inspectionUnits","Đơn vị kiểm tra (Duy tu)","Danh sách đơn vị kiểm tra trong mục Duy Tu & Bảo Dưỡng."]
+        ["inspectionUnits","Đơn vị kiểm tra (Duy tu)","Danh sách đơn vị kiểm tra trong mục Duy Tu & Bảo Dưỡng."],
+        ["noteTemplates","Gợi ý ghi chú sự cố","Các văn bản mẫu để bấm chọn nhanh tại ô Ghi chú trên trang sự cố."]
       ];
       const root = document.getElementById("settings-grid");
 
@@ -3199,7 +3213,7 @@ const editingDeviceIds = new Set();
         <section class="settings-card">
           <h2>${title}</h2><p>${description}</p>
           <form class="setting-add" data-setting-form="${key}">
-            <input name="value" maxlength="80" required placeholder="Nhập ${title.toLocaleLowerCase("vi")}">
+            <input name="value" maxlength="${key === "noteTemplates" ? 200 : 80}" required placeholder="Nhập ${title.toLocaleLowerCase("vi")}">
             <button class="button button-primary button-small" type="submit">Thêm</button>
           </form>
           <div class="setting-list">
@@ -3912,6 +3926,9 @@ const editingDeviceIds = new Set();
             <div class="detail">
               <label>Ghi chú</label>
               <textarea class="note-input" data-note-id="${escapeHTML(item.id)}" placeholder="${isReadOnly ? "Không có ghi chú" : "Nhập ghi chú..."}"${isReadOnly ? " disabled" : ""}>${escapeHTML(item.note || "")}</textarea>
+              ${(!isReadOnly && Array.isArray(settings.noteTemplates) && settings.noteTemplates.length) ? `<div class="note-tpl-chips" aria-label="Gợi ý văn bản mẫu ghi chú">
+                ${settings.noteTemplates.map(tpl => `<button type="button" class="note-tpl-chip" data-note-tpl-id="${escapeHTML(item.id)}" data-note-tpl-text="${escapeHTML(tpl)}" title="Bấm để chèn vào ghi chú">+ ${escapeHTML(tpl)}</button>`).join("")}
+              </div>` : ""}
             </div>
             <div class="detail"><label>TG tiếp cận (Phút)</label><div class="detail-value">${calcDiffMinutes(item.detectedTime, item.accessTime)}</div></div>
             <div class="detail"><label>TG xử lý (phút)</label><div class="detail-value">${calcDiffMinutes(item.detectedTime, item.endTime)}</div></div>
@@ -4110,6 +4127,31 @@ async function cancelIncident(record, button = null) {
           } catch (error) {
             console.error(error);
             showConnectionError("Không lưu được ghi chú. Kiểm tra kết nối và Firestore Rules.");
+          }
+        });
+      });
+
+      container.querySelectorAll("[data-note-tpl-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.noteTplId;
+          const tpl = String(btn.dataset.noteTplText || "").trim();
+          if (!tpl) return;
+          const ta = container.querySelector(`[data-note-id="${CSS.escape(id)}"]`);
+          if (!ta || ta.disabled) return;
+          const cur = ta.value.trim();
+          if (!cur) {
+            ta.value = tpl;
+          } else if (!cur.includes(tpl)) {
+            ta.value = `${cur}
+${tpl}`;
+          } else {
+            showToast("Gợi ý này đã có trong ghi chú.");
+            return;
+          }
+          ta.focus();
+          const targetRec = incidents.find(x => x.id === id);
+          if (targetRec && targetRec.status !== "done") {
+            ta.dispatchEvent(new Event("change", { bubbles: true }));
           }
         });
       });
@@ -5859,6 +5901,9 @@ async function cancelIncident(record, button = null) {
       };
     }
 
+    let deviceLogsVisibleLimit = 25;
+    let tbSearchDebounceTimer = null;
+
     function renderDeviceLogs() {
       const q = document.getElementById("tb-search").value.trim().toLocaleLowerCase("vi");
       const stFilter = document.getElementById("tb-state-filter")?.value || "all";
@@ -5876,11 +5921,14 @@ async function cancelIncident(record, button = null) {
 
       document.getElementById("tb-count").textContent = `${items.length} thiết bị`;
       const list = document.getElementById("tb-list");
-      list.innerHTML = items.map(it => {
+      const visibleItems = items.slice(0, deviceLogsVisibleLimit);
+      const remainingTb = items.length - visibleItems.length;
+      list.innerHTML = visibleItems.map(it => {
         const isDone = it.state === "done";
         const isEditingDone = isDone && editingDeviceIds.has(it.id);
         const isReadOnly = isDone && !isEditingDone;
-        const isOpen = (openDeviceIds.has(it.id) || isEditingDone) ? "open" : "";
+        const isExpanded = openDeviceIds.has(it.id) || isEditingDone;
+        const isOpen = isExpanded ? "open" : "";
         return `
         <article class="incident-card">
           <div class="incident-card-top">
@@ -5904,7 +5952,7 @@ async function cancelIncident(record, button = null) {
 
           <details class="incident-details" data-tb-details="${escapeHTML(it.id)}" ${isOpen}>
             <summary>${isEditingDone ? "Đang chỉnh sửa thiết bị (bấm Lưu thay đổi để cập nhật)" : (isReadOnly ? "Thông tin thiết bị (chỉ xem)" : "Thông tin và chỉnh sửa thiết bị")}</summary>
-            <div class="incident-fields">
+            ${isExpanded ? `<div class="incident-fields">
               <div class="detail">
                 <label>Vị trí (Tuyến)</label>
                 <select data-tb-edit="${escapeHTML(it.id)}" data-tb-key="route" ${isReadOnly ? "disabled" : ""}>
@@ -5942,17 +5990,32 @@ async function cancelIncident(record, button = null) {
                 </select>
               </div>`}
               <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="note" ${isReadOnly ? "disabled" : ""}></div>
-            </div>
+            </div>` : ""}
           </details>
         </article>`;
-      }).join("");
+      }).join("") + (remainingTb > 0
+        ? `<div style="display:flex;justify-content:center;padding:10px 0"><button class="button button-secondary" type="button" id="tb-load-more">Xem thêm (${remainingTb} thiết bị còn lại)</button></div>`
+        : "");
       document.getElementById("tb-empty").hidden = items.length > 0;
+      const tbMoreBtn = document.getElementById("tb-load-more");
+      if (tbMoreBtn) {
+        tbMoreBtn.addEventListener("click", () => {
+          deviceLogsVisibleLimit += 25;
+          renderDeviceLogs();
+        });
+      }
       bindTime24Inputs(list);
 
       list.querySelectorAll("[data-tb-details]").forEach(details => {
         details.addEventListener("toggle", () => {
-          if (details.open) openDeviceIds.add(details.dataset.tbDetails);
-          else openDeviceIds.delete(details.dataset.tbDetails);
+          const did = details.dataset.tbDetails;
+          const hadFields = !!details.querySelector(".incident-fields");
+          if (details.open) {
+            openDeviceIds.add(did);
+            if (!hadFields) renderDeviceLogs();
+          } else {
+            openDeviceIds.delete(did);
+          }
         });
       });
 
@@ -7210,7 +7273,10 @@ async function cancelIncident(record, button = null) {
         snap.forEach(doc => list.push({ id: doc.id, ...(doc.data() || {}) }));
         list.sort((a, b) => String(a.route || "").localeCompare(String(b.route || "")) || String(a.km || a.name || "").localeCompare(String(b.km || b.name || "")));
         routeDevices = list;
-        if (typeof renderRouteDevices === "function") renderRouteDevices();
+        const rdPage = document.getElementById("page-route-devices");
+        if (rdPage && rdPage.classList.contains("active") && typeof renderRouteDevices === "function") {
+          renderRouteDevices();
+        }
       }, err => {
         console.warn("Không đọc được routeDevices:", err);
       });
@@ -7301,6 +7367,7 @@ async function cancelIncident(record, button = null) {
           deviceUnits:Array.isArray(data.deviceUnits) ? data.deviceUnits : [],
           maintenanceUnits:Array.isArray(data.maintenanceUnits) ? data.maintenanceUnits : [],
           inspectionUnits:Array.isArray(data.inspectionUnits) ? data.inspectionUnits : [],
+          noteTemplates:Array.isArray(data.noteTemplates) ? data.noteTemplates : [],
           sheetWebhookUrl:typeof data.sheetWebhookUrl === "string" ? data.sheetWebhookUrl : "",
           mainIncidentSheetUrl:typeof data.mainIncidentSheetUrl === "string" ? data.mainIncidentSheetUrl : "",
           routeIssueSheetUrl:typeof data.routeIssueSheetUrl === "string" ? data.routeIssueSheetUrl : "",
@@ -7728,9 +7795,18 @@ async function cancelIncident(record, button = null) {
     });
 
     document.getElementById("bb-search").addEventListener("input", renderSignLogs);
-    document.getElementById("tb-search").addEventListener("input", renderDeviceLogs);
+    document.getElementById("tb-search").addEventListener("input", () => {
+      clearTimeout(tbSearchDebounceTimer);
+      tbSearchDebounceTimer = setTimeout(() => {
+        deviceLogsVisibleLimit = 25;
+        renderDeviceLogs();
+      }, 180);
+    });
     document.getElementById("bb-state-filter")?.addEventListener("change", renderSignLogs);
-    document.getElementById("tb-state-filter")?.addEventListener("change", renderDeviceLogs);
+    document.getElementById("tb-state-filter")?.addEventListener("change", () => {
+      deviceLogsVisibleLimit = 25;
+      renderDeviceLogs();
+    });
 
     document.getElementById("bienbao-form").addEventListener("submit", async event => {
       event.preventDefault();
@@ -10457,20 +10533,31 @@ async function cancelIncident(record, button = null) {
       return `${hh}:${mm}:${ss} · ${dd}/${mo}/${d.getFullYear()}`;
     }
 
+    let rdVisibleLimit = 40;
+    let rdSearchDebounceTimer = null;
+
     function renderRouteDevices() {
       const routeSel = document.getElementById("rd-route");
       const filterRouteSel = document.getElementById("rd-filter-route");
       const routes = (settings && Array.isArray(settings.routes)) ? settings.routes : [];
       if (routeSel) {
-        const prev = routeSel.value;
-        routeSel.innerHTML = `<option value="">Chọn tuyến</option>` + routes.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join("");
-        if (prev && routes.includes(prev)) routeSel.value = prev;
+        const sig = routes.join("||");
+        if (routeSel.dataset.routesSig !== sig) {
+          const prev = routeSel.value;
+          routeSel.innerHTML = `<option value="">Chọn tuyến</option>` + routes.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join("");
+          if (prev && routes.includes(prev)) routeSel.value = prev;
+          routeSel.dataset.routesSig = sig;
+        }
       }
       if (filterRouteSel) {
-        const prev = filterRouteSel.value || "all";
         const allRoutes = Array.from(new Set([...routes, ...routeDevices.map(d => d.route).filter(Boolean)]));
-        filterRouteSel.innerHTML = `<option value="all">Tất cả tuyến</option>` + allRoutes.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join("");
-        filterRouteSel.value = allRoutes.includes(prev) ? prev : "all";
+        const sigAll = allRoutes.join("||");
+        if (filterRouteSel.dataset.routesSig !== sigAll) {
+          const prev = filterRouteSel.value || "all";
+          filterRouteSel.innerHTML = `<option value="all">Tất cả tuyến</option>` + allRoutes.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join("");
+          filterRouteSel.value = allRoutes.includes(prev) ? prev : "all";
+          filterRouteSel.dataset.routesSig = sigAll;
+        }
       }
 
       const getDeviceTab = (dev) => {
@@ -10532,7 +10619,9 @@ async function cancelIncident(record, button = null) {
       if (countEl) countEl.textContent = `${filtered.length} thiết bị`;
       if (!listEl) return;
 
-      listEl.innerHTML = filtered.map(d => {
+      const visibleRd = filtered.slice(0, rdVisibleLimit);
+      const remainingRd = filtered.length - visibleRd.length;
+      listEl.innerHTML = visibleRd.map(d => {
         const isChecking = rdCheckingIds.has(d.id);
         const st = isChecking ? "checking" : (d.connStatus === "online" ? "online" : (d.connStatus === "offline" ? "offline" : "unknown"));
         const cardCls = st === "online" ? "is-online" : (st === "offline" ? "is-offline" : "is-unknown");
@@ -10585,8 +10674,17 @@ async function cancelIncident(record, button = null) {
             </div>
           </details>` : ""}
         </article>`;
-      }).join("");
+      }).join("") + (remainingRd > 0
+        ? `<div style="display:flex;justify-content:center;padding:10px 0"><button class="button button-secondary" type="button" id="rd-load-more">Xem thêm (${remainingRd} thiết bị còn lại)</button></div>`
+        : "");
       if (emptyEl) emptyEl.hidden = filtered.length > 0;
+      const rdMoreBtn = document.getElementById("rd-load-more");
+      if (rdMoreBtn) {
+        rdMoreBtn.addEventListener("click", () => {
+          rdVisibleLimit += 40;
+          renderRouteDevices();
+        });
+      }
 
       listEl.querySelectorAll("[data-rd-check]").forEach(btn => {
         btn.addEventListener("click", () => checkSingleRouteDevice(btn.dataset.rdCheck));
@@ -10781,8 +10879,20 @@ async function cancelIncident(record, button = null) {
       });
       ["rd-search", "rd-filter-route", "rd-filter-type", "rd-filter-status"].forEach(id => {
         const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener(id === "rd-search" ? "input" : "change", renderRouteDevices);
+        if (!el) return;
+        if (id === "rd-search") {
+          el.addEventListener("input", () => {
+            clearTimeout(rdSearchDebounceTimer);
+            rdSearchDebounceTimer = setTimeout(() => {
+              rdVisibleLimit = 40;
+              renderRouteDevices();
+            }, 180);
+          });
+        } else {
+          el.addEventListener("change", () => {
+            rdVisibleLimit = 40;
+            renderRouteDevices();
+          });
         }
       });
     })();
