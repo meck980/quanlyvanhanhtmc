@@ -2542,13 +2542,10 @@
           <section class="panel" id="rd-form-panel" style="margin-bottom:14px" hidden>
             <div class="section-title" id="rd-form-title" style="margin-bottom:10px">Thêm Camera / Biển báo / Switch trên tuyến</div>
             <form id="rd-form">
-              <div class="form-grid">
-                <div class="field"><label for="rd-name">Tên thiết bị <span class="required">*</span></label><input class="field-input" id="rd-name" type="text" placeholder="Ví dụ: PTZ KM414+900" required></div>
-                <div class="field"><label for="rd-type">Loại thiết bị <span class="required">*</span></label><select class="field-select" id="rd-type" required><option value="Camera FIX">Camera FIX</option><option value="Camera PTZ">Camera PTZ</option><option value="Camera VDS">Camera VDS</option><option value="Biển báo VMS">Biển báo VMS</option><option value="Switch">Switch</option><option value="Khác">Khác</option></select></div>
-                <div class="field"><label for="rd-route">Tuyến</label><select class="field-select" id="rd-route"></select></div>
-                <div class="field"><label for="rd-km">Lý trình</label><input class="field-input" id="rd-km" type="text" placeholder="Ví dụ: KM414+900 PT"></div>
-                <div class="field full"><label for="rd-endpoint">Địa chỉ IP / URL kiểm tra kết nối</label><input class="field-input" id="rd-endpoint" type="text" placeholder="Ví dụ: http://192.168.1.50 hoặc https://camera.example.com/status"></div>
-                <div class="field full"><label for="rd-note">Ghi chú</label><input class="field-input" id="rd-note" type="text" placeholder="Vị trí lắp đặt, lưu ý kỹ thuật..."></div>
+              <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+                <div class="field"><label for="rd-km">Lý trình <span class="required">*</span></label><input class="field-input" id="rd-km" type="text" placeholder="Ví dụ: KM338+000" required></div>
+                <div class="field"><label for="rd-endpoint">IP camera / thiết bị <span class="required">*</span></label><input class="field-input" id="rd-endpoint" type="text" placeholder="Ví dụ: 172.16.18.11" required></div>
+                <div class="field"><label for="rd-type">Loại cam / thiết bị <span class="required">*</span></label><select class="field-select" id="rd-type" required><option value="Camera FIX">Camera FIX</option><option value="Camera PTZ">Camera PTZ</option><option value="Camera VDS">Camera VDS</option><option value="Biển báo VMS">Biển báo VMS</option><option value="Switch">Switch</option><option value="Khác">Khác</option></select></div>
               </div>
               <div class="form-actions">
                 <button class="button button-secondary" type="button" id="rd-cancel-btn">Đóng</button>
@@ -11060,8 +11057,8 @@ ${tpl}`;
               typeSel.value = activeRdTab === "switch" ? "Switch" : (activeRdTab === "sign" ? "Biển báo VMS" : "Camera FIX");
             }
             renderRouteDevices();
-            const nameEl = document.getElementById("rd-name");
-            if (nameEl) nameEl.focus();
+            const kmEl = document.getElementById("rd-km");
+            if (kmEl) kmEl.focus();
           }
         });
       }
@@ -11072,15 +11069,20 @@ ${tpl}`;
         form.addEventListener("submit", async (e) => {
           e.preventDefault();
           if (!currentUser) return;
-          const name = String(document.getElementById("rd-name").value || "").trim();
-          if (!name) return;
+          const km = String((document.getElementById("rd-km") || {}).value || "").trim();
+          const endpoint = String((document.getElementById("rd-endpoint") || {}).value || "").trim();
+          const type = String((document.getElementById("rd-type") || {}).value || "Camera FIX");
+          if (!km || !endpoint) {
+            showToast("Vui lòng nhập đầy đủ Lý trình và IP camera.");
+            return;
+          }
           const payload = {
-            name,
-            type: String(document.getElementById("rd-type").value || "Camera FIX"),
-            route: String(document.getElementById("rd-route").value || ""),
-            km: String(document.getElementById("rd-km").value || "").trim(),
-            endpoint: String(document.getElementById("rd-endpoint").value || "").trim(),
-            note: String(document.getElementById("rd-note").value || "").trim(),
+            name: km,
+            type,
+            route: "",
+            km,
+            endpoint,
+            note: "",
             connStatus: "unknown",
             latencyMs: null,
             lastCheckedAt: "",
