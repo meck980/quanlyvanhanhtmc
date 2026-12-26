@@ -2948,6 +2948,12 @@
     const SESSION_AUTH_KEY = "tmc_auth_session_active";
     auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
     const db = firebase.firestore();
+    try {
+      db.settings({
+        experimentalAutoDetectLongPolling: true,
+        useFetchStreams: false
+      });
+    } catch (_) {}
     const functions = firebase.app().functions("us-central1");
     const cancelIncidentCallable = functions.httpsCallable("cancelIncident");
     const incidentsCollection = db.collection("incidents");
@@ -3399,9 +3405,14 @@ const editingDeviceIds = new Set();
       });
     }
 
-    async function persistSettings() {
+    async function persistSettings(partialPatch = null) {
       if (!currentUser) throw new Error("Bạn cần đăng nhập trước.");
-      await settingsDocument.set(settings);
+      const payload = partialPatch && typeof partialPatch === "object" ? partialPatch : settings;
+      const timeoutMs = 15000;
+      await Promise.race([
+        settingsDocument.set(payload, { merge: true }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Quá thời gian kết nối Firestore (15s). Kiểm tra mạng hoặc tải lại trang (Ctrl + F5).")), timeoutMs))
+      ]);
     }
 
     function renderSettings() {
@@ -3459,7 +3470,7 @@ const editingDeviceIds = new Set();
           settings[key] = [...values, value];
 
           try {
-            await persistSettings();
+            await persistSettings({ [settingKey]: url });
             renderSettings();
             refreshFormOptions();
             renderActive();
@@ -3478,8 +3489,8 @@ const editingDeviceIds = new Set();
         <section class="settings-card" style="grid-column:1/-1">
           <h2>Đồng bộ Google Sheets (Drive)</h2>
           <p>Dán URL Web App của Google Apps Script để tự động đẩy dữ liệu vào file Google Sheets khi bấm Kết thúc sự cố.</p>
-          <form class="setting-add" id="sheet-webhook-form">
-            <input id="sheet-webhook-input" type="url" value="${escapeHTML(settings.sheetWebhookUrl || "")}"
+          <form class="setting-add" id="sheet-webhook-form" novalidate>
+            <input id="sheet-webhook-input" type="text" inputmode="url" value="${escapeHTML(settings.sheetWebhookUrl || "")}"
               placeholder="https://script.google.com/macros/s/.../exec">
             <button class="button button-secondary button-small" type="button" id="sheet-test-button">Kiểm tra</button>
             <button class="button button-primary button-small" type="submit">Lưu URL</button>
@@ -3637,65 +3648,66 @@ const editingDeviceIds = new Set();
         }
       });
 
-      document.getElementById("mt-sheet-form").addEventListener("submit", async event => {
-        event.preventDefault();
-        const url = document.getElementById("mt-sheet-input").value.trim();
-        const previous = settings.maintenanceSheetUrl || "";
-        settings.maintenanceSheetUrl = url;
-        try {
-          await persistSettings();
-          showToast(url ? "Đã lưu đường dẫn Google Sheet Bc hiện trường (Duy tu bảo dưỡng)." : "Đã xóa đường dẫn Google Sheet Bc hiện trường.");
-        } catch (err) {
-          settings.maintenanceSheetUrl = previous;
-          console.error(err);
-          showConnectionError("Không lưu được đường dẫn file Bc hiện trường.");
-        }
-      });
+      const bindSettingsUrlForm = (formId, inputId, settingKey, okMsg, emptyMsg, errPrefix, isWebhook = false) => {
+        const formEl = document.getElementById(formId);
+        const inpEl = document.getElementById(inputId);
+        if (!formEl || !inpEl) return;
+        formEl.addEventListener("submit", async event => {
+          event.preventDefault();
+          const btn = formEl.querySelector('button[type="submit"]');
+          const origLabel = btn ? btn.textContent : "";
+          let url = String(inpEl.value || "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+          if (isWebhook && url) {
+            if (!/^https?:\/\//i.test(url)) {
+              if (/^script\.google\.com/i.test(url)) {
+                url = "https://" + url;
+                inpEl.value = url;
+              } else {
+                showToast("URL Apps Script phải bắt đầu bằng https://script.google.com/...");
+                inpEl.focus();
+                return;
+              }
+            }
+            if (/\/dev(\?|$)/i.test(url)) {
+              showToast("Lưu ý: Bạn đang dán link /dev (chỉ để thử nghiệm). Hãy dùng link /exec trong phần Triển khai.");
+            }
+          }
+          if (btn) { btn.disabled = true; btn.textContent = "Đang lưu..."; }
+          const previous = settings[settingKey] || "";
+          settings[settingKey] = url;
+          try {
+            await persistSettings();
+            showConnectionError("");
+            showToast(url ? okMsg : emptyMsg);
+          } catch (err) {
+            settings[settingKey] = previous;
+            console.error(err);
+            const reason = (err && (err.code || err.message)) ? ` (${err.code || err.message})` : "";
+            showConnectionError(errPrefix + reason);
+            showToast(errPrefix + reason);
+          } finally {
+            if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = origLabel; }
+          }
+        });
+      };
 
-      document.getElementById("incident-log-sheet-form").addEventListener("submit", async event => {
-        event.preventDefault();
-        const url = document.getElementById("incident-log-sheet-input").value.trim();
-        const previous = settings.incidentLogSheetUrl || "";
-        settings.incidentLogSheetUrl = url;
-        try {
-          await persistSettings();
-          showToast(url ? "Đã lưu đường dẫn Google Sheet Nhật ký sự cố điện tử." : "Đã xóa đường dẫn Google Sheet Nhật ký sự cố điện tử.");
-        } catch (err) {
-          settings.incidentLogSheetUrl = previous;
-          console.error(err);
-          showConnectionError("Không lưu được đường dẫn file Nhật ký sự cố điện tử.");
-        }
-      });
-
-      document.getElementById("main-incident-sheet-form").addEventListener("submit", async event => {
-        event.preventDefault();
-        const url = document.getElementById("main-incident-sheet-input").value.trim();
-        const previous = settings.mainIncidentSheetUrl || "";
-        settings.mainIncidentSheetUrl = url;
-        try {
-          await persistSettings();
-          showToast(url ? "Đã lưu đường dẫn Google Sheet Sự cố chính." : "Đã xóa đường dẫn riêng, dùng file mặc định.");
-        } catch (err) {
-          settings.mainIncidentSheetUrl = previous;
-          console.error(err);
-          showConnectionError("Không lưu được đường dẫn file Sự cố chính.");
-        }
-      });
-
-      document.getElementById("sheet-webhook-form").addEventListener("submit", async event => {
-        event.preventDefault();
-        const url = document.getElementById("sheet-webhook-input").value.trim();
-        const previous = settings.sheetWebhookUrl || "";
-        settings.sheetWebhookUrl = url;
-        try {
-          await persistSettings();
-          showToast(url ? "Đã lưu URL đồng bộ Google Sheets." : "Đã xóa URL đồng bộ Google Sheets.");
-        } catch (error) {
-          settings.sheetWebhookUrl = previous;
-          console.error(error);
-          showConnectionError("Không thể lưu URL đồng bộ. Kiểm tra Firestore Rules.");
-        }
-      });
+      bindSettingsUrlForm("mt-sheet-form", "mt-sheet-input", "maintenanceSheetUrl",
+        "Đã lưu đường dẫn Google Sheet Bc hiện trường (Duy tu bảo dưỡng).",
+        "Đã xóa đường dẫn Google Sheet Bc hiện trường.",
+        "Không lưu được đường dẫn file Bc hiện trường.");
+      bindSettingsUrlForm("incident-log-sheet-form", "incident-log-sheet-input", "incidentLogSheetUrl",
+        "Đã lưu đường dẫn Google Sheet Nhật ký sự cố điện tử.",
+        "Đã xóa đường dẫn Google Sheet Nhật ký sự cố điện tử.",
+        "Không lưu được đường dẫn file Nhật ký sự cố điện tử.");
+      bindSettingsUrlForm("main-incident-sheet-form", "main-incident-sheet-input", "mainIncidentSheetUrl",
+        "Đã lưu đường dẫn Google Sheet Sự cố chính.",
+        "Đã xóa đường dẫn riêng, dùng file mặc định.",
+        "Không lưu được đường dẫn file Sự cố chính.");
+      bindSettingsUrlForm("sheet-webhook-form", "sheet-webhook-input", "sheetWebhookUrl",
+        "Đã lưu URL Apps Script đồng bộ Google Sheets.",
+        "Đã xóa URL đồng bộ Google Sheets.",
+        "Không thể lưu URL đồng bộ (kiểm tra đăng nhập / Firestore Rules).",
+        true);
 
       root.querySelectorAll("[data-remove-setting]").forEach(button => {
         button.addEventListener("click", async () => {
@@ -4195,7 +4207,7 @@ async function cancelIncident(record, button = null) {
     clearTimeout(Number(button.dataset.confirmTimer || 0));
     button.dataset.confirming = "";
     button.disabled = true;
-    button.textContent = "Đang hủy...";
+    button.textContent = record.status === "done" ? "Đang xóa..." : "Đang hủy...";
   }
 
   try {
@@ -4225,14 +4237,29 @@ async function cancelIncident(record, button = null) {
 
     let sheetDelMsg = "";
     if (String(settings.sheetWebhookUrl || "").trim()) {
+      const matchMeta = {
+        route: record.route || "",
+        date: formatDateVN(record.date),
+        km: formatKmWithDirection(record.km, record.direction),
+        detectedTime: record.detectedTime || ""
+      };
       const results = await Promise.allSettled([
-        deleteFromGoogleSheet("SUCO", record.id, settings.mainIncidentSheetUrl || ""),
+        deleteFromGoogleSheet("SUCO", record.id, settings.mainIncidentSheetUrl || "", matchMeta),
         settings.incidentLogSheetUrl
-          ? deleteFromGoogleSheet("INCIDENT_LOG", record.id, settings.incidentLogSheetUrl)
+          ? deleteFromGoogleSheet("INCIDENT_LOG", record.id, settings.incidentLogSheetUrl, matchMeta)
           : Promise.resolve(null)
       ]);
       const deletedCount = results.filter(r => r.status === "fulfilled" && r.value && r.value.deleted).length;
-      if (deletedCount > 0) sheetDelMsg = ` (đã xóa trên ${deletedCount} trang Google Sheets)`;
+      const failedCount = results.filter(r => r.status === "rejected").length;
+      if (deletedCount > 0 && failedCount === 0) {
+        sheetDelMsg = ` (đã xóa trên ${deletedCount} trang Google Sheets)`;
+      } else if (deletedCount > 0 && failedCount > 0) {
+        sheetDelMsg = ` (đã xóa trên ${deletedCount} trang, lỗi ${failedCount} trang Google Sheets)`;
+      } else if (failedCount > 0) {
+        sheetDelMsg = ` (chưa xóa được trên Google Sheets - kiểm tra triển khai Apps Script mới)`;
+      } else {
+        sheetDelMsg = ` (không tìm thấy dòng tương ứng trên Google Sheets)`;
+      }
     }
     showToast((record.status === "done" ? "Đã xóa sự cố" : "Đã hủy sự cố") + sheetDelMsg + ".");
   } catch (error) {
@@ -4945,10 +4972,16 @@ ${tpl}`;
       return d || t || "";
     }
 
-    async function deleteFromGoogleSheet(targetSheet, id, sheetUrl = "") {
+    async function deleteFromGoogleSheet(targetSheet, id, sheetUrl = "", matchMeta = null) {
       const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
       if (!webhookUrl || !id) return { ok: false, deleted: false };
       const payload = { action: "deleteSheetRow", targetSheet, id };
+      if (matchMeta && typeof matchMeta === "object") {
+        if (matchMeta.route) payload.route = String(matchMeta.route).trim();
+        if (matchMeta.date) payload.date = String(matchMeta.date).trim();
+        if (matchMeta.km) payload.km = String(matchMeta.km).trim();
+        if (matchMeta.detectedTime) payload.detectedTime = String(matchMeta.detectedTime).trim();
+      }
       if (sheetUrl) payload.sheetUrl = String(sheetUrl).trim();
       else if (targetSheet !== "INCIDENT_LOG" && settings.mainIncidentSheetUrl) {
         payload.sheetUrl = String(settings.mainIncidentSheetUrl).trim();
@@ -4990,6 +5023,7 @@ ${tpl}`;
         approachUnit: record.approachUnit || "",
         watcher: record.watcher || "",
         closer: record.closer || "",
+        note: record.note || "",
         status: record.status || ""
       });
       return true;
@@ -5004,11 +5038,16 @@ ${tpl}`;
         route: record.route || "",
         date: formatDateVN(record.date),
         type: record.type || "",
+        eventCategory: record.eventCategory || "",
+        occupiedPosition: record.occupiedPosition || "",
+        casualties: record.casualties || "",
+        direction: record.direction || "",
         source: record.source || "",
         km: formatKmWithDirection(record.km, record.direction),
         watcher: record.watcher || "",
         detectedTime: record.detectedTime || "",
         approachUnit: record.approachUnit || "",
+        reportedDate: formatDateVN(record.reportedDate),
         reportedTime: record.reportedTime || "",
         acceptedTime: record.acceptedTime || "",
         accessTime: record.accessTime || "",
@@ -5017,6 +5056,7 @@ ${tpl}`;
         endDate: formatDateVN(endDate),
         closer: record.closer || "",
         note: record.note || "",
+        status: record.status || "",
         photoUrl: record.photoUrl || ""
       };
 
@@ -7845,7 +7885,9 @@ ${tpl}`;
         refreshFormOptions();
         renderAll();
         if (document.getElementById("page-settings").classList.contains("active")) {
-          renderSettings();
+          const activeEl = document.activeElement;
+          const isEditingUrl = activeEl && ["sheet-webhook-input", "main-incident-sheet-input", "route-issue-sheet-input", "mt-sheet-input", "incident-log-sheet-input"].includes(activeEl.id);
+          if (!isEditingUrl) renderSettings();
         }
       }, error => {
         console.error("Firestore settings:",error);
