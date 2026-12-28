@@ -12156,9 +12156,21 @@ ${tpl}`;
     }
     function parseEtmsKmParts(kmStr) {
       const s = String(kmStr || "").replace(/\s*(?:\((?:TT|PT)\)|TT|PT)\s*$/i, "").trim();
-      const m = s.match(/(\d{2,4})(?:\s*\+\s*(\d{1,3}))?/);
-      if (!m) return { km: "", m: "0" };
-      return { km: m[1], m: m[2] ? String(Number(m[2])) : "0" };
+      const plusMatch = s.match(/(\d{2,4})\s*\+\s*(\d{1,3})/);
+      if (plusMatch) {
+        return {
+          km: plusMatch[1].slice(0, 3),
+          m: String(plusMatch[2]).padStart(3, "0").slice(0, 3)
+        };
+      }
+      const digits = s.replace(/\D+/g, "");
+      if (digits.length >= 6) {
+        return { km: digits.slice(0, 3), m: digits.slice(3, 6) };
+      }
+      if (digits.length >= 3) {
+        return { km: digits.slice(0, 3), m: digits.slice(3).padStart(3, "0").slice(0, 3) };
+      }
+      return { km: digits, m: "000" };
     }
     function buildEtmsFields(item) {
       const dateVN = typeof formatDateVN === "function" ? formatDateVN(item.date) : (item.date || "");
@@ -12171,15 +12183,9 @@ ${tpl}`;
         : (item.direction === "Phải tuyến" ? "Phải tuyến (PT)" : (item.direction || ""));
       const camMatch = String(item.source || "").match(/^(FIX|PTZ|VDS)/i);
       const sourceType = camMatch ? `Camera ${camMatch[1].toUpperCase()}` : (item.source || "");
-      const content = [
-        item.eventCategory || item.type || "",
-        item.km ? `tại ${item.km}` : "",
-        item.route ? `tuyến ${item.route}` : "",
-        item.occupiedPosition ? `(${item.occupiedPosition})` : "",
-        item.source ? `- Nguồn: ${item.source}` : "",
-        item.casualties ? `- Thiệt hại: ${item.casualties}` : "",
-        item.note ? `- Ghi chú: ${item.note}` : ""
-      ].filter(Boolean).join(" ").replace(/\s{2,}/g, " ").trim();
+      const incidentName = String(item.eventCategory || item.type || "").trim();
+      const incidentNote = String(item.note || "").trim();
+      const content = [incidentName, incidentNote].filter(Boolean).join(" - ");
       return {
         loaiSuCo: item.eventCategory || item.type || "",
         thoiGian: etmsTime,
