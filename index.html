@@ -1926,7 +1926,7 @@
         <button data-page="handover"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg></span><span class="nav-text">Báo cáo giao ca</span></button>
         <button data-page="equipment"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="nav-text">Biển Báo &amp; Thiết bị</span></button>
         <button data-page="maintenance"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="nav-text">Duy Tu &amp; Bảo Dưỡng</span></button>
-        <button data-page="route-devices"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></span><span class="nav-text">Thiết bị trên tuyến</span></button>
+        <button data-page="route-devices"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span><span class="nav-text">Nhập sự cố eITS_TMS</span></button>
       </nav>
       <nav class="nav nav-settings">
         <button data-page="settings"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="nav-text">Cài đặt</span></button>
@@ -2681,92 +2681,59 @@
         <section class="page" id="page-route-devices">
           <div class="page-heading">
             <div>
-              <h1>Thiết bị trên tuyến</h1>
-              <p class="subtitle">Quản lý và kiểm tra trạng thái kết nối các Camera (FIX / PTZ / VDS) và Biển báo VMS trên tuyến.</p>
+              <h1>Nhập sự cố eITS_TMS</h1>
+              <p class="subtitle">Mở nhanh hệ thống <strong>eITS_TMS</strong> nội bộ (<code>10.0.21.100:6868</code>) và copy thông tin sự cố từ web TMC để dán sang mục <strong>+ Thêm mới</strong>.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="button button-secondary" type="button" id="rd-check-all-btn">Kiểm tra tất cả</button>
-              <button class="button button-primary" type="button" id="rd-toggle-form-btn">＋ &nbsp; Thêm thiết bị</button>
+              <button class="button button-secondary" type="button" id="etms-toggle-config-btn">Đổi link eITS_TMS</button>
+              <button class="button button-secondary" type="button" id="etms-toggle-iframe-btn">Hiện khung nhúng</button>
+              <button class="button button-primary" type="button" id="etms-open-btn">Mở eITS_TMS ↗</button>
             </div>
           </div>
 
-          <div class="subtabs" id="rd-subtabs" style="margin-bottom:14px">
-            <button class="subtab-btn active" type="button" data-rd-tab="camera">Camera <span id="rd-tab-count-camera" style="opacity:.75">(0)</span></button>
-            <button class="subtab-btn" type="button" data-rd-tab="sign">Biển báo <span id="rd-tab-count-sign" style="opacity:.75">(0)</span></button>
-            <button class="subtab-btn" type="button" data-rd-tab="switch">Switch <span id="rd-tab-count-switch" style="opacity:.75">(0)</span></button>
-          </div>
+          <section class="panel" id="etms-config-panel" style="margin-bottom:14px" hidden>
+            <div class="section-title" style="margin-bottom:8px">Đường dẫn hệ thống eITS_TMS nội bộ</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <input class="field-input" id="etms-url-input" type="text" placeholder="http://10.0.21.100:6868/atms-event" style="flex:1;min-width:260px">
+              <button class="button button-primary button-small" type="button" id="etms-save-url-btn">Lưu link</button>
+              <button class="button button-secondary button-small" type="button" id="etms-reset-url-btn">Mặc định</button>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:6px">Link được lưu trực tiếp trên trình duyệt máy này (không tốn lượt đọc/ghi Firebase).</div>
+          </section>
 
-          <div class="stats-grid">
-            <article class="stat-card"><div class="stat-top"><span class="stat-label">Tổng thiết bị</span><span class="stat-icon">▦</span></div><div class="stat-value" id="rd-stat-total">0</div><div class="stat-note" id="rd-stat-note">Camera đã khai báo</div></article>
-            <article class="stat-card"><div class="stat-top"><span class="stat-label">Đang kết nối</span><span class="stat-icon green">✓</span></div><div class="stat-value" id="rd-stat-online">0</div><div class="stat-note">Hoạt động bình thường</div></article>
-            <article class="stat-card"><div class="stat-top"><span class="stat-label">Mất kết nối</span><span class="stat-icon red">!</span></div><div class="stat-value" id="rd-stat-offline">0</div><div class="stat-note">Cần kiểm tra / xử lý</div></article>
-            <article class="stat-card"><div class="stat-top"><span class="stat-label">Chưa kiểm tra</span><span class="stat-icon yellow">◷</span></div><div class="stat-value" id="rd-stat-unknown">0</div><div class="stat-note">Chưa có trạng thái mới</div></article>
-          </div>
-
-          <section class="panel" id="rd-form-panel" style="margin-bottom:14px" hidden>
-            <div class="section-title" id="rd-form-title" style="margin-bottom:10px">Thêm Camera / Biển báo / Switch trên tuyến</div>
-            <form id="rd-form">
-              <div class="form-grid" id="rd-form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-                <div class="field"><label for="rd-km">Lý trình <span class="required">*</span></label><input class="field-input" id="rd-km" type="text" placeholder="Ví dụ: KM338+000" required></div>
-                <div class="field"><label for="rd-endpoint">IP camera / thiết bị <span class="required">*</span></label><input class="field-input" id="rd-endpoint" type="text" placeholder="Ví dụ: 172.16.18.11" required></div>
-                <div class="field"><label for="rd-type">Loại cam / thiết bị <span class="required">*</span></label><select class="field-select" id="rd-type" required><option value="Camera FIX">Camera FIX</option><option value="Camera PTZ">Camera PTZ</option><option value="Camera VDS">Camera VDS</option><option value="Biển báo VMS">Biển báo VMS</option><option value="Switch">Switch</option><option value="Khác">Khác</option></select></div>
-                <div class="field" id="rd-route-field" hidden><label for="rd-route">Tuyến vòng Ring <span class="required">*</span></label><select class="field-select" id="rd-route"><option value="QL45-NS">QL45-NS</option><option value="NS-DC">NS-DC</option></select></div>
+          <section class="panel" id="etms-iframe-panel" style="margin-bottom:14px" hidden>
+            <div class="panel-heading" style="margin-bottom:8px">
+              <div>
+                <div class="section-title">Khung eITS_TMS nội bộ</div>
+                <div class="section-subtitle" id="etms-iframe-note">Nếu mở web qua <code>https://</code>, trình duyệt sẽ chặn nhúng trang <code>http://10.0.21.100</code> — hãy bấm <strong>Mở eITS_TMS ↗</strong> để mở tab riêng.</div>
               </div>
-              <div class="form-actions">
-                <button class="button button-secondary" type="button" id="rd-cancel-btn">Đóng</button>
-                <button class="button button-primary" type="submit" id="rd-submit-btn">Lưu thiết bị</button>
-              </div>
-            </form>
+              <button class="button button-secondary button-small" type="button" id="etms-reload-iframe-btn">Tải lại</button>
+            </div>
+            <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;height:680px">
+              <iframe id="etms-iframe" title="eITS_TMS Sự cố" style="width:100%;height:100%;border:0" referrerpolicy="no-referrer"></iframe>
+            </div>
           </section>
 
           <section class="panel" style="margin-bottom:13px">
             <div class="panel-heading" style="margin:0;gap:12px">
-              <div style="white-space:nowrap;flex-shrink:0"><div class="section-title">Danh sách thiết bị</div><div class="section-subtitle" id="rd-count">0 thiết bị</div></div>
+              <div>
+                <div class="section-title">Danh sách sự cố lấy nhanh sang eITS_TMS</div>
+                <div class="section-subtitle" id="etms-count">0 sự cố</div>
+              </div>
               <div class="toolbar">
-                <input class="search-input" id="rd-search" type="search" placeholder="Tìm tên, lý trình, IP...">
-                <select class="filter-select" id="rd-filter-route"><option value="all">Tất cả tuyến</option></select>
-                <select class="filter-select" id="rd-filter-type"><option value="all">Tất cả loại</option><option value="Camera FIX">Camera FIX</option><option value="Camera PTZ">Camera PTZ</option><option value="Camera VDS">Camera VDS</option><option value="Biển báo VMS">Biển báo VMS</option><option value="Switch">Switch</option><option value="Khác">Khác</option></select>
-                <select class="filter-select" id="rd-filter-status"><option value="all">Tất cả trạng thái</option><option value="online">Đang kết nối</option><option value="offline">Mất kết nối</option><option value="unknown">Chưa kiểm tra</option></select>
+                <input class="search-input" id="etms-search" type="search" placeholder="Tìm mã, tuyến, lý trình, loại sự cố...">
+                <select class="filter-select" id="etms-filter">
+                  <option value="open">Đang diễn ra</option>
+                  <option value="all">Tất cả gần đây (50)</option>
+                  <option value="today">Trong ngày hôm nay</option>
+                </select>
               </div>
             </div>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Trạng thái tự động cập nhật mỗi <strong>30 giây</strong> từ công cụ giám sát nội bộ (<strong>xanh</strong>: đang kết nối, <strong>đỏ</strong>: mất kết nối).</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Bấm <strong>Copy &amp; Mở eITS_TMS ↗</strong> để sao chép đầy đủ thông tin sự cố và mở ngay trang <code>eITS_TMS</code> dán vào mục <strong>+ Thêm mới</strong>.</div>
           </section>
 
-          <div class="rd-sw-route-tabs" id="rd-switch-route-tabs" hidden>
-            <span class="rd-sw-route-label">Tuyến vòng Ring:</span>
-            <button class="rd-sw-route-btn active" type="button" data-sw-route="QL45-NS">QL45-NS <span class="rd-sw-cnt" id="rd-sw-count-QL45-NS">(0)</span></button>
-            <button class="rd-sw-route-btn" type="button" data-sw-route="NS-DC">NS-DC <span class="rd-sw-cnt" id="rd-sw-count-NS-DC">(0)</span></button>
-            <button class="rd-sw-route-btn" type="button" data-sw-route="UNASSIGNED" id="rd-sw-btn-unassigned" hidden>Chưa gán tuyến <span class="rd-sw-cnt" id="rd-sw-count-UNASSIGNED">(0)</span></button>
-          </div>
-          <section class="rd-ring-panel" id="rd-ring-panel" hidden>
-            <div class="rd-ring-head">
-              <div>
-                <div class="rd-ring-title">Sơ đồ vòng Ring Switch</div>
-                <div class="section-subtitle" id="rd-ring-subtitle">Bấm vào từng nút Switch để nhảy nhanh xuống thẻ chi tiết bên dưới.</div>
-              </div>
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                <div class="rd-ring-legend">
-                  <span><i style="background:#16a34a"></i> Đang kết nối</span>
-                  <span><i style="background:#dc2626"></i> Mất kết nối</span>
-                  <span><i style="background:#94a3b8"></i> Chưa kiểm tra</span>
-                </div>
-                <button class="rd-ring-lock-btn" type="button" id="rd-ring-lock-btn" title="Mở khóa để kéo di chuyển vị trí Switch">🔒 Đã khóa vị trí</button>
-                <button class="rd-ring-reset-btn" type="button" id="rd-ring-reset-pos-btn" hidden title="Đưa các Switch về lại vòng elip mặc định">↺ Xếp lại vòng</button>
-              </div>
-            </div>
-            <div class="rd-link-bar" id="rd-link-bar">
-              <strong style="color:var(--ink);white-space:nowrap">Nối Switch:</strong>
-              <select id="rd-link-from" aria-label="Chọn Switch A"></select>
-              <span style="color:var(--muted);font-weight:700">↔</span>
-              <select id="rd-link-to" aria-label="Chọn Switch B"></select>
-              <button class="button button-primary button-small" type="button" id="rd-link-add-btn">+ Nối</button>
-              <span id="rd-link-mode-note" style="color:var(--muted);font-size:11px;margin-left:auto"></span>
-            </div>
-            <div class="rd-ring-canvas" id="rd-ring-canvas"></div>
-            <div class="rd-link-chips" id="rd-link-chips"></div>
-          </section>
-          <div class="rd-list" id="rd-list"></div>
-          <div class="empty-state" id="rd-empty" hidden>Chưa có thiết bị phù hợp. Bấm <strong>＋ Thêm thiết bị</strong> để khai báo Camera hoặc Biển báo trên tuyến.</div>
+          <div id="etms-list" style="display:grid;gap:10px"></div>
+          <div class="empty-state" id="etms-empty" hidden>Chưa có sự cố nào phù hợp bộ lọc.</div>
         </section>
 
         <section class="page" id="page-settings">
@@ -3405,14 +3372,77 @@ const editingDeviceIds = new Set();
       });
     }
 
+    function toFirestoreRestValue(val) {
+      if (val === null || val === undefined) return { nullValue: null };
+      if (typeof val === "boolean") return { booleanValue: val };
+      if (typeof val === "number") return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+      if (Array.isArray(val)) return { arrayValue: { values: val.map(toFirestoreRestValue) } };
+      if (typeof val === "object") {
+        const fields = {};
+        Object.keys(val).forEach(k => { fields[k] = toFirestoreRestValue(val[k]); });
+        return { mapValue: { fields } };
+      }
+      return { stringValue: String(val) };
+    }
+
+    async function persistSettingsViaRest(patchObj) {
+      const idToken = await currentUser.getIdToken();
+      const projectId = (firebaseConfig && firebaseConfig.projectId) || "websuco";
+      const keys = Object.keys(patchObj);
+      if (!keys.length) return;
+      const fields = {};
+      const maskParams = keys.map(k => {
+        fields[k] = toFirestoreRestValue(patchObj[k]);
+        return `updateMask.fieldPaths=${encodeURIComponent(k)}`;
+      }).join("&");
+      const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/appConfig/main?${maskParams}`;
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 12000);
+      try {
+        const resp = await fetch(url, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${idToken}`
+          },
+          body: JSON.stringify({ fields }),
+          signal: ctrl.signal
+        });
+        if (!resp.ok) {
+          let errJson = null;
+          try { errJson = await resp.json(); } catch (_) {}
+          const status = (errJson && errJson.error && errJson.error.status) || `HTTP_${resp.status}`;
+          const msg = (errJson && errJson.error && errJson.error.message) || resp.statusText;
+          if (status === "RESOURCE_EXHAUSTED" || resp.status === 429) {
+            throw new Error("Hết lượt ghi Firestore miễn phí hôm nay (RESOURCE_EXHAUSTED / 429).");
+          }
+          if (status === "PERMISSION_DENIED" || resp.status === 403) {
+            throw new Error("Tài khoản chưa có quyền ghi appConfig (PERMISSION_DENIED / 403).");
+          }
+          throw new Error(`${status}: ${msg}`);
+        }
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
     async function persistSettings(partialPatch = null) {
       if (!currentUser) throw new Error("Bạn cần đăng nhập trước.");
       const payload = partialPatch && typeof partialPatch === "object" ? partialPatch : settings;
-      const timeoutMs = 15000;
-      await Promise.race([
-        settingsDocument.set(payload, { merge: true }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("Quá thời gian kết nối Firestore (15s). Kiểm tra mạng hoặc tải lại trang (Ctrl + F5).")), timeoutMs))
-      ]);
+      try {
+        await Promise.race([
+          settingsDocument.set(payload, { merge: true }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("SDK_TIMEOUT")), 6000))
+        ]);
+        return;
+      } catch (sdkErr) {
+        // Nếu SDK bị treo (stream/quota/proxy), chuyển sang REST API để lưu ngay hoặc trả mã lỗi thật
+        if (sdkErr && sdkErr.message === "SDK_TIMEOUT") {
+          await persistSettingsViaRest(payload);
+          return;
+        }
+        throw sdkErr;
+      }
     }
 
     function renderSettings() {
@@ -7740,11 +7770,11 @@ ${tpl}`;
         handover:"Báo cáo giao ca",
         equipment:"Biển Báo & Thiết bị",
         maintenance:"Duy Tu & Bảo Dưỡng",
-        "route-devices":"Thiết bị trên tuyến",
+        "route-devices":"Nhập sự cố eITS_TMS",
         settings:"Cài đặt"
       };
       document.getElementById("breadcrumb").textContent = titles[page] || titles.dashboard;
-      if (page === "route-devices" && typeof renderRouteDevices === "function") renderRouteDevices();
+      if (page === "route-devices" && typeof renderEtmsPage === "function") renderEtmsPage();
       if (page === "settings") { renderSettings(); if (typeof loadRbacUsers === "function") loadRbacUsers(); }
       if (page === "handover") renderHandover();
       if (page === "maintenance") {
@@ -7764,19 +7794,8 @@ ${tpl}`;
     let activeRdTab = "camera";
 
     function subscribeRouteDevices() {
-      if (!currentUser || unsubscribeRouteDevices) return;
-      unsubscribeRouteDevices = db.collection("routeDevices").onSnapshot(snap => {
-        const list = [];
-        snap.forEach(doc => list.push({ id: doc.id, ...(doc.data() || {}) }));
-        list.sort((a, b) => String(a.route || "").localeCompare(String(b.route || "")) || String(a.km || a.name || "").localeCompare(String(b.km || b.name || "")));
-        routeDevices = list;
-        const rdPage = document.getElementById("page-route-devices");
-        if (rdPage && rdPage.classList.contains("active") && typeof renderRouteDevices === "function") {
-          renderRouteDevices();
-        }
-      }, err => {
-        console.warn("Không đọc được routeDevices:", err);
-      });
+      // Đã thay thế mục Thiết bị trên tuyến bằng Nhập sự cố eITS_TMS (không đọc routeDevices để tiết kiệm hạn mức Firebase)
+      return;
     }
 
     function subscribeToFirestore() {
@@ -12125,7 +12144,212 @@ ${tpl}`;
       });
     })();
 
-  </script>
+  
+    // === Nhập sự cố eITS_TMS (khớp đúng các ô form "Thêm mới sự cố" trên 10.0.21.100:6868) ===
+    const DEFAULT_ETMS_URL = "http://10.0.21.100:6868/atms-event";
+    function getEtmsUrl() {
+      try {
+        return localStorage.getItem("tmc_etms_url") || DEFAULT_ETMS_URL;
+      } catch (_) {
+        return DEFAULT_ETMS_URL;
+      }
+    }
+    function parseEtmsKmParts(kmStr) {
+      const s = String(kmStr || "").replace(/\s*(?:\((?:TT|PT)\)|TT|PT)\s*$/i, "").trim();
+      const m = s.match(/(\d{2,4})(?:\s*\+\s*(\d{1,3}))?/);
+      if (!m) return { km: "", m: "0" };
+      return { km: m[1], m: m[2] ? String(Number(m[2])) : "0" };
+    }
+    function buildEtmsFields(item) {
+      const dateVN = typeof formatDateVN === "function" ? formatDateVN(item.date) : (item.date || "");
+      const t = String(item.detectedTime || "").trim();
+      const timeFull = t ? (t.length === 5 ? `${t}:00` : t) : "00:00:00";
+      const etmsTime = dateVN ? `${dateVN} ${timeFull}` : timeFull;
+      const kmParts = parseEtmsKmParts(item.km);
+      const dirLabel = item.direction === "Trái tuyến"
+        ? "Trái tuyến (TT)"
+        : (item.direction === "Phải tuyến" ? "Phải tuyến (PT)" : (item.direction || ""));
+      const camMatch = String(item.source || "").match(/^(FIX|PTZ|VDS)/i);
+      const sourceType = camMatch ? `Camera ${camMatch[1].toUpperCase()}` : (item.source || "");
+      const content = [
+        item.eventCategory || item.type || "",
+        item.km ? `tại ${item.km}` : "",
+        item.route ? `tuyến ${item.route}` : "",
+        item.occupiedPosition ? `(${item.occupiedPosition})` : "",
+        item.source ? `- Nguồn: ${item.source}` : "",
+        item.casualties ? `- Thiệt hại: ${item.casualties}` : "",
+        item.note ? `- Ghi chú: ${item.note}` : ""
+      ].filter(Boolean).join(" ").replace(/\s{2,}/g, " ").trim();
+      return {
+        loaiSuCo: item.eventCategory || item.type || "",
+        thoiGian: etmsTime,
+        noiDung: content,
+        tuyen: item.route || "",
+        huong: dirLabel,
+        kmBatDau: kmParts.km,
+        met: kmParts.m,
+        loaiNguon: sourceType
+      };
+    }
+    function renderEtmsPage() {
+      const listEl = document.getElementById("etms-list");
+      const emptyEl = document.getElementById("etms-empty");
+      const countEl = document.getElementById("etms-count");
+      if (!listEl) return;
+      const q = String((document.getElementById("etms-search") || {}).value || "").trim().toLowerCase();
+      const mode = (document.getElementById("etms-filter") || {}).value || "open";
+      const todayIso = typeof localDateISO === "function" ? localDateISO() : "";
+      let items = Array.isArray(incidents) ? incidents.slice() : [];
+      if (mode === "open") {
+        items = items.filter(x => x && x.status === "open");
+      } else if (mode === "today") {
+        items = items.filter(x => x && (x.date === todayIso || (typeof isIncidentCreatedToday === "function" && isIncidentCreatedToday(x))));
+      }
+      items.sort((a, b) => String(b.createdAt || b.date || "").localeCompare(String(a.createdAt || a.date || "")));
+      if (q) {
+        items = items.filter(x => {
+          const hay = [x.id, x.route, x.km, x.type, x.eventCategory, x.source, x.watcher, x.note].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+      }
+      if (mode === "all") items = items.slice(0, 50);
+      if (countEl) countEl.textContent = `${items.length} sự cố`;
+      if (emptyEl) emptyEl.hidden = items.length > 0;
+
+      const makeChip = (label, val) => {
+        if (!val && val !== "0") return "";
+        return `<button type="button" class="note-tpl-chip" data-etms-val="${escapeHTML(val)}" data-etms-lbl="${escapeHTML(label)}" title="Bấm để copy ${escapeHTML(label)}" style="cursor:pointer">
+          <strong>${escapeHTML(label)}:</strong> ${escapeHTML(val)}
+        </button>`;
+      };
+
+      listEl.innerHTML = items.map(item => {
+        const isDone = item.status === "done";
+        const f = buildEtmsFields(item);
+        return `<article class="panel" style="padding:14px 16px;display:grid;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong style="font-size:14px;color:var(--ink)">${escapeHTML(item.id || "—")}</strong>
+              <span class="rd-type-badge">${escapeHTML(f.loaiSuCo || "Sự cố")}</span>
+              <span class="rd-status-badge ${isDone ? "online" : "checking"}"><span class="rd-dot"></span>${isDone ? "Đã hoàn thành" : "Đang diễn ra"}</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="button button-secondary button-small" type="button" data-etms-copy-auto="${escapeHTML(item.id)}" title="Copy để dán tự động bằng tiện ích Chrome/Edge trên eITS_TMS">⚡ Copy tự điền</button>
+              <button class="button button-secondary button-small" type="button" data-etms-copy-content="${escapeHTML(item.id)}">Copy Nội dung</button>
+              <button class="button button-primary button-small" type="button" data-etms-open="${escapeHTML(item.id)}">Copy &amp; Mở eITS_TMS ↗</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${makeChip("Loại sự cố", f.loaiSuCo)}
+            ${makeChip("Thời gian", f.thoiGian)}
+            ${makeChip("Tuyến", f.tuyen)}
+            ${makeChip("Hướng", f.huong)}
+            ${makeChip("Vị trí bắt đầu", f.kmBatDau)}
+            ${makeChip("M (0-999)", f.met)}
+            ${makeChip("Loại nguồn", f.loaiNguon)}
+          </div>
+          <div style="font-size:12px;color:var(--muted);background:var(--surface-alt);border:1px solid var(--line);border-radius:8px;padding:7px 10px">
+            <strong style="color:var(--ink)">Nội dung gợi ý:</strong> ${escapeHTML(f.noiDung || "—")}
+          </div>
+        </article>`;
+      }).join("");
+
+      const copyText = async (txt) => {
+        try {
+          await navigator.clipboard.writeText(txt);
+          return true;
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (__) {}
+          document.body.removeChild(ta);
+          return true;
+        }
+      };
+
+      listEl.querySelectorAll("[data-etms-val]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await copyText(btn.dataset.etmsVal || "");
+          showToast(`Đã copy ${btn.dataset.etmsLbl}: ${btn.dataset.etmsVal}`);
+        });
+      });
+      listEl.querySelectorAll("[data-etms-copy-auto]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const it = incidents.find(x => x.id === btn.dataset.etmsCopyAuto);
+          if (!it) return;
+          const f = buildEtmsFields(it);
+          await copyText("TMC_ETMS_JSON:" + JSON.stringify(f));
+          showToast(`Đã copy tự điền ${it.id}. Sang eITS_TMS bấm nút '⚡ Dán sự cố từ TMC'.`);
+        });
+      });
+      listEl.querySelectorAll("[data-etms-copy-content]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const it = incidents.find(x => x.id === btn.dataset.etmsCopyContent);
+          if (!it) return;
+          const f = buildEtmsFields(it);
+          await copyText(f.noiDung);
+          showToast(`Đã copy Nội dung sự cố ${it.id}.`);
+        });
+      });
+      listEl.querySelectorAll("[data-etms-open]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const it = incidents.find(x => x.id === btn.dataset.etmsOpen);
+          if (!it) return;
+          const f = buildEtmsFields(it);
+          await copyText(f.noiDung);
+          window.open(getEtmsUrl(), "_blank", "noopener,noreferrer");
+          showToast(`Đã copy Nội dung ${it.id} và mở eITS_TMS.`);
+        });
+      });
+    }
+
+    (function initEtmsUI() {
+      const urlInp = document.getElementById("etms-url-input");
+      if (urlInp) urlInp.value = getEtmsUrl();
+      document.getElementById("etms-open-btn")?.addEventListener("click", () => {
+        window.open(getEtmsUrl(), "_blank", "noopener,noreferrer");
+      });
+      document.getElementById("etms-toggle-config-btn")?.addEventListener("click", () => {
+        const panel = document.getElementById("etms-config-panel");
+        if (panel) panel.hidden = !panel.hidden;
+      });
+      document.getElementById("etms-save-url-btn")?.addEventListener("click", () => {
+        const val = String((urlInp || {}).value || "").trim();
+        if (!val) { showToast("Vui lòng nhập đường dẫn eITS_TMS."); return; }
+        try { localStorage.setItem("tmc_etms_url", val); } catch (_) {}
+        const ifr = document.getElementById("etms-iframe");
+        if (ifr && ifr.src) ifr.src = val;
+        showToast("Đã lưu đường dẫn eITS_TMS trên máy này.");
+      });
+      document.getElementById("etms-reset-url-btn")?.addEventListener("click", () => {
+        try { localStorage.removeItem("tmc_etms_url"); } catch (_) {}
+        if (urlInp) urlInp.value = DEFAULT_ETMS_URL;
+        showToast("Đã đặt lại đường dẫn mặc định.");
+      });
+      document.getElementById("etms-toggle-iframe-btn")?.addEventListener("click", (e) => {
+        const panel = document.getElementById("etms-iframe-panel");
+        const ifr = document.getElementById("etms-iframe");
+        const btn = e.currentTarget;
+        if (!panel || !ifr) return;
+        panel.hidden = !panel.hidden;
+        if (!panel.hidden && !ifr.getAttribute("src")) {
+          ifr.src = getEtmsUrl();
+        }
+        btn.textContent = panel.hidden ? "Hiện khung nhúng" : "Ẩn khung nhúng";
+      });
+      document.getElementById("etms-reload-iframe-btn")?.addEventListener("click", () => {
+        const ifr = document.getElementById("etms-iframe");
+        if (ifr) ifr.src = getEtmsUrl();
+      });
+      document.getElementById("etms-search")?.addEventListener("input", () => renderEtmsPage());
+      document.getElementById("etms-filter")?.addEventListener("change", () => renderEtmsPage());
+    })();
+
+</script>
 
 </body>
 </html>
