@@ -12194,7 +12194,9 @@ ${tpl}`;
         huong: dirLabel,
         kmBatDau: kmParts.km,
         met: kmParts.m,
-        loaiNguon: sourceType
+        loaiNguon: sourceType,
+        viTriChiemDung: item.occupiedPosition || "",
+        bienSo: item.licensePlate || item.plate || ""
       };
     }
     function renderEtmsPage() {
