@@ -12226,31 +12226,21 @@ ${tpl}`;
       listEl.innerHTML = items.map(item => {
         const isDone = item.status === "done";
         const f = buildEtmsFields(item);
-        return `<article class="panel" style="padding:14px 16px;display:grid;gap:10px">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        return `<article class="panel" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="min-width:240px;flex:1">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <strong style="font-size:14px;color:var(--ink)">${escapeHTML(item.id || "—")}</strong>
               <span class="rd-type-badge">${escapeHTML(f.loaiSuCo || "Sự cố")}</span>
               <span class="rd-status-badge ${isDone ? "online" : "checking"}"><span class="rd-dot"></span>${isDone ? "Đã hoàn thành" : "Đang diễn ra"}</span>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="button button-secondary button-small" type="button" data-etms-copy-auto="${escapeHTML(item.id)}" title="Copy để dán tự động bằng tiện ích Chrome/Edge trên eITS_TMS">⚡ Copy tự điền</button>
-              <button class="button button-secondary button-small" type="button" data-etms-copy-content="${escapeHTML(item.id)}">Copy Nội dung</button>
-              <button class="button button-primary button-small" type="button" data-etms-open="${escapeHTML(item.id)}">Copy &amp; Mở eITS_TMS ↗</button>
+            <div style="margin-top:5px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px">
+              <span><strong>Thời gian:</strong> ${escapeHTML(f.thoiGian || "—")}</span>
+              <span><strong>Tuyến:</strong> ${escapeHTML(f.tuyen || "—")}</span>
+              <span><strong>Lý trình:</strong> ${escapeHTML(item.km || "—")}</span>
+              ${f.loaiNguon ? `<span><strong>Nguồn:</strong> ${escapeHTML(f.loaiNguon)}</span>` : ""}
             </div>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px">
-            ${makeChip("Loại sự cố", f.loaiSuCo)}
-            ${makeChip("Thời gian", f.thoiGian)}
-            ${makeChip("Tuyến", f.tuyen)}
-            ${makeChip("Hướng", f.huong)}
-            ${makeChip("Vị trí bắt đầu", f.kmBatDau)}
-            ${makeChip("M (0-999)", f.met)}
-            ${makeChip("Loại nguồn", f.loaiNguon)}
-          </div>
-          <div style="font-size:12px;color:var(--muted);background:var(--surface-alt);border:1px solid var(--line);border-radius:8px;padding:7px 10px">
-            <strong style="color:var(--ink)">Nội dung gợi ý:</strong> ${escapeHTML(f.noiDung || "—")}
-          </div>
+          <button class="button button-primary button-small" type="button" data-etms-open="${escapeHTML(item.id)}">Copy &amp; Mở eITS_TMS ↗</button>
         </article>`;
       }).join("");
 
@@ -12300,9 +12290,9 @@ ${tpl}`;
           const it = incidents.find(x => x.id === btn.dataset.etmsOpen);
           if (!it) return;
           const f = buildEtmsFields(it);
-          await copyText(f.noiDung);
+          await copyText("TMC_ETMS_JSON:" + JSON.stringify(f));
           window.open(getEtmsUrl(), "_blank", "noopener,noreferrer");
-          showToast(`Đã copy Nội dung ${it.id} và mở eITS_TMS.`);
+          showToast(`Đã copy sự cố ${it.id}. Sang eITS_TMS bấm nút '⚡ Dán sự cố từ TMC'.`);
         });
       });
     }
