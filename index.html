@@ -733,6 +733,157 @@
       font-size:10.5px; font-weight:700; background:var(--surface-alt);
       border:1px solid var(--line); color:var(--muted);
     }
+    @keyframes alertPulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .dash-live-alerts {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 680px;
+      margin: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      height: 44px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+      transition: border-color .25s ease, background .25s ease, box-shadow .25s ease;
+    }
+    @media (max-width: 900px) {
+      .dash-live-alerts.in-topbar { display: none; }
+    }
+    .dash-live-alerts::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: #22c55e;
+      transition: background .25s ease;
+    }
+    .dash-live-alerts.has-alert.kind-suco {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.16) 0%, rgba(239, 68, 68, 0.04) 70%);
+      box-shadow: 0 6px 24px rgba(239, 68, 68, 0.14);
+    }
+    .dash-live-alerts.has-alert.kind-suco::before { background: linear-gradient(180deg, #ff6b6b, #dc2626); }
+    .dash-live-alerts.has-alert.kind-bienbao {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0.04) 70%);
+      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.14);
+    }
+    .dash-live-alerts.has-alert.kind-bienbao::before { background: linear-gradient(180deg, #fbbf24, #d97706); }
+    .dash-live-alerts.all-clear {
+      border-color: rgba(34, 197, 94, 0.30);
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.10) 0%, rgba(34, 197, 94, 0.02) 70%);
+    }
+    .dash-alert-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .dash-alert-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+      flex: 0 0 auto;
+      animation: alertPulseDot 1.6s ease-in-out infinite;
+    }
+    .dash-alert-dot.amber {
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.24);
+    }
+    .dash-alert-dot.green {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.20);
+      animation: none;
+    }
+    .dash-alert-ticker {
+      display: flex;
+      align-items: center;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .dash-alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 650;
+      line-height: 1.35;
+      border: 0;
+      cursor: pointer;
+      transition: opacity .15s ease, transform .15s ease;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: transparent;
+      text-align: left;
+    }
+    .dash-alert-pill:hover { opacity: 0.88; transform: translateX(2px); }
+    .dash-alert-pill.suco { color: #ff8585; }
+    .dash-alert-pill.bienbao { color: #fcd34d; }
+    .dash-alert-pill .kind-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+    .dash-alert-pill.suco .kind-tag { background: rgba(239, 68, 68, 0.22); color: #ffb3b3; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .dash-alert-pill.bienbao .kind-tag { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.38); }
+    .dash-alert-pill span.txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+      font-weight: 650;
+    }
+    .dash-alert-counter {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--line);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      margin-left: auto;
+      flex: 0 0 auto;
+    }
+    .dash-alert-clear {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #4ade80;
+    }
+    :root:not([data-theme="dark"]) .dash-live-alerts { background: #f8fafc; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); }
+    :root:not([data-theme="dark"]) .dash-live-alerts.has-alert.kind-suco { background: linear-gradient(90deg, #fee2e2 0%, #fff5f5 70%); border-color: #fca5a5; }
+    :root:not([data-theme="dark"]) .dash-live-alerts.has-alert.kind-bienbao { background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 70%); border-color: #fcd34d; }
+    :root:not([data-theme="dark"]) .dash-live-alerts.all-clear { background: linear-gradient(90deg, #dcfce7 0%, #f0fdf4 70%); border-color: #bbf7d0; }
+    :root:not([data-theme="dark"]) .dash-alert-pill.suco .kind-tag { color: #b91c1c; background: #fecaca; border-color: #f87171; }
+    :root:not([data-theme="dark"]) .dash-alert-pill.bienbao .kind-tag { color: #b45309; background: #fde68a; border-color: #f59e0b; }
+    :root:not([data-theme="dark"]) .dash-alert-counter { background: rgba(15, 23, 42, 0.06); }
+    :root:not([data-theme="dark"]) .dash-alert-clear { color: #15803d; }
     .rd-meta { margin-top:4px; font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 12px; }
     .rd-meta a { color:var(--blue); text-decoration:none; word-break:break-all; }
     .rd-meta a:hover { text-decoration:underline; }
@@ -947,6 +1098,14 @@
     }
     .priority-title { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:700; }
     .priority-mark { width:9px; height:9px; border-radius:50%; background:var(--red); }
+    .priority-mark.amber { background:#d99a16; }
+    .priority-mark.blue { background:#2b7de9; }
+    .priority-count {
+      display:inline-flex; align-items:center; justify-content:center;
+      min-width:22px; height:20px; padding:0 7px; border-radius:999px;
+      font-size:11px; font-weight:700; background:rgba(255,255,255,0.08);
+      border:1px solid var(--line); color:var(--muted);
+    }
     .priority-list { padding:0 18px; }
     .priority-item {
       display:grid; grid-template-columns:minmax(150px,1.5fr) repeat(3,minmax(80px,.75fr)) auto auto;
@@ -958,6 +1117,73 @@
     .mini-label { display:block; margin-bottom:3px; color:#98a1af; font-size:9px; text-transform:uppercase; }
     .mini-value { color:#526075; font-size:11px; }
     .empty-state { padding:27px 14px; color:var(--muted); text-align:center; font-size:12px; }
+    .bb-multi-head {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:8px; flex-wrap:wrap; margin-bottom:8px;
+    }
+    .bb-multi-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .bb-multi-count {
+      font-size:11.5px; font-weight:700; color:var(--text);
+      padding:3px 9px; border-radius:999px;
+      background:rgba(255,255,255,0.08); border:1px solid var(--line);
+    }
+    .bb-check-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(225px, 1fr));
+      gap:8px;
+      max-height:220px;
+      overflow-y:auto;
+      padding:10px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.03);
+    }
+    :root:not([data-theme="dark"]) .bb-check-grid { background:#f8fafc; }
+    :root:not([data-theme="dark"]) .bb-multi-count { background:rgba(15,23,42,0.06); }
+    .bb-check-item {
+      display:flex; align-items:center; gap:8px;
+      padding:8px 10px; border-radius:8px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.02);
+      cursor:pointer; user-select:none;
+      font-size:12.5px; font-weight:600; color:var(--text);
+      transition:border-color .15s ease, background .15s ease;
+    }
+    .bb-check-item:hover { border-color:rgba(232,93,42,0.55); }
+    .bb-check-item:has(input:checked) {
+      border-color:rgba(232,93,42,0.75);
+      background:rgba(232,93,42,0.14);
+    }
+    :root:not([data-theme="dark"]) .bb-check-item { background:#fff; }
+    :root:not([data-theme="dark"]) .bb-check-item:has(input:checked) { background:#fff1eb; border-color:#e85d2a; }
+    .bb-check-item input[type="checkbox"] {
+      width:16px; height:16px; margin:0; flex:0 0 auto;
+      accent-color:#e85d2a; cursor:pointer;
+    }
+    .bb-check-item span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .km-suggest-anchor { position:relative; flex:1 1 auto; min-width:0; }
+    .km-suggest-dropdown {
+      position:absolute; left:0; right:0; top:calc(100% + 4px);
+      z-index:1200; max-height:220px; overflow-y:auto;
+      border-radius:10px; border:1px solid var(--line);
+      background:var(--surface, #1e1e24);
+      box-shadow:0 12px 28px rgba(0,0,0,0.34);
+      padding:4px;
+    }
+    :root:not([data-theme="dark"]) .km-suggest-dropdown { background:#fff; box-shadow:0 10px 24px rgba(15,23,42,0.14); }
+    .km-suggest-item {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      width:100%; text-align:left; border:0; background:transparent;
+      color:var(--text); font-size:13px; font-weight:650;
+      padding:8px 10px; border-radius:7px; cursor:pointer;
+      transition:background .12s ease;
+    }
+    .km-suggest-item:hover { background:rgba(232,93,42,0.16); color:var(--text); }
+    .km-suggest-item .km-sug-tag {
+      font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:999px;
+      background:rgba(232,93,42,0.18); color:#ff8a5c; flex:0 0 auto;
+    }
+    :root:not([data-theme="dark"]) .km-suggest-item .km-sug-tag { color:#c2410c; background:#ffedd5; }
 
     .status-badge {
       display:inline-flex; align-items:center; gap:6px; padding:5px 8px;
@@ -1942,6 +2168,9 @@
           </button>
           <div class="breadcrumb">Quản Lý Vận Hành TMC &nbsp;/&nbsp; <strong id="breadcrumb">Tổng quan</strong></div>
         </div>
+        <div class="dash-live-alerts in-topbar all-clear" id="dash-live-alerts" aria-live="polite">
+          <span class="dash-alert-clear"><span class="dash-alert-dot green"></span>Đang kiểm tra trạng thái...</span>
+        </div>
         <div class="topbar-right">
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Chuyển chế độ sáng tối">🌙 Tối</button>
           <div class="user-menu-wrap" id="user-menu-wrap">
@@ -2047,12 +2276,32 @@
 
           <section class="panel priority-panel">
             <div class="priority-header">
-              <div><div class="priority-title"><span class="priority-mark"></span>Sự cố cần xử lý</div>
+              <div><div class="priority-title"><span class="priority-mark"></span>Sự cố cần xử lý <span class="priority-count" id="priority-count-suco">0</span></div>
                 <div class="section-subtitle">Chưa xử lý được ưu tiên hiển thị trước.</div></div>
               <button class="button button-secondary button-small" data-go="active">Xem danh sách →</button>
             </div>
             <div class="priority-list" id="priority-list"></div>
             <div class="empty-state" id="priority-empty" hidden>Hiện không có sự cố cần xử lý.</div>
+          </section>
+
+          <section class="panel priority-panel">
+            <div class="priority-header">
+              <div><div class="priority-title"><span class="priority-mark amber"></span>Biển báo đang phát <span class="priority-count" id="priority-count-bienbao">0</span></div>
+                <div class="section-subtitle">Các biển VMS/LCS chưa kết thúc phát.</div></div>
+              <button class="button button-secondary button-small" type="button" data-go-eq="bienbao">Xem biển báo →</button>
+            </div>
+            <div class="priority-list" id="priority-bb-list"></div>
+            <div class="empty-state" id="priority-bb-empty" hidden>Hiện không có biển báo đang phát.</div>
+          </section>
+
+          <section class="panel priority-panel">
+            <div class="priority-header">
+              <div><div class="priority-title"><span class="priority-mark blue"></span>Thiết bị đang xử lý <span class="priority-count" id="priority-count-thietbi">0</span></div>
+                <div class="section-subtitle">Chưa xử lý và đang theo dõi khắc phục.</div></div>
+              <button class="button button-secondary button-small" type="button" data-go-eq="thietbi">Xem thiết bị →</button>
+            </div>
+            <div class="priority-list" id="priority-tb-list"></div>
+            <div class="empty-state" id="priority-tb-empty" hidden>Hiện không có thiết bị cần xử lý.</div>
           </section>
 
           <section class="panel">
@@ -2103,14 +2352,17 @@
                       <option value="PTZ">PTZ</option>
                       <option value="VDS">VDS</option>
                     </select>
-                    <div class="km-prefix-wrap" data-km-split-wrap>
-                      <span class="km-prefix-badge">KM</span>
-                      <div class="km-split-fields">
-                        <input class="km-part-a" id="source-km-a" type="text" inputmode="numeric" maxlength="3" placeholder="414" autocomplete="off" aria-label="3 số đầu lý trình">
-                        <span class="km-plus-sep" id="source-km-plus" hidden>+</span>
-                        <input class="km-part-b" id="source-km-b" type="text" inputmode="numeric" maxlength="3" placeholder="" autocomplete="off" aria-label="3 số sau lý trình">
+                    <div class="km-suggest-anchor">
+                      <div class="km-prefix-wrap" data-km-split-wrap>
+                        <span class="km-prefix-badge">KM</span>
+                        <div class="km-split-fields">
+                          <input class="km-part-a" id="source-km-a" type="text" inputmode="numeric" maxlength="3" placeholder="414" autocomplete="off" aria-label="3 số đầu lý trình">
+                          <span class="km-plus-sep" id="source-km-plus" hidden>+</span>
+                          <input class="km-part-b" id="source-km-b" type="text" inputmode="numeric" maxlength="3" placeholder="" autocomplete="off" aria-label="3 số sau lý trình">
+                        </div>
+                        <input id="source-km" name="sourceKm" type="hidden" value="">
                       </div>
-                      <input id="source-km" name="sourceKm" type="hidden" value="">
+                      <div class="km-suggest-dropdown" id="source-km-suggest" hidden></div>
                     </div>
                   </div>
                 </div>
@@ -2363,7 +2615,17 @@
               </div>
               <form id="bienbao-form">
                 <div class="form-grid">
-                  <div class="field full"><label for="bb-name">Tên Biển VMS &amp; Lý trình <span class="required">*</span></label><select class="field-select" id="bb-name" name="name" required></select></div>
+                  <div class="field full">
+                    <div class="bb-multi-head">
+                      <label style="margin:0">Tên Biển VMS &amp; Lý trình <span class="required">*</span></label>
+                      <div class="bb-multi-actions">
+                        <span class="bb-multi-count" id="bb-selected-count">Đã chọn: 0</span>
+                        <button class="button button-secondary button-small" type="button" id="bb-select-all">Chọn tất cả</button>
+                        <button class="button button-secondary button-small" type="button" id="bb-clear-all">Bỏ chọn</button>
+                      </div>
+                    </div>
+                    <div class="bb-check-grid" id="bb-name-list"></div>
+                  </div>
                   <div class="field"><label for="bb-start-date">Ngày BĐ <span class="required">*</span></label><input class="field-input" type="date" id="bb-start-date" name="startDate" required></div>
                   <div class="field"><label for="bb-start-time">TG bắt đầu <span class="required">*</span></label><div class="time24-wrap"><input class="field-input time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM (24h)" id="bb-start-time" name="startTime" required><button class="time24-now" type="button" data-now-for="bb-start-time" title="Điền giờ hiện tại">Hiện tại</button></div></div>
                   <div class="field full"><label for="bb-content">Nội dung biển báo VMS <span class="required">*</span></label><select class="field-select" id="bb-content" name="content" required></select></div>
@@ -2945,6 +3207,7 @@
       shiftLeaders:[],
       vmsNames:[],
       vmsContents:[],
+      sourceKmSuggestions:[],
       deviceHandlers:[],
       deviceUnits:[],
       maintenanceUnits:[],
@@ -3098,6 +3361,116 @@ const editingDeviceIds = new Set();
       if (items.includes(previous)) select.value = previous;
     }
 
+    function updateVmsSelectedCount() {
+      const cnt = document.querySelectorAll('#bb-name-list input[name="names"]:checked').length;
+      const badge = document.getElementById("bb-selected-count");
+      if (badge) badge.textContent = `Đã chọn: ${cnt}`;
+    }
+
+    function renderVmsCheckboxes(items) {
+      const wrap = document.getElementById("bb-name-list");
+      if (!wrap) return;
+      const prevChecked = new Set(
+        Array.from(wrap.querySelectorAll('input[name="names"]:checked')).map(el => el.value)
+      );
+      const list = Array.isArray(items) ? items.filter(Boolean) : [];
+      if (!list.length) {
+        wrap.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:12px;padding:6px">Chưa có danh sách biển VMS trong Cài đặt.</div>';
+        updateVmsSelectedCount();
+        return;
+      }
+      wrap.innerHTML = list.map(name => `
+        <label class="bb-check-item" title="${escapeHTML(name)}">
+          <input type="checkbox" name="names" value="${escapeHTML(name)}"${prevChecked.has(name) ? " checked" : ""}>
+          <span>${escapeHTML(name)}</span>
+        </label>`).join("");
+      wrap.querySelectorAll('input[name="names"]').forEach(cb => {
+        cb.addEventListener("change", updateVmsSelectedCount);
+      });
+      updateVmsSelectedCount();
+    }
+
+    (function initSourceKmSuggest() {
+      const inpA = document.getElementById("source-km-a");
+      const inpB = document.getElementById("source-km-b");
+      const plusEl = document.getElementById("source-km-plus");
+      const hiddenEl = document.getElementById("source-km");
+      const camSel = document.getElementById("source-cam-type");
+      const box = document.getElementById("source-km-suggest");
+      if (!inpA || !inpB || !box) return;
+
+      function parseKmSuggestion(raw) {
+        const s = String(raw || "").trim();
+        const camMatch = s.match(/\b(FIX|PTZ|VDS)\b/i);
+        const cam = camMatch ? camMatch[1].toUpperCase() : "";
+        const m = s.match(/(\d{2,4})(?:\s*\+\s*(\d{1,3}))?/);
+        if (!m) return { raw: s, cam, a: "", b: "" };
+        return {
+          raw: s,
+          cam,
+          a: m[1].slice(0, 3),
+          b: m[2] ? String(m[2]).padStart(3, "0").slice(0, 3) : ""
+        };
+      }
+
+      function hideBox() { box.hidden = true; }
+
+      function applySuggestion(parsed) {
+        if (parsed.cam && camSel) camSel.value = parsed.cam;
+        inpA.value = parsed.a;
+        inpB.value = parsed.b;
+        if (plusEl) plusEl.hidden = !parsed.b && parsed.a.length < 3;
+        if (hiddenEl) hiddenEl.value = parsed.b ? `${parsed.a}+${parsed.b}` : parsed.a;
+        inpA.dispatchEvent(new Event("input", { bubbles: true }));
+        inpB.dispatchEvent(new Event("input", { bubbles: true }));
+        if (typeof syncKmFromSourceAndDirection === "function") syncKmFromSourceAndDirection();
+        hideBox();
+      }
+
+      function renderSuggestions() {
+        const q = String(inpA.value || "").replace(/\D+/g, "");
+        const list = Array.isArray(settings.sourceKmSuggestions) ? settings.sourceKmSuggestions : [];
+        if (!q || !list.length) { hideBox(); return; }
+
+        const parsedList = list.map(parseKmSuggestion).filter(p => p.a);
+        const matches = parsedList
+          .filter(p => p.a.startsWith(q) || p.a.includes(q) || p.raw.includes(q))
+          .sort((x, y) => {
+            const xs = x.a.startsWith(q) ? 0 : 1;
+            const ys = y.a.startsWith(q) ? 0 : 1;
+            if (xs !== ys) return xs - ys;
+            return x.raw.localeCompare(y.raw, "vi");
+          })
+          .slice(0, 12);
+
+        if (!matches.length) { hideBox(); return; }
+
+        box.innerHTML = matches.map((p, i) => {
+          const displayKm = p.b ? `KM${p.a}+${p.b}` : `KM${p.a}`;
+          return `<button type="button" class="km-suggest-item" data-sug-idx="${i}">
+            <span>${escapeHTML(displayKm)}</span>
+            ${p.cam ? `<span class="km-sug-tag">${escapeHTML(p.cam)}</span>` : ""}
+          </button>`;
+        }).join("");
+        box.hidden = false;
+
+        box.querySelectorAll("[data-sug-idx]").forEach(btn => {
+          btn.addEventListener("mousedown", e => {
+            e.preventDefault();
+            applySuggestion(matches[Number(btn.dataset.sugIdx)]);
+          });
+        });
+      }
+
+      inpA.addEventListener("input", renderSuggestions);
+      inpA.addEventListener("focus", renderSuggestions);
+      inpA.addEventListener("keydown", e => { if (e.key === "Escape") hideBox(); });
+      inpB.addEventListener("focus", hideBox);
+      document.addEventListener("click", e => {
+        if (!e.target.closest(".km-suggest-anchor")) hideBox();
+      });
+    })();
+
     function refreshFormOptions() {
       renderSelectOptions(document.getElementById("route"), settings.routes || [], "Chọn tuyến");
       renderSelectOptions(document.getElementById("type"), settings.types || [], "Chọn loại sự cố");
@@ -3106,7 +3479,7 @@ const editingDeviceIds = new Set();
       renderSelectOptions(document.getElementById("casualties"), settings.casualtyOptions || [], "Chọn thiệt hại về người");
       renderSelectOptions(document.getElementById("watcher"), settings.watchers || [], "Chọn nhân viên");
       renderSelectOptions(document.getElementById("tb-route"), settings.routes || [], "Chọn vị trí (tuyến)");
-      renderSelectOptions(document.getElementById("bb-name"), settings.vmsNames || [], "Chọn tên biển VMS");
+      renderVmsCheckboxes(settings.vmsNames || []);
       renderSelectOptions(document.getElementById("bb-content"), settings.vmsContents || [], "Chọn nội dung biển báo");
       renderSelectOptions(document.getElementById("fr-route"), settings.routes || [], "Chọn tuyến");
       renderSelectOptions(document.getElementById("fr-unit"), settings.maintenanceUnits || [], "Chọn đơn vị thực hiện");
@@ -3459,6 +3832,7 @@ const editingDeviceIds = new Set();
         ["shiftLeaders","Nhân sự trưởng ca","Danh sách trưởng ca dùng cho Trưởng ca giao và Trưởng ca nhận."],
         ["vmsNames","Tên biển báo VMS","Danh sách tên biển VMS & lý trình để chọn khi nhập biển báo."],
         ["vmsContents","Nội dung biển báo VMS","Danh sách nội dung phát biển VMS để chọn nhanh."],
+        ["sourceKmSuggestions","Gợi ý KM (Nguồn phát hiện)","Danh sách lý trình gợi ý khi gõ 1–2 số ở ô Nguồn phát hiện (ví dụ: 414+200, 356+020, PTZ 397+020)."],
         ["deviceHandlers","Đơn vị xử lý (khắc phục) thiết bị","Danh sách đơn vị xử lý (khắc phục) để chọn trong phần Thiết bị."],
         ["deviceUnits","Đơn vị phối hợp thiết bị","Danh sách đơn vị phối hợp dùng riêng cho phần Thiết bị."],
         ["maintenanceUnits","Đơn vị duy tu & bảo dưỡng","Danh sách đơn vị thực hiện trong mục Duy Tu & Bảo Dưỡng."],
@@ -3500,7 +3874,7 @@ const editingDeviceIds = new Set();
           settings[key] = [...values, value];
 
           try {
-            await persistSettings({ [settingKey]: url });
+            await persistSettings({ [key]: settings[key] });
             renderSettings();
             refreshFormOptions();
             renderActive();
@@ -3706,7 +4080,7 @@ const editingDeviceIds = new Set();
           const previous = settings[settingKey] || "";
           settings[settingKey] = url;
           try {
-            await persistSettings();
+            await persistSettings({ [settingKey]: url });
             showConnectionError("");
             showToast(url ? okMsg : emptyMsg);
           } catch (err) {
@@ -3871,6 +4245,181 @@ const editingDeviceIds = new Set();
         </div>`).join("");
 
       document.getElementById("priority-empty").hidden = priority.length > 0;
+      const sucoCountEl = document.getElementById("priority-count-suco");
+      if (sucoCountEl) sucoCountEl.textContent = String(priority.length);
+
+      // 2. Biển báo đang phát
+      const activeSigns = (typeof signLogs !== "undefined" && Array.isArray(signLogs) ? signLogs : [])
+        .filter(it => it && it.state !== "done")
+        .sort((a, b) => String(b.createdAt || b.startDate || "").localeCompare(String(a.createdAt || a.startDate || "")));
+      const bbCountEl = document.getElementById("priority-count-bienbao");
+      if (bbCountEl) bbCountEl.textContent = String(activeSigns.length);
+      const bbListEl = document.getElementById("priority-bb-list");
+      const bbEmptyEl = document.getElementById("priority-bb-empty");
+      if (bbListEl) {
+        bbListEl.innerHTML = activeSigns.map(it => `
+          <div class="priority-item">
+            <div>
+              <div class="priority-name">${escapeHTML(it.name || "Biển báo")}</div>
+              <div class="priority-id">${escapeHTML(it.content || "—")}</div>
+            </div>
+            <div><span class="mini-label">Ngày BĐ</span><span class="mini-value">${formatDate(it.startDate)}</span></div>
+            <div class="priority-extra"><span class="mini-label">TG BĐ</span><span class="mini-value">${escapeHTML(it.startTime || "—")}</span></div>
+            <div class="priority-extra"><span class="mini-label">Nguyên nhân</span><span class="mini-value">${escapeHTML(it.reason || "—")}</span></div>
+            <div class="priority-status"><span class="status-badge progress">Đang phát</span></div>
+            <div class="priority-actions">
+              <button class="button button-secondary button-small" type="button" data-open-sign="${escapeHTML(it.id)}">Mở</button>
+            </div>
+          </div>`).join("");
+        bbListEl.querySelectorAll("[data-open-sign]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            openSignIds.add(btn.dataset.openSign);
+            navigate("equipment");
+            document.querySelector('[data-eq-tab="bienbao"]')?.click();
+            renderSignLogs();
+          });
+        });
+      }
+      if (bbEmptyEl) bbEmptyEl.hidden = activeSigns.length > 0;
+
+      // 3. Thiết bị đang xử lý
+      const rankTb = s => (s === "done" ? 2 : s === "tracking" ? 1 : 0);
+      const activeDevices = (typeof deviceLogs !== "undefined" && Array.isArray(deviceLogs) ? deviceLogs : [])
+        .filter(it => it && it.state !== "done")
+        .sort((a, b) => {
+          if (rankTb(a.state) !== rankTb(b.state)) return rankTb(a.state) - rankTb(b.state);
+          return String(b.createdAt || b.date || "").localeCompare(String(a.createdAt || a.date || ""));
+        });
+      const tbCountEl = document.getElementById("priority-count-thietbi");
+      if (tbCountEl) tbCountEl.textContent = String(activeDevices.length);
+      const tbListEl = document.getElementById("priority-tb-list");
+      const tbEmptyEl = document.getElementById("priority-tb-empty");
+      if (tbListEl) {
+        tbListEl.innerHTML = activeDevices.map(it => `
+          <div class="priority-item">
+            <div>
+              <div class="priority-name">${escapeHTML(it.category || "Thiết bị")} · ${escapeHTML(it.km || "—")}</div>
+              <div class="priority-id">${escapeHTML(it.route || "—")} · ${escapeHTML(it.issueType || "—")}</div>
+            </div>
+            <div><span class="mini-label">Ngày PH</span><span class="mini-value">${formatDate(it.date)}</span></div>
+            <div class="priority-extra"><span class="mini-label">TG PH</span><span class="mini-value">${escapeHTML(it.time || "—")}</span></div>
+            <div class="priority-extra"><span class="mini-label">Đơn vị</span><span class="mini-value">${escapeHTML(it.handlerUnit || "—")}</span></div>
+            <div class="priority-status"><span class="status-badge ${it.state === "tracking" ? "progress" : "open"}">${deviceStateLabel(it.state)}</span></div>
+            <div class="priority-actions">
+              <button class="button button-secondary button-small" type="button" data-open-device="${escapeHTML(it.id)}">Mở</button>
+            </div>
+          </div>`).join("");
+        tbListEl.querySelectorAll("[data-open-device]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            openDeviceIds.add(btn.dataset.openDevice);
+            navigate("equipment");
+            document.querySelector('[data-eq-tab="thietbi"]')?.click();
+            renderDeviceLogs();
+          });
+        });
+      }
+      if (tbEmptyEl) tbEmptyEl.hidden = activeDevices.length > 0;
+
+      // Thanh thông báo xoay vòng mỗi 5 giây: chỉ Sự cố & Biển báo (0 lượt đọc/ghi Firebase)
+      const alertBar = document.getElementById("dash-live-alerts");
+      if (alertBar) {
+        const tickerItems = [];
+        priority.forEach(it => {
+          tickerItems.push({
+            kind: "suco",
+            dot: "",
+            label: "Sự cố",
+            text: `${it.km || it.route || it.id}${it.type ? " · " + it.type : ""}`,
+            id: it.id
+          });
+        });
+        activeSigns.forEach(it => {
+          tickerItems.push({
+            kind: "bienbao",
+            dot: "amber",
+            label: "Biển báo",
+            text: `${it.name || "VMS"}${it.content ? " · " + it.content : ""}`,
+            id: it.id
+          });
+        });
+
+        window.__dashAlertItems = tickerItems;
+        if (typeof window.__dashAlertIdx !== "number") window.__dashAlertIdx = 0;
+        if (window.__dashAlertIdx >= tickerItems.length) window.__dashAlertIdx = 0;
+
+        window.__renderDashAlertFrame = function () {
+          const bar = document.getElementById("dash-live-alerts");
+          const list = window.__dashAlertItems || [];
+          if (!bar) return;
+          const hasAny = list.length > 0;
+          bar.classList.remove("kind-suco", "kind-bienbao");
+          bar.classList.toggle("has-alert", hasAny);
+          bar.classList.toggle("all-clear", !hasAny);
+          if (!hasAny) {
+            bar.innerHTML = `<span class="dash-alert-clear"><span class="dash-alert-dot green"></span>Không có sự cố hoặc biển báo nào đang diễn ra</span>`;
+            return;
+          }
+          const idx = window.__dashAlertIdx % list.length;
+          const cur = list[idx];
+          bar.classList.add(cur.kind === "bienbao" ? "kind-bienbao" : "kind-suco");
+          const counterTxt = `${idx + 1}/${list.length}`;
+          bar.innerHTML =
+            `<span class="dash-alert-label">🔔 Đang diễn ra</span>` +
+            `<span class="dash-alert-ticker">` +
+              `<button type="button" class="dash-alert-pill ${cur.kind}" data-alert-kind="${cur.kind}" data-alert-id="${escapeHTML(cur.id || "")}" title="Bấm để mở mục này">` +
+                `<span class="dash-alert-dot ${cur.dot}"></span>` +
+                `<span class="kind-tag">${cur.label}</span>` +
+                `<span class="txt">${escapeHTML(cur.text)}</span>` +
+              `</button>` +
+            `</span>` +
+            `<span class="dash-alert-counter">${counterTxt}</span>`;
+
+          const pillBtn = bar.querySelector("[data-alert-kind]");
+          if (pillBtn) {
+            pillBtn.addEventListener("click", () => {
+              const k = pillBtn.dataset.alertKind;
+              const targetId = pillBtn.dataset.alertId;
+              if (k === "suco") {
+                if (targetId) openRecordIds.add(targetId);
+                navigate("active");
+              } else if (k === "bienbao") {
+                if (targetId) openSignIds.add(targetId);
+                navigate("equipment");
+                document.querySelector('[data-eq-tab="bienbao"]')?.click();
+                renderSignLogs();
+              }
+            });
+          }
+        };
+
+        if (!window.__dashAlertHoverBound) {
+          window.__dashAlertHoverBound = true;
+          alertBar.addEventListener("mouseenter", () => { window.__dashAlertPaused = true; });
+          alertBar.addEventListener("mouseleave", () => { window.__dashAlertPaused = false; });
+        }
+
+        if (!window.__dashAlertTimer) {
+          window.__dashAlertTimer = setInterval(() => {
+            if (window.__dashAlertPaused) return;
+            const list = window.__dashAlertItems || [];
+            if (list.length <= 1) return;
+            window.__dashAlertIdx = (window.__dashAlertIdx + 1) % list.length;
+            window.__renderDashAlertFrame();
+          }, 5000);
+        }
+
+        window.__renderDashAlertFrame();
+      }
+
+      document.querySelectorAll("[data-go-eq]").forEach(btn => {
+        if (btn.dataset.boundGoEq) return;
+        btn.dataset.boundGoEq = "1";
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.goEq;
+          navigate("equipment");
+          document.querySelector(`[data-eq-tab="${tab}"]`)?.click();
+        });
+      });
       document.getElementById("status-summary").innerHTML = `
         <span class="status-badge open">Chưa xử lý: ${openCount}</span>
         <span class="status-badge progress">Đang xử lý: ${progressCount}</span>
@@ -7827,12 +8376,14 @@ ${tpl}`;
       unsubscribeSignLogs = signLogsCollection.onSnapshot(snapshot => {
         signLogs = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
         renderSignLogs();
+        renderDashboard();
         renderHandover();
       }, error => console.error("Firestore signLogs:", error));
 
       unsubscribeDeviceLogs = deviceLogsCollection.onSnapshot(snapshot => {
         deviceLogs = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
         renderDeviceLogs();
+        renderDashboard();
       }, error => console.error("Firestore deviceLogs:", error));
 
       unsubscribeMaintenanceLogs = maintenanceLogsCollection.onSnapshot(snapshot => {
@@ -7880,6 +8431,7 @@ ${tpl}`;
           shiftLeaders:Array.isArray(data.shiftLeaders) ? data.shiftLeaders : [],
           vmsNames:Array.isArray(data.vmsNames) ? data.vmsNames : [],
           vmsContents:Array.isArray(data.vmsContents) ? data.vmsContents : [],
+          sourceKmSuggestions:Array.isArray(data.sourceKmSuggestions) ? data.sourceKmSuggestions : [],
           deviceHandlers:Array.isArray(data.deviceHandlers) ? data.deviceHandlers : [],
           deviceUnits:Array.isArray(data.deviceUnits) ? data.deviceUnits : [],
           maintenanceUnits:Array.isArray(data.maintenanceUnits) ? data.maintenanceUnits : [],
@@ -8418,39 +8970,70 @@ ${tpl}`;
       renderDeviceLogs();
     });
 
+    document.getElementById("bb-select-all")?.addEventListener("click", () => {
+      document.querySelectorAll('#bb-name-list input[name="names"]').forEach(cb => { cb.checked = true; });
+      updateVmsSelectedCount();
+    });
+    document.getElementById("bb-clear-all")?.addEventListener("click", () => {
+      document.querySelectorAll('#bb-name-list input[name="names"]').forEach(cb => { cb.checked = false; });
+      updateVmsSelectedCount();
+    });
+    document.getElementById("bienbao-form")?.addEventListener("reset", () => {
+      setTimeout(updateVmsSelectedCount, 0);
+    });
+
     document.getElementById("bienbao-form").addEventListener("submit", async event => {
       event.preventDefault();
       if (!currentUser) { showToast("Hãy đăng nhập trước."); return; }
       const form = event.currentTarget;
       const btn = document.getElementById("bb-submit-btn");
       const data = new FormData(form);
+      const selectedNames = Array.from(form.querySelectorAll('input[name="names"]:checked'))
+        .map(el => el.value.trim())
+        .filter(Boolean);
+      if (!selectedNames.length) {
+        showToast("Vui lòng tích chọn ít nhất 1 biển báo VMS.");
+        return;
+      }
       const endDateVal = data.get("endDate") || "";
       const endTimeVal = data.get("endTime") || "";
       const isDone = Boolean(endDateVal && endTimeVal);
-      const record = {
-        id: `BB-${Date.now().toString().slice(-8)}`,
-        name: String(data.get("name") || "").trim(),
-        startDate: data.get("startDate"),
-        startTime: data.get("startTime"),
-        endDate: endDateVal,
-        endTime: endTimeVal,
-        content: String(data.get("content") || "").trim(),
-        reason: String(data.get("reason") || "").trim(),
-        note: String(data.get("note") || "").trim(),
-        state: isDone ? "done" : "open",
-        createdAt: new Date().toISOString(),
-        createdBy: currentUser.uid
-      };
+      const baseTs = Date.now().toString().slice(-8);
+      const createdAtBase = new Date().toISOString();
 
       btn.disabled = true;
-      btn.textContent = "Đang lưu...";
+      btn.textContent = `Đang lưu (${selectedNames.length})...`;
       try {
-        await signLogsCollection.doc(record.id).set(record);
-        if (!isDone) openSignIds.add(record.id);
-        const pushed = await sendToGoogleSheet(buildSignSheetPayload(record));
+        let pushedCount = 0;
+        for (let i = 0; i < selectedNames.length; i++) {
+          const id = selectedNames.length === 1 ? `BB-${baseTs}` : `BB-${baseTs}-${String(i + 1).padStart(2, "0")}`;
+          const record = {
+            id,
+            name: selectedNames[i],
+            startDate: data.get("startDate"),
+            startTime: data.get("startTime"),
+            endDate: endDateVal,
+            endTime: endTimeVal,
+            content: String(data.get("content") || "").trim(),
+            reason: String(data.get("reason") || "").trim(),
+            note: String(data.get("note") || "").trim(),
+            state: isDone ? "done" : "open",
+            createdAt: createdAtBase,
+            createdBy: currentUser.uid
+          };
+          await signLogsCollection.doc(record.id).set(record);
+          if (!isDone) openSignIds.add(record.id);
+          const pushed = await sendToGoogleSheet(buildSignSheetPayload(record));
+          if (pushed) pushedCount++;
+        }
         form.reset();
         document.getElementById("bb-start-date").value = localDateISO();
-        showToast(pushed ? "Đã lưu Biển báo và đẩy sang sheet BIENBAO." : "Đã lưu Biển báo (chưa lưu URL Google Sheets).");
+        updateVmsSelectedCount();
+        showToast(
+          pushedCount > 0
+            ? `Đã lưu ${selectedNames.length} biển báo và đẩy sang sheet BIENBAO (${pushedCount}/${selectedNames.length}).`
+            : `Đã lưu ${selectedNames.length} biển báo (chưa lưu URL Google Sheets).`
+        );
       } catch (err) {
         console.error(err);
         showConnectionError("Lỗi lưu/đẩy Biển báo: " + (err.message || "Không xác định"));
