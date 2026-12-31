@@ -6926,23 +6926,71 @@ ${tpl}`;
             return;
           }
           const id = btn.dataset.delBb;
+          const record = signLogs.find(x => x.id === id) || null;
           btn.disabled = true;
+          btn.textContent = "Đang xóa...";
           try {
-            await signLogsCollection.doc(id).delete();
+            try {
+              await Promise.race([
+                signLogsCollection.doc(id).delete(),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("SDK_TIMEOUT")), 6000))
+              ]);
+            } catch (sdkErr) {
+              if (sdkErr && sdkErr.message === "SDK_TIMEOUT" && currentUser && typeof currentUser.getIdToken === "function") {
+                const token = await currentUser.getIdToken();
+                const projectId = (firebase.app().options && firebase.app().options.projectId) || "websuco";
+                const colPath = signLogsCollection.path || "signLogs";
+                const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/${colPath}/${encodeURIComponent(id)}`;
+                const resp = await fetch(url, {
+                  method: "DELETE",
+                  headers: { Authorization: "Bearer " + token }
+                });
+                if (!resp.ok && resp.status !== 404) {
+                  throw new Error(`HTTP ${resp.status} khi xóa Biển báo`);
+                }
+              } else {
+                throw sdkErr;
+              }
+            }
+
+            signLogs = signLogs.filter(x => x.id !== id);
             openSignIds.delete(id);
-            let msg = "Đã xóa mục Biển báo.";
+            editingSignIds.delete(id);
+            renderSignLogs();
+            renderDashboard();
+            renderHandover();
+
+            let msg = "Đã xóa mục Biển báo trên web.";
             if (String(settings.sheetWebhookUrl || "").trim()) {
               try {
-                const res = await deleteFromGoogleSheet("BIENBAO", id);
-                if (res && res.deleted) msg = "Đã xóa mục Biển báo và xóa trên sheet BIENBAO.";
-              } catch (_) {}
+                const matchInfo = record ? {
+                  name: record.name || "",
+                  route: record.name || "",
+                  date: record.startDate || "",
+                  detectedTime: record.startTime || ""
+                } : null;
+                const res = await deleteFromGoogleSheet("BIENBAO", id, "", matchInfo);
+                if (res && res.deleted) {
+                  msg = "Đã xóa mục Biển báo trên web và trên sheet BIENBAO.";
+                } else {
+                  msg = "Đã xóa mục Biển báo trên web (chưa xóa được dòng trên sheet BIENBAO).";
+                }
+              } catch (_) {
+                msg = "Đã xóa mục Biển báo trên web (lỗi kết nối sheet BIENBAO).";
+              }
             }
+            showConnectionError("");
             showToast(msg);
           } catch (err) {
-            console.error(err);
-            showConnectionError("Không xóa được mục Biển báo.");
+            console.error("Delete signLog error:", err);
+            const reason = (err && (err.code || err.message)) ? ` (${err.code || err.message})` : "";
+            showConnectionError("Không xóa được mục Biển báo" + reason + ".");
+            showToast("Xóa biển báo thất bại" + reason + ".");
           } finally {
-            btn.disabled = false;
+            if (btn.isConnected) {
+              btn.disabled = false;
+              btn.textContent = "Xóa";
+            }
           }
         });
       });
